@@ -1,28 +1,41 @@
 // BarGroup.qml
-// Round, slightly lighter background for items of the bar that belong together.
-// Takes no space while it is empty.
+// Rounded, slightly lighter background around items of the bar that belong
+// together. It is lower than the bar, but the items keep the full height, so
+// the mouse also reaches them at the edge of the screen.
 
 import QtQuick
 import qs
 
-Rectangle {
+Item {
     id: group
     default property alias content: row.data
     property alias spacing: row.spacing
-    property int padding: 8
-    readonly property bool filled: row.implicitWidth > 0
+    property int leftPadding: 14
+    property int rightPadding: 14
+    property real maximumWidth: Infinity    // longer content is cut off
 
-    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-    width: filled ? row.implicitWidth + 2 * padding : 0
-    height: 29
-    radius: height / 2
-    // Not "visible": a hidden row would never notice its first item.
-    opacity: filled ? 1 : 0
-    color: Theme.surface
+    width: Math.min(row.implicitWidth + leftPadding + rightPadding, maximumWidth)
+    height: parent ? parent.height : 42
 
-    Row {
-        id: row
-        x: group.padding
+    // ---------- Background ----------
+    Rectangle {
+        anchors.verticalCenter: parent.verticalCenter
+        width: parent.width
+        height: 30
+        radius: Theme.corner(height / 2)
+        color: Theme.surface
+    }
+
+    // ---------- Items ----------
+    Item {
+        x: group.leftPadding
+        width: parent.width - group.leftPadding - group.rightPadding
         height: parent.height
+        clip: true
+
+        Row {
+            id: row
+            height: parent.height
+        }
     }
 }

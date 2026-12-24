@@ -3,9 +3,8 @@
 //   left    launcher with the tray as a drawer, open windows
 //   center  workspaces with the dashboard
 //   right   volume, network, VPN, Bluetooth, battery
-// The items stand directly on the bar, only space separates them. The
-// workspaces and the items on the right open a panel while the mouse is over
-// them.
+// Each part has its own background. The workspaces and the items on the right
+// open a panel while the mouse is over them.
 //
 //   qs ipc call bar toggle | open | close
 
@@ -22,7 +21,7 @@ Scope {
     id: root
     readonly property int barHeight: 42                  // same as in frame/ScreenFrame.qml
     readonly property int popoutSpace: 460      // room below the bar for the panel
-    readonly property int sidePadding: 20
+    readonly property int sidePadding: 14
     readonly property int spacing: 16           // between different things
     signal launcherRequested()
     signal audioRequested()
@@ -95,14 +94,14 @@ Scope {
                 }
 
                 // ---------- Left ----------
-                Row {
+                // The buttons bring some distance of their own.
+                BarGroup {
                     id: left
                     x: root.sidePadding
+                    leftPadding: 5
                     // Many open windows must not cover the workspaces.
-                    width: Math.min(implicitWidth, workspaces.x - x - root.spacing)
-                    height: parent.height
+                    maximumWidth: center.x - x - root.spacing
                     spacing: root.spacing
-                    clip: true
 
                     // The tray slides out while the mouse is over the launcher.
                     BarDrawer {
@@ -132,29 +131,33 @@ Scope {
 
                 // ---------- Center ----------
                 // The workspaces stay exactly in the middle of the screen.
-                Workspaces {
-                    id: workspaces
+                BarGroup {
+                    id: center
                     anchors.horizontalCenter: parent.horizontalCenter
-                    height: parent.height
-                    screen: bar.modelData
-                    popouts: detailsPanel
-                    details: Component {
-                        DashboardPopout {
-                            player: currentPlayer.player
-                            onPageRequested: page => {
-                                detailsPanel.close();
-                                root.pageRequested(page);
+
+                    Workspaces {
+                        height: parent.height
+                        screen: bar.modelData
+                        popouts: detailsPanel
+                        details: Component {
+                            DashboardPopout {
+                                player: currentPlayer.player
+                                onPageRequested: page => {
+                                    detailsPanel.close();
+                                    root.pageRequested(page);
+                                }
                             }
                         }
                     }
                 }
 
                 // ---------- Right ----------
-                Row {
+                BarGroup {
                     id: right
                     anchors.right: parent.right
-                    anchors.rightMargin: root.sidePadding - 9
-                    height: parent.height
+                    anchors.rightMargin: root.sidePadding
+                    leftPadding: 5
+                    rightPadding: 5
 
                     VolumeButton {
                         height: parent.height
