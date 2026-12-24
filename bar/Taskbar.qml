@@ -21,8 +21,9 @@ Row {
         MouseArea {
             id: entry
             required property var modelData
-            readonly property string icon:
-                DesktopEntries.heuristicLookup(modelData.appId)?.icon || modelData.appId
+            // The list is mentioned, so the icon is looked up again once it is loaded.
+            readonly property string icon: DesktopEntries.applications.values.length > 0
+                && DesktopEntries.heuristicLookup(modelData.appId)?.icon || modelData.appId
 
             width: 17
             height: taskbar.height

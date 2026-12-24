@@ -1,7 +1,7 @@
 // Bar.qml
 // Status bar on every monitor, one piece from edge to edge:
-//   left    launcher with the tray as a drawer, open windows, title of the
-//           active one
+//   left    name of the active program; launcher, open windows and tray slide
+//           out next to it while the mouse is over it
 //   center  workspaces with the dashboard
 //   right   Claude usage, volume, network, VPN, Bluetooth, battery
 // Each part has its own background. The workspaces and the items on the right
@@ -95,43 +95,57 @@ Scope {
                 }
 
                 // ---------- Left ----------
-                // The buttons bring some distance of their own.
+                // The name stays where it is, the icons slide out behind it.
                 BarGroup {
                     id: left
                     x: root.sidePadding
-                    leftPadding: 5
-                    // A long title must not cover the workspaces.
+                    // A long name must not cover the workspaces.
                     maximumWidth: center.x - x - root.spacing
-                    spacing: 10
 
-                    // The tray slides out while the mouse is over the launcher.
                     BarDrawer {
-                        id: trayDrawer
+                        id: appDrawer
                         keepOpen: tray.menuOpen
-                        head: BarButton {
+                        head: ActiveWindow {
+                            height: root.barHeight
+                            screen: bar.modelData
+                        }
+
+                        // The buttons bring some distance of their own.
+                        Item { width: 5; height: 1 }
+
+                        BarButton {
                             height: root.barHeight
                             text: "\udb82\udcc7"
                             onClicked: root.launcherRequested()
                         }
 
-                        Item { width: 8; height: 1 }
+                        Item { width: 5; height: 1 }
+
+                        Taskbar {
+                            id: taskbar
+                            height: parent.height
+                            screen: bar.modelData
+                        }
+
+                        // Line between windows and tray, only when there are both
+                        Item {
+                            visible: taskbar.width > 0 && tray.width > 0
+                            width: 25
+                            height: parent.height
+
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: 1
+                                height: 14
+                                color: Theme.textMuted
+                                opacity: 0.5
+                            }
+                        }
 
                         Tray {
                             id: tray
                             height: parent.height
                         }
-
-                        Item { width: 8; height: 1 }
-                    }
-
-                    Taskbar {
-                        height: parent.height
-                        screen: bar.modelData
-                    }
-
-                    ActiveWindow {
-                        height: parent.height
-                        screen: bar.modelData
                     }
                 }
 

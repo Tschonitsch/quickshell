@@ -1,5 +1,5 @@
 // ActiveWindow.qml
-// Title of the window that was used last on the visible workspace of a monitor.
+// Name of the program that was used last on the visible workspace of a monitor.
 
 import QtQuick
 import Quickshell
@@ -28,7 +28,15 @@ BarText {
     onActiveChanged: Qt.callLater(remember)
     onWindowsChanged: Qt.callLater(remember)
 
-    text: window?.title || "Desktop"
+    // ---------- Name ----------
+    // Without a desktop entry "org.example.app" becomes "App". The list is
+    // mentioned, so the name is looked up again once it is loaded.
+    readonly property string appId: window?.appId ?? ""
+    readonly property string shortId: appId.split(".").pop()
+    readonly property string programName: DesktopEntries.applications.values.length > 0
+        && DesktopEntries.heuristicLookup(appId)?.name || shortId.charAt(0).toUpperCase() + shortId.slice(1)
+
+    text: programName || "Desktop"
     width: Math.min(implicitWidth, maximumWidth)
     elide: Text.ElideRight
     color: Theme.text
