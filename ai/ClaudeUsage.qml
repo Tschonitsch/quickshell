@@ -1,6 +1,7 @@
 // ClaudeUsage.qml
 // Plan limits of Claude for the bar and the settings. They come from the /usage
 // command of Claude Code, which costs no tokens; no login data is read here.
+// When a limit starts over, a critical notification tells so.
 
 pragma Singleton
 
@@ -30,6 +31,35 @@ Singleton {
         onTriggered: store.refresh()
     }
 
+    // ---------- Reset ----------
+    // The last values are saved, so a reset is also noticed after a restart.
+    FileView {
+        id: last
+        path: Quickshell.statePath("claude-limits.json")
+        blockLoading: true
+        printErrors: false
+    }
+
+    // Less used than before with another end: the limit has started over. One that
+    // is not listed is not in use.
+    function checkResets(found) {
+        let before = [];
+        try {
+            before = JSON.parse(last.text());
+        } catch (problem) {
+            // first start
+        }
+        const current = name => found.find(limit => limit.name === name) ?? { percent: 0, resets: "" };
+        const names = before.filter(old => current(old.name).percent < old.percent
+            && current(old.name).resets !== old.resets).map(old => old.name);
+        last.setText(JSON.stringify(found) + "\n");
+        if (names.length > 0)
+            Quickshell.execDetached(["notify-send", "--urgency=critical", "--app-name=Claude",
+                "--icon=claude-desktop", "Claude is ready again",
+                names.map(name => name.replace(" (all models)", "") + " was reset, "
+                    + current(name).percent + "% used").join("\n")]);
+    }
+
     // ---------- Reading ----------
     Process {
         id: limitReader
@@ -54,6 +84,7 @@ Singleton {
                     // handled as an error below
                 }
                 if (found.length > 0) {
+                    store.checkResets(found);
                     store.limits = found;
                     store.updated = new Date();
                 }
