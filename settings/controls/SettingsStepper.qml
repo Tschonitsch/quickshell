@@ -10,6 +10,7 @@ Row {
     property int from: 0
     property int to: 10
     property string suffix
+    property string text: value + suffix    // shown between the buttons
     signal moved(int value)
 
     spacing: 6
@@ -25,7 +26,7 @@ Row {
         height: 32
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        text: stepper.value + stepper.suffix
+        text: stepper.text
         color: Theme.text
         font.family: Theme.fontMono
         font.pixelSize: Theme.fontSizeNormal

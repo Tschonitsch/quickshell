@@ -33,6 +33,15 @@ Singleton {
             content: Component { SystemInfoPanel {} }
         },
 
+        // ---------- Displays ----------
+        SettingsPage {
+            title: "Displays"
+            icon: "\uf108"
+            keywords: "monitor screen resolution refresh rate hertz hz scale rotation position hyprland bildschirm auflösung drehen skalierung anordnung"
+            group: "Settings"
+            content: Component { DisplaysPanel {} }
+        },
+
         // ---------- Appearance ----------
         SettingsPage {
             title: "Appearance"
