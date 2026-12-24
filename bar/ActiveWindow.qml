@@ -29,11 +29,12 @@ BarText {
     onWindowsChanged: Qt.callLater(remember)
 
     // ---------- Name ----------
+    // An empty workspace has no id, and looking that up finds some random program.
     // Without a desktop entry "org.example.app" becomes "App". The list is
     // mentioned, so the name is looked up again once it is loaded.
     readonly property string appId: window?.appId ?? ""
     readonly property string shortId: appId.split(".").pop()
-    readonly property string programName: DesktopEntries.applications.values.length > 0
+    readonly property string programName: appId !== "" && DesktopEntries.applications.values.length > 0
         && DesktopEntries.heuristicLookup(appId)?.name || shortId.charAt(0).toUpperCase() + shortId.slice(1)
 
     text: programName || "Desktop"
