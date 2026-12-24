@@ -30,6 +30,8 @@ Singleton {
     property bool busy: false
     property bool thinking: false
     property bool stopped: false
+    property bool failed: false
+    property string newSession          // id in Claude Code of the running answer
 
     ListModel {
         id: messages
@@ -61,23 +63,34 @@ Singleton {
             return false;
         messages.append({ role: "user", content: question, failed: false });
 
-        // Errors and empty answers are not part of the conversation.
-        const history = [];
-        for (let i = 0; i < messages.count; i++) {
-            const message = messages.get(i);
-            if (!message.failed && message.content !== "")
-                history.push({ role: message.role, content: message.content });
-        }
+        const history = conversation();
         store();
+        // Claude only knows the chat if nobody else answered in between.
+        const chat = ChatStore.find(ChatStore.currentId);
+        const session = chat?.session && chat.known === history.length - 1 ? chat.session : "";
         messages.append({ role: "assistant", content: "", failed: false });
 
         pending = "";
         stopped = false;
         thinking = false;
         busy = true;
-        answer.request = JSON.stringify({ model: model, effort: Config.ai.effort, messages: history });
+        answer.request = JSON.stringify({ model: model, effort: Config.ai.effort, messages: history,
+            session: session });
+        newSession = "";
+        failed = false;
         answer.running = true;
         return true;
+    }
+
+    // Errors and empty answers are not part of the conversation.
+    function conversation() {
+        const list = [];
+        for (let i = 0; i < messages.count; i++) {
+            const message = messages.get(i);
+            if (!message.failed && message.content !== "")
+                list.push({ role: message.role, content: message.content });
+        }
+        return list;
     }
 
     function stop() {
@@ -121,9 +134,23 @@ Singleton {
         if (busy)
             return;
         const current = id === ChatStore.currentId;
+        const session = ChatStore.find(id)?.session;
+        forget(session);
         ChatStore.remove(id);
         if (current)
             messages.clear();
+    }
+
+    // Deletes a chat in Claude Code.
+    function forget(session) {
+        if (session)
+            Quickshell.execDetached(["python3", Quickshell.shellPath("ai/chat.py"), "delete", session]);
+    }
+
+    function openInTerminal(id) {
+        const session = ChatStore.find(id)?.session;
+        if (session)
+            Quickshell.execDetached(["python3", Quickshell.shellPath("ai/chat.py"), "open", session]);
     }
 
     // Continue with the last chat after a restart or a config reload.
@@ -195,7 +222,10 @@ Singleton {
                         batch.start();
                 } else if (entry.type === "thinking") {
                     root.thinking = true;
+                } else if (entry.type === "session") {
+                    root.newSession = entry.text;
                 } else if (entry.type === "error") {
+                    root.failed = true;
                     root.fail(entry.text);
                 }
             }
@@ -215,6 +245,15 @@ Singleton {
                 messages.setProperty(last, "failed", true);
             }
             root.store();
+            // After half an answer Claude and this chat no longer agree, so the next
+            // message starts over with the whole text.
+            if (root.newSession !== "") {
+                const old = ChatStore.find(ChatStore.currentId)?.session;
+                if (old && old !== root.newSession)
+                    root.forget(old);
+                ChatStore.setSession(root.newSession,
+                    root.stopped || root.failed ? -1 : root.conversation().length);
+            }
             root.thinking = false;
             root.busy = false;
         }

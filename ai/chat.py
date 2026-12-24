@@ -2,9 +2,14 @@
 """Backend of the AI chat: talks to Claude Code and Ollama.
 
     chat.py models   prints the available models as one JSON line
-    chat.py chat     reads one JSON line {model, effort, messages} from stdin
-                     and prints the answer as JSON lines:
-                     {"type": "thinking" | "text" | "error" | "done", "text"}
+    chat.py chat     reads one JSON line {model, effort, messages, session} from
+                     stdin and prints the answer as JSON lines:
+                     {"type": "session" | "thinking" | "text" | "error" | "done", "text"}
+    chat.py open ID    continues a chat of Claude Code in a terminal
+    chat.py delete ID  deletes it
+
+Every chat with Claude is a normal chat of Claude Code. "session" is its id; with
+it only the new message is sent, Claude knows the others.
 
 Claude runs through the installed "claude" command with its own login. No login
 data is read here. It gets no tools, so it can neither read files nor run
@@ -13,13 +18,16 @@ commands.
 
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
+import uuid
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 # ---------- Options ----------
 OLLAMA = "http://127.0.0.1:11434"
@@ -30,6 +38,8 @@ SYSTEM_PROMPT = (
     "You have no tools and no access to files or the internet."
 )
 EFFORTS = ("low", "medium", "high")
+# Stays empty. Claude Code sorts its chats by the folder they were started in.
+FOLDER = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "quickshell/claude"
 
 
 # ---------- Output ----------
@@ -44,7 +54,7 @@ def find_claude():
 
 
 def as_prompt(messages):
-    """The whole chat as one prompt, because every answer is a new process."""
+    """The whole chat as one prompt, for a Claude that does not know it yet."""
     if len(messages) == 1:
         return messages[0]["content"]
     names = {"user": "User", "assistant": "Assistant"}
@@ -54,23 +64,41 @@ def as_prompt(messages):
             f"Reply only to this new message:\n{messages[-1]['content']}")
 
 
-def chat_claude(model, effort, messages):
+class UnknownSession(Exception):
+    """Claude Code deletes old chats, after 30 days by default."""
+
+
+def chat_claude(model, effort, messages, session):
+    if session:
+        try:
+            return ask_claude(model, effort, messages[-1]["content"], ["--resume", check_id(session)])
+        except UnknownSession:
+            pass
+    ask_claude(model, effort, as_prompt(messages), ["--session-id", str(uuid.uuid4())])
+
+
+def check_id(session):
+    return str(uuid.UUID(session))
+
+
+def ask_claude(model, effort, prompt, session_options):
     program = find_claude()
     if not program:
         raise RuntimeError("The claude command was not found.")
     command = [
         program, "-p", "--model", model, "--effort", effort,
         "--safe-mode", "--tools", "", "--strict-mcp-config",
-        "--no-session-persistence", "--system-prompt", SYSTEM_PROMPT,
+        *session_options, "--system-prompt", SYSTEM_PROMPT,
+        # Otherwise the prompt above would also apply when it is continued in a terminal.
+        "--system-prompt-snapshot", "off",
         "--output-format", "stream-json", "--include-partial-messages", "--verbose",
     ]
-    # An empty folder, so no project files end up in the context.
-    with tempfile.TemporaryDirectory(prefix="quickshell-ai-") as folder, \
-            tempfile.TemporaryFile("w+") as errors:
-        process = subprocess.Popen(command, cwd=folder, text=True, stderr=errors,
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryFile("w+") as errors:
+        process = subprocess.Popen(command, cwd=FOLDER, text=True, stderr=errors,
                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         try:
-            process.stdin.write(as_prompt(messages))
+            process.stdin.write(prompt)
             process.stdin.close()
             finished = False
             for line in process.stdout:
@@ -78,7 +106,9 @@ def chat_claude(model, effort, messages):
                     entry = json.loads(line)
                 except ValueError:
                     continue
-                if entry.get("type") == "stream_event":
+                if entry.get("type") == "system" and entry.get("subtype") == "init":
+                    emit("session", entry["session_id"])
+                elif entry.get("type") == "stream_event":
                     delta = entry["event"].get("delta", {})
                     if delta.get("type") == "text_delta":
                         emit("text", delta["text"])
@@ -87,15 +117,34 @@ def chat_claude(model, effort, messages):
                 elif entry.get("type") == "result":
                     finished = True
                     if entry.get("is_error"):
-                        raise RuntimeError(entry.get("result") or "Claude reported an error.")
+                        text = entry.get("result") or " ".join(entry.get("errors") or [])
+                        if "No conversation found" in text:
+                            raise UnknownSession
+                        raise RuntimeError(text or "Claude reported an error.")
             process.wait()
             if not finished:
                 errors.seek(0)
-                raise RuntimeError(errors.read().strip()[-500:] or "Claude ended without an answer.")
+                text = errors.read().strip()
+                if "No conversation found" in text:
+                    raise UnknownSession
+                raise RuntimeError(text[-500:] or "Claude ended without an answer.")
         finally:
             if process.poll() is None:
                 process.terminate()
                 process.wait()
+
+
+def open_claude(session):
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    subprocess.Popen(["kitty", "--directory", str(FOLDER), find_claude() or "claude", "--resume", check_id(session)],
+                     start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def delete_claude(session):
+    """Only looks at the chats of this panel, never at those of other folders."""
+    config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    chats = config / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(FOLDER))
+    (chats / (check_id(session) + ".jsonl")).unlink(missing_ok=True)
 
 
 # ---------- Ollama ----------
@@ -120,7 +169,7 @@ def can_think(model):
         return "thinking" in json.load(response).get("capabilities", [])
 
 
-def chat_ollama(model, effort, messages):
+def chat_ollama(model, effort, messages, _session):
     payload = {
         "model": model,
         "messages": [{"role": "system", "content": SYSTEM_PROMPT}, *messages],
@@ -167,7 +216,7 @@ def chat():
     backend = {"claude": chat_claude, "ollama": chat_ollama}.get(provider)
     if not backend:
         raise RuntimeError("Unknown provider: " + provider)
-    backend(model, effort, request["messages"])
+    backend(model, effort, request["messages"], request.get("session"))
     emit("done")
 
 
@@ -177,6 +226,8 @@ def main():
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     if command == "models":
         list_models()
+    elif command in ("open", "delete") and len(sys.argv) == 3:
+        {"open": open_claude, "delete": delete_claude}[command](sys.argv[2])
     elif command == "chat":
         try:
             chat()

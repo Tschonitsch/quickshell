@@ -1,6 +1,6 @@
 // ChatList.qml
 // All saved chats, newest first. A click opens one, the bin deletes it after a
-// second click.
+// second click, the terminal continues a chat with Claude in Claude Code.
 
 import QtQuick
 import qs
@@ -67,7 +67,7 @@ Item {
                 anchors {
                     left: parent.left
                     leftMargin: 24
-                    right: bin.left
+                    right: actions.left
                     rightMargin: 12
                     verticalCenter: parent.verticalCenter
                 }
@@ -86,22 +86,33 @@ Item {
                 }
             }
 
-            // ---------- Delete ----------
-            SettingsButton {
-                id: bin
+            // ---------- Terminal and Delete ----------
+            Row {
+                id: actions
                 anchors {
                     right: parent.right
                     rightMargin: 14
                     verticalCenter: parent.verticalCenter
                 }
-                enabled: !ChatService.busy
-                text: chat.asking ? "Really delete?" : "\uf1f8"
-                onClicked: {
-                    if (chat.asking) {
-                        ChatService.deleteChat(chat.modelData.id);
-                    } else {
-                        chat.asking = true;
-                        reset.restart();
+                spacing: 6
+
+                SettingsButton {
+                    visible: !!chat.modelData.session && !chat.asking
+                    enabled: !ChatService.busy
+                    text: "\uf120"
+                    onClicked: ChatService.openInTerminal(chat.modelData.id)
+                }
+
+                SettingsButton {
+                    enabled: !ChatService.busy
+                    text: chat.asking ? "Really delete?" : "\uf1f8"
+                    onClicked: {
+                        if (chat.asking) {
+                            ChatService.deleteChat(chat.modelData.id);
+                        } else {
+                            chat.asking = true;
+                            reset.restart();
+                        }
                     }
                 }
             }

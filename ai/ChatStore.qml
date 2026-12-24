@@ -1,6 +1,7 @@
 // ChatStore.qml
 // All AI chats, saved to ~/.local/share/quickshell/ai-chats.json. Only the text
-// of the chats is stored, on this computer.
+// of the chats is stored, on this computer. Claude Code keeps its own copy of the
+// chats with Claude, but only for a while.
 
 pragma Singleton
 
@@ -12,7 +13,9 @@ Singleton {
     id: store
 
     // ---------- State ----------
-    // { id, title, updated (ms), messages: [{ role, content, failed }] }, newest first
+    // { id, title, updated (ms), messages: [{ role, content, failed }], session, known },
+    // newest first. "session" is the id in Claude Code, "known" the number of messages
+    // Claude has there.
     property var chats: []
     property string currentId           // open chat, empty for a new one
     property string error
@@ -40,8 +43,16 @@ Singleton {
             return;
         if (currentId === "")
             currentId = Date.now().toString(36);
-        chats = [{ id: currentId, title: titleOf(messages), updated: Date.now(), messages: messages },
+        const old = find(currentId);
+        chats = [{ id: currentId, title: titleOf(messages), updated: Date.now(), messages: messages,
+                session: old?.session ?? "", known: old?.known ?? 0 },
             ...chats.filter(chat => chat.id !== currentId)];
+        save();
+    }
+
+    function setSession(session, known) {
+        chats = chats.map(chat => chat.id === currentId
+            ? Object.assign({}, chat, { session: session, known: known }) : chat);
         save();
     }
 
