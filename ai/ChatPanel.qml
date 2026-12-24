@@ -1,6 +1,6 @@
 // ChatPanel.qml
-// Content of the AI menu: model, new chat and settings on top, the messages or
-// the settings in the middle, the input below.
+// Content of the AI menu: model, saved chats, new chat and settings on top, the
+// messages, the chats or the settings in the middle, the input below.
 //
 // Keys: Enter sends, Shift+Enter starts a new line, Escape goes back or closes
 
@@ -19,11 +19,22 @@ Item {
     readonly property int maxInputHeight: 160
 
     // ---------- State ----------
-    property bool showSettings: false
+    property string page: "messages"       // or "chats" or "settings"
+
+    function toggle(name) {
+        page = page === name ? "messages" : name;
+    }
+
+    function showMessages() {
+        page = "messages";
+        scroller.follow = true;
+        scroller.toEnd();
+        input.forceActiveFocus();
+    }
 
     function goBack() {
-        if (showSettings)
-            showSettings = false;
+        if (page !== "messages")
+            page = "messages";
         else
             closeRequested();
     }
@@ -31,8 +42,7 @@ Item {
     function submit() {
         if (ChatService.send(input.text)) {
             input.text = "";
-            showSettings = false;
-            scroller.follow = true;
+            showMessages();
         }
     }
 
@@ -55,8 +65,8 @@ Item {
         height: 32
 
         SettingsButton {
-            text: ChatService.modelLabel + (panel.showSettings ? " \u25b4" : " \u25be")
-            onClicked: panel.showSettings = !panel.showSettings
+            text: ChatService.modelLabel + (panel.page === "settings" ? " \u25b4" : " \u25be")
+            onClicked: panel.toggle("settings")
         }
 
         Row {
@@ -64,22 +74,31 @@ Item {
             spacing: 6
 
             SettingsButton {
+                text: "Chats"
+                selected: panel.page === "chats"
+                onClicked: panel.toggle("chats")
+            }
+
+            SettingsButton {
                 text: "New chat"
                 enabled: !ChatService.busy && ChatService.messages.count > 0
-                onClicked: ChatService.clear()
+                onClicked: {
+                    ChatService.openChat("");
+                    panel.showMessages();
+                }
             }
 
             SettingsButton {
                 text: "\uf013"
-                selected: panel.showSettings
-                onClicked: panel.showSettings = !panel.showSettings
+                selected: panel.page === "settings"
+                onClicked: panel.toggle("settings")
             }
         }
     }
 
     // ---------- Settings ----------
     Flickable {
-        visible: panel.showSettings
+        visible: panel.page === "settings"
         anchors {
             top: header.bottom
             topMargin: 14
@@ -121,10 +140,26 @@ Item {
 
                 ModelList {
                     width: parent.width
-                    onPicked: panel.showSettings = false
+                    onPicked: panel.showMessages()
                 }
             }
         }
+    }
+
+    // ---------- Saved Chats ----------
+    ChatList {
+        visible: panel.page === "chats"
+        anchors {
+            top: header.bottom
+            topMargin: 14
+            left: parent.left
+            right: parent.right
+            leftMargin: panel.padding
+            rightMargin: panel.padding
+            bottom: inputBar.top
+            bottomMargin: 12
+        }
+        onPicked: panel.showMessages()
     }
 
     // ---------- Messages ----------
@@ -138,7 +173,7 @@ Item {
                 contentY = Math.max(0, contentHeight - height);
         }
 
-        visible: !panel.showSettings
+        visible: panel.page === "messages"
         anchors {
             top: header.bottom
             topMargin: 14

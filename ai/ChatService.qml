@@ -1,6 +1,6 @@
 // ChatService.qml
 // State of the AI chat: models, messages and the running answer. The work is
-// done by chat.py. The chat is kept until Quickshell restarts, never on disk.
+// done by chat.py, ChatStore.qml saves the chats.
 
 pragma Singleton
 
@@ -68,6 +68,7 @@ Singleton {
             if (!message.failed && message.content !== "")
                 history.push({ role: message.role, content: message.content });
         }
+        store();
         messages.append({ role: "assistant", content: "", failed: false });
 
         pending = "";
@@ -84,10 +85,71 @@ Singleton {
         answer.running = false;
     }
 
-    function clear() {
+    // ---------- Saved Chats ----------
+    function currentMessages() {
+        const list = [];
+        for (let i = 0; i < messages.count; i++) {
+            const message = messages.get(i);
+            if (message.content !== "")
+                list.push({ role: message.role, content: message.content, failed: message.failed });
+        }
+        return list;
+    }
+
+    function store() {
+        ChatStore.put(currentMessages());
+    }
+
+    function show(chat) {
+        messages.clear();
+        for (const message of chat?.messages ?? [])
+            messages.append({ role: message.role, content: message.content, failed: !!message.failed });
+    }
+
+    // An empty id starts a new chat, the old one stays in the list.
+    function openChat(id) {
+        if (busy)
+            return id === ChatStore.currentId;
+        if (id !== ChatStore.currentId || id === "") {
+            ChatStore.select(id);
+            show(ChatStore.find(id));
+        }
+        return true;
+    }
+
+    function deleteChat(id) {
         if (busy)
             return;
-        messages.clear();
+        const current = id === ChatStore.currentId;
+        ChatStore.remove(id);
+        if (current)
+            messages.clear();
+    }
+
+    // Continue with the last chat after a restart or a config reload.
+    function restore() {
+        if (ChatStore.ready && messages.count === 0 && !busy)
+            show(ChatStore.find(ChatStore.currentId));
+    }
+
+    Component.onCompleted: restore()
+
+    Connections {
+        target: ChatStore
+        function onReadyChanged() {
+            root.restore();
+        }
+    }
+
+    // A config reload ends a running answer, so it is saved while it arrives.
+    Timer {
+        interval: 1000
+        running: root.busy
+        repeat: true
+        onTriggered: {
+            root.flush();
+            root.store();
+        }
     }
 
     // ---------- Answer ----------
@@ -152,6 +214,7 @@ Singleton {
                 messages.setProperty(last, "content", root.stopped ? "Stopped." : "No answer.");
                 messages.setProperty(last, "failed", true);
             }
+            root.store();
             root.thinking = false;
             root.busy = false;
         }
