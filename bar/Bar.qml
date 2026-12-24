@@ -185,6 +185,7 @@ Scope {
                     NetworkButton {
                         height: parent.height
                         popouts: detailsPanel
+                        onSettingsRequested: root.pageRequested("Network")
                     }
 
                     VpnButton {

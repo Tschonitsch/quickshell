@@ -1,5 +1,5 @@
 // NetworkButton.qml
-// Kind of the active connection.
+// Kind of the active connection. Clicking opens the network settings.
 
 import QtQuick
 import Quickshell.Networking
@@ -8,6 +8,7 @@ import qs.bar.popouts
 
 BarButton {
     id: button
+    signal settingsRequested()
     readonly property var connected: Networking.devices.values.filter(device => device.connected)
     readonly property var wired: connected.find(device => device.type === DeviceType.Wired) ?? null
     readonly property var wifi: connected.find(device => device.type === DeviceType.Wifi) ?? null
@@ -22,4 +23,6 @@ BarButton {
             network: button.network
         }
     }
+
+    onClicked: settingsRequested()
 }
