@@ -6,12 +6,15 @@
 import QtQuick
 import qs
 import qs.bar.popouts
+import qs.config
 import qs.settings.controls
 
 Column {
     id: page
     property var player: null           // MprisPlayer
-    property int tab: 0
+    readonly property var tabs: ["Overview", "Music", "Performance"]
+    // Saved, so it opens where it was left. Unknown names show the first one.
+    readonly property int tab: Math.max(0, tabs.indexOf(Config.bar.dashboardTab))
     signal pageRequested(string page)     // title of a settings page
 
     width: 780
@@ -23,14 +26,14 @@ Column {
         spacing: 6
 
         Repeater {
-            model: ["Overview", "Music", "Performance"]
+            model: page.tabs
 
             SettingsButton {
                 required property string modelData
                 required property int index
                 text: modelData
                 selected: page.tab === index
-                onClicked: page.tab = index
+                onClicked: Config.bar.dashboardTab = modelData
             }
         }
     }

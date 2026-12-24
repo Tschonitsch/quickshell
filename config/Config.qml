@@ -59,6 +59,8 @@ Singleton {
             // ---------- Bar ----------
             property JsonObject bar: JsonObject {
                 property bool enabled: false
+                // Tab of the dashboard that was open last
+                property string dashboardTab: "Overview"
             }
 
             // ---------- Wallpaper ----------
