@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">
+  <!-- Picture of the test notification: moon above mountains -->
+  <rect width="112" height="112" fill="#33415c"/>
+  <circle cx="78" cy="34" r="14" fill="#f4e3b2"/>
+  <path d="M0 92 36 46 62 80 78 62 112 98V112H0Z" fill="#5c7a89"/>
+  <path d="M0 112V100L30 78 60 104 88 84 112 104V112Z" fill="#243142"/>
+</svg>

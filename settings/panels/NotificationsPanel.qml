@@ -14,6 +14,10 @@ Column {
     readonly property var settings: Config.notifications
     readonly property int count: NotificationService.notifications.length
 
+    function preview(title, text, options) {
+        Quickshell.execDetached(["notify-send", "--app-name=Quickshell", ...options, title, text]);
+    }
+
     // ---------- General ----------
     SettingsCard {
         title: "General"
@@ -69,15 +73,54 @@ Column {
                 onSelected: value => panel.settings.monitor = value
             }
         }
+    }
+
+    // ---------- Preview ----------
+    SettingsCard {
+        title: "Preview"
 
         SettingsRow {
-            label: "Preview"
-            description: "Send a test notification."
+            label: "Urgency"
+            description: "Urgent ones stay until you close them and ignore Do Not Disturb."
 
-            SettingsButton {
-                text: "Send"
-                onClicked: Quickshell.execDetached(["notify-send", "--app-name=Quickshell",
-                    "Test notification", "This is what your popups look like."])
+            Row {
+                spacing: 6
+
+                SettingsButton {
+                    text: "Low"
+                    onClicked: panel.preview("Low", "For things that can wait.", ["--urgency=low"])
+                }
+
+                SettingsButton {
+                    text: "Normal"
+                    onClicked: panel.preview("Normal", "This is what most notifications look like.", [])
+                }
+
+                SettingsButton {
+                    text: "Urgent"
+                    onClicked: panel.preview("Urgent", "Stays until you close it.", ["--urgency=critical"])
+                }
+            }
+        }
+
+        SettingsRow {
+            label: "Content"
+            description: "What apps can add."
+
+            Row {
+                spacing: 6
+
+                SettingsButton {
+                    text: "Buttons"
+                    onClicked: panel.preview("Buttons", "Both only close this notification.",
+                        ["--action=yes=Yes", "--action=no=No"])
+                }
+
+                SettingsButton {
+                    text: "Picture"
+                    onClicked: panel.preview("Picture", "Messages often bring one along.",
+                        ["--hint=string:image-path:" + Quickshell.shellPath("settings/assets/preview.svg")])
+                }
             }
         }
     }
