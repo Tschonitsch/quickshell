@@ -3,7 +3,7 @@
 //   left    launcher with the tray as a drawer, open windows, title of the
 //           active one
 //   center  workspaces with the dashboard
-//   right   volume, network, VPN, Bluetooth, battery
+//   right   Claude usage, volume, network, VPN, Bluetooth, battery
 // Each part has its own background. The workspaces and the items on the right
 // open a panel while the mouse is over them.
 //
@@ -164,6 +164,12 @@ Scope {
                     anchors.rightMargin: root.sidePadding
                     leftPadding: 5
                     rightPadding: 5
+
+                    ClaudeButton {
+                        height: parent.height
+                        popouts: detailsPanel
+                        onClicked: root.pageRequested("Claude")
+                    }
 
                     VolumeButton {
                         height: parent.height

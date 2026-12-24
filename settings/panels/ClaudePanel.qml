@@ -1,11 +1,11 @@
 // ClaudePanel.qml
-// Plan limits and activity of Claude Code. The limits come from its own /usage
-// command, which costs no tokens; no login data is read here.
+// Plan limits (see ClaudeUsage.qml) and activity of Claude Code.
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
+import qs.ai
 import qs.settings.controls
 import qs.settings.panels
 
@@ -14,10 +14,8 @@ Column {
     spacing: 12
 
     // ---------- State ----------
-    property var limits: []             // { name, percent, resets }
-    property string error
+    readonly property var limits: ClaudeUsage.limits
     property var activity: null         // see scripts/claude-activity.py
-    property date updated
     readonly property var today: activity?.days[activity.days.length - 1] ?? null
     readonly property int busiest: Math.max(1, ...(activity?.days.map(day => day.output) ?? []))
     readonly property var names: Qt.locale("en_US")
@@ -39,7 +37,7 @@ Column {
     }
 
     function refresh() {
-        limitReader.running = true;
+        ClaudeUsage.refresh();
         activityReader.running = true;
     }
 
@@ -49,38 +47,6 @@ Column {
         repeat: true
         triggeredOnStart: true
         onTriggered: panel.refresh()
-    }
-
-    // ---------- Limits ----------
-    Process {
-        id: limitReader
-        workingDirectory: Quickshell.env("HOME")
-        command: ["sh", "-c", 'PATH="$HOME/.local/bin:$PATH"; exec timeout 20 claude -p /usage --output-format json --no-session-persistence < /dev/null']
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const found = [];
-                try {
-                    // "Current session: 42% used · ... · resets Dec 24, 10pm (Europe/Berlin)"
-                    for (const line of JSON.parse(text).result.split("\n")) {
-                        const parts = line.match(/^(Current [^:]+): (\d+)% used(.*)$/);
-                        if (parts)
-                            found.push({
-                                name: parts[1] === "Current session" ? "5-hour limit"
-                                    : parts[1].replace("Current week", "Weekly limit"),
-                                percent: Number(parts[2]),
-                                resets: parts[3].match(/resets (.+?)(?: \([^)]*\))?$/)?.[1] ?? ""
-                            });
-                    }
-                } catch (problem) {
-                    // handled as an error below
-                }
-                if (found.length > 0) {
-                    panel.limits = found;
-                    panel.updated = new Date();
-                }
-                panel.error = found.length > 0 ? "" : "Claude Code did not report any limits";
-            }
-        }
     }
 
     // ---------- Activity ----------
@@ -158,16 +124,16 @@ Column {
 
             SettingsText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: panel.error || (panel.limits.length > 0
-                    ? "Updated " + Qt.formatDateTime(panel.updated, "HH:mm") : "Loading…")
-                color: panel.error ? Theme.error : Theme.textMuted
+                text: ClaudeUsage.error || (panel.limits.length > 0
+                    ? "Updated " + Qt.formatDateTime(ClaudeUsage.updated, "HH:mm") : "Loading…")
+                color: ClaudeUsage.error ? Theme.error : Theme.textMuted
                 font.pixelSize: Theme.fontSizeSmall
             }
 
             SettingsButton {
                 anchors.right: parent.right
                 text: "Refresh"
-                enabled: !limitReader.running
+                enabled: !ClaudeUsage.loading
                 onClicked: panel.refresh()
             }
         }

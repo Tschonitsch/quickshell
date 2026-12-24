@@ -1,0 +1,60 @@
+// ClaudePopout.qml
+// All plan limits of Claude with the time they start again.
+
+import QtQuick
+import qs
+import qs.ai
+import qs.bar
+import qs.bar.popouts
+
+PopoutPage {
+    id: page
+    title: "Claude Usage"
+    icon: "\udb81\udea9"
+
+    Repeater {
+        model: ClaudeUsage.limits
+
+        Column {
+            id: limit
+            required property var modelData
+            readonly property color tint: modelData.percent >= 90 ? Theme.error : Theme.accent
+            width: parent.width
+            spacing: 7
+            bottomPadding: 6
+
+            PopoutRow {
+                label: limit.modelData.name.replace(" (all models)", "")
+                value: limit.modelData.percent + "%"
+                valueColor: limit.modelData.percent >= 90 ? Theme.error : Theme.text
+            }
+
+            // ---------- Usage Bar ----------
+            Rectangle {
+                width: parent.width
+                height: 8
+                radius: Theme.corner(4)
+                color: Theme.surfaceHi
+
+                Rectangle {
+                    width: Math.max(parent.height, parent.width * Math.min(100, limit.modelData.percent) / 100)
+                    height: parent.height
+                    radius: Theme.corner(4)
+                    color: limit.tint
+                }
+            }
+
+            BarText {
+                visible: limit.modelData.resets !== ""
+                text: "Resets " + limit.modelData.resets
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontSizeSmall
+            }
+        }
+    }
+
+    PopoutRow {
+        label: ClaudeUsage.error !== "" ? "Could not refresh" : "Updated"
+        value: Qt.formatTime(ClaudeUsage.updated, "HH:mm")
+    }
+}
