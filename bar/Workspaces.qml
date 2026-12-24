@@ -1,5 +1,6 @@
 // Workspaces.qml
-// Workspaces of one monitor: a dot each, a pill for the active one.
+// Workspaces of one monitor: a dot each, a pill for the active one. Opens a
+// panel while the mouse is over them.
 
 import QtQuick
 import Quickshell
@@ -9,7 +10,20 @@ import qs
 Row {
     id: workspaces
     required property ShellScreen screen
+    property Component details: null    // content of the panel
+    property var popouts: null          // BarPopout that shows it
     readonly property var monitor: Hyprland.monitorFor(screen)
+
+    HoverHandler {
+        onHoveredChanged: {
+            if (!workspaces.details || !workspaces.popouts)
+                return;
+            if (hovered)
+                workspaces.popouts.enter(workspaces, workspaces.details);
+            else
+                workspaces.popouts.leave(workspaces);
+        }
+    }
 
     Repeater {
         model: ScriptModel {
@@ -37,7 +51,7 @@ Row {
                 radius: height / 2
                 color: entry.active ? Theme.accent
                     : entry.modelData.urgent ? Theme.error : Theme.textMuted
-                opacity: entry.active ? 0.9 : mouse.containsMouse ? 0.6 : 1
+                opacity: entry.active ? 0.9 : 1
 
                 Behavior on width {
                     NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
@@ -45,15 +59,6 @@ Row {
                 Behavior on height {
                     NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
                 }
-            }
-
-            MouseArea {
-                id: mouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                // Hyprland uses a Lua config, so dispatchers are Lua as well.
-                onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = "${entry.modelData.id}" })`)
             }
         }
     }

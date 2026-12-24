@@ -1,7 +1,7 @@
 // Bar.qml
 // Status bar on every monitor, one piece from edge to edge:
 //   left    launcher with the tray as a drawer, open windows
-//   center  time, workspaces, music
+//   center  time, workspaces with the dashboard, music
 //   right   volume, network, VPN, Bluetooth, battery
 // The items stand directly on the bar, only space separates them. Music and the
 // items on the right show details in a panel while the mouse is over them.
@@ -15,11 +15,12 @@ import Quickshell.Wayland
 import qs
 import qs.config
 import qs.bar
+import qs.bar.popouts
 
 Scope {
     id: root
     readonly property int barHeight: 42                  // same as in frame/ScreenFrame.qml
-    readonly property int popoutSpace: 360      // room below the bar for the panel
+    readonly property int popoutSpace: 460      // room below the bar for the panel
     readonly property int sidePadding: 20
     readonly property int spacing: 16           // between different things
     signal launcherRequested()
@@ -131,6 +132,10 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     height: parent.height
                     screen: bar.modelData
+                    popouts: detailsPanel
+                    details: Component {
+                        DashboardPopout { player: media.player }
+                    }
                 }
 
                 ClockGroup {
