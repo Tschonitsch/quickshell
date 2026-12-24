@@ -15,40 +15,6 @@ Column {
         id: store
     }
 
-    // ---------- Keys Inside of Quickshell ----------
-    // Handled by the windows themselves, so they cannot be read from anywhere.
-    // Change them here as well when a window gets other keys.
-    readonly property var windowKeys: [
-        { title: "Launcher", binds: [
-            { text: "Next app", keys: ["Down"] },
-            { text: "Next app", keys: ["Tab"] },
-            { text: "Previous app", keys: ["Up"] },
-            { text: "Previous app", keys: ["Shift", "Tab"] },
-            { text: "Start app", keys: ["Enter"] },
-            { text: "Close", keys: ["Esc"] }
-        ] },
-        { title: "Wallpaper Switcher", binds: [
-            { text: "Previous wallpaper", keys: ["Left"] },
-            { text: "Previous wallpaper", keys: ["H"] },
-            { text: "Next wallpaper", keys: ["Right"] },
-            { text: "Next wallpaper", keys: ["L"] },
-            { text: "First wallpaper", keys: ["Home"] },
-            { text: "Last wallpaper", keys: ["End"] },
-            { text: "Use wallpaper", keys: ["Enter"] },
-            { text: "Use wallpaper", keys: ["Space"] },
-            { text: "Toggle favorite", keys: ["F"] },
-            { text: "Close", keys: ["Esc"] }
-        ] },
-        { title: "AI Chat", binds: [
-            { text: "Send message", keys: ["Enter"] },
-            { text: "New line", keys: ["Shift", "Enter"] },
-            { text: "Go back", keys: ["Esc"] }
-        ] },
-        { title: "Settings and Notification Center", binds: [
-            { text: "Close", keys: ["Esc"] }
-        ] }
-    ]
-
     // ---------- Tabs ----------
     Row {
         spacing: 6
@@ -103,7 +69,7 @@ Column {
         }
 
         Repeater {
-            model: panel.windowKeys
+            model: store.windowKeys
 
             KeybindCard {
                 required property var modelData

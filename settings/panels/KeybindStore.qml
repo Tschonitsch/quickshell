@@ -1,6 +1,7 @@
 // KeybindStore.qml
-// Shortcuts of Hyprland, read from the running Hyprland itself, so the list is
-// always what really works. Read once whenever the page opens.
+// Shortcuts of Hyprland and Quickshell. Those of Hyprland are read from the
+// running Hyprland itself, so the list is always what really works. Read once
+// when it is created.
 
 import QtQuick
 import Quickshell
@@ -13,6 +14,40 @@ Scope {
     // Plain lines "hl.bind(...)" of the config. They tell which shortcuts belong
     // to Quickshell and name those without a description.
     property var sources: []
+
+    // ---------- Keys Inside of Quickshell ----------
+    // Handled by the windows themselves, so they cannot be read from anywhere.
+    // Change them here as well when a window gets other keys.
+    readonly property var windowKeys: [
+        { title: "Launcher", binds: [
+            { text: "Next app", keys: ["Down"] },
+            { text: "Next app", keys: ["Tab"] },
+            { text: "Previous app", keys: ["Up"] },
+            { text: "Previous app", keys: ["Shift", "Tab"] },
+            { text: "Start app", keys: ["Enter"] },
+            { text: "Close", keys: ["Esc"] }
+        ] },
+        { title: "Wallpaper Switcher", binds: [
+            { text: "Previous wallpaper", keys: ["Left"] },
+            { text: "Previous wallpaper", keys: ["H"] },
+            { text: "Next wallpaper", keys: ["Right"] },
+            { text: "Next wallpaper", keys: ["L"] },
+            { text: "First wallpaper", keys: ["Home"] },
+            { text: "Last wallpaper", keys: ["End"] },
+            { text: "Use wallpaper", keys: ["Enter"] },
+            { text: "Use wallpaper", keys: ["Space"] },
+            { text: "Toggle favorite", keys: ["F"] },
+            { text: "Close", keys: ["Esc"] }
+        ] },
+        { title: "AI Chat", binds: [
+            { text: "Send message", keys: ["Enter"] },
+            { text: "New line", keys: ["Shift", "Enter"] },
+            { text: "Go back", keys: ["Esc"] }
+        ] },
+        { title: "Settings and Notification Center", binds: [
+            { text: "Close", keys: ["Esc"] }
+        ] }
+    ]
 
     // ---------- Groups ----------
     readonly property var groups: ["Apps", "Focus", "Windows", "Resize", "Workspaces", "Audio", "Other"]

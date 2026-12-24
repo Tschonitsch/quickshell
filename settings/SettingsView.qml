@@ -29,6 +29,118 @@ Rectangle {
 
     readonly property var pages: SettingsRegistry.pages
 
+    function showPage(index) {
+        field.text = "";
+        finder.stop();
+        settled.stop();
+        currentIndex = index;
+    }
+
+    // ---------- Search ----------
+    readonly property bool searching: field.text.trim() !== ""
+
+    SettingsSearch {
+        id: search
+        query: field.text
+    }
+
+    Shortcut {
+        sequences: [StandardKey.Find]
+        onActivated: field.focusInput()
+    }
+
+    Component.onCompleted: field.focusInput()
+
+    function showEntry(entry) {
+        showPage(entry.page);
+        jump.stop();
+        clickedSection = "";
+        if (entry.text === currentPage.title && entry.section === "")
+            scroller.contentY = 0;
+        else
+            finder.look(entry);
+    }
+
+    // Some parts of a page only appear when their data has arrived, so it is
+    // tried again for a moment.
+    Timer {
+        id: finder
+        property var entry: null
+        property int tries: 0
+        interval: 60
+        repeat: true
+
+        function look(wanted) {
+            entry = wanted;
+            tries = 0;
+            restart();
+        }
+
+        onTriggered: {
+            tries++;
+            const target = view.findEntry(entry);
+            if (target) {
+                stop();
+                view.reveal(target);
+            } else if (tries > 40) {
+                stop();
+            }
+        }
+    }
+
+    function findItem(root, matches) {
+        for (const child of root.children) {
+            const found = matches(child) ? child : findItem(child, matches);
+            if (found)
+                return found;
+        }
+        return null;
+    }
+
+    function findEntry(entry) {
+        const page = loader.item;
+        if (!page)
+            return null;
+        const part = entry.section === "" ? page
+            : findItem(page, item => item.title === entry.section);
+        const target = part && findItem(part, item =>
+            // Entries without a section are the title of one.
+            (entry.section === "" ? item.title === entry.text
+                : item.label === entry.text || item.text === entry.text)
+            && (entry.keys.length === 0 || item.keys?.join() === entry.keys.join()));
+        if (!target)
+            return null;
+        // It may be in another tab of the page.
+        const tab = page.tab;
+        for (let index = 0; !target.visible && tab !== undefined && index < 5; index++)
+            page.tab = index;
+        if (target.visible)
+            return target;
+        if (tab !== undefined)
+            page.tab = tab;
+        return null;
+    }
+
+    function reveal(target) {
+        settled.target = target;
+        settled.restart();
+    }
+
+    // Tabs and arriving data move the parts of a page, so wait for its layout.
+    Timer {
+        id: settled
+        property Item target: null
+        interval: 120
+        onTriggered: {
+            if (!target)
+                return;
+            const y = target.mapToItem(loader, 0, 0).y;
+            jump.to = Math.max(0, Math.min(y - scroller.height / 3, scroller.contentHeight - scroller.height));
+            jump.restart();
+            marker.mark(target);
+        }
+    }
+
     // ---------- Groups ----------
     property var collapsedGroups: []
 
@@ -73,6 +185,16 @@ Rectangle {
                 margins: 12
             }
             spacing: 6
+
+            // ---------- Search ----------
+            SearchField {
+                id: field
+                width: parent.width
+                onMoved: step => {
+                    results.currentIndex = Math.max(0, Math.min(results.count - 1, results.currentIndex + step));
+                }
+                onAccepted: results.chooseCurrent()
+            }
 
             Repeater {
                 model: view.sidebarItems
@@ -124,7 +246,7 @@ Rectangle {
                                     title: SettingsRegistry.pages[modelData].title
                                     icon: SettingsRegistry.pages[modelData].icon
                                     selected: modelData === view.currentIndex
-                                    onClicked: view.currentIndex = modelData
+                                    onClicked: view.showPage(modelData)
                                 }
                             }
                         }
@@ -143,7 +265,7 @@ Rectangle {
             left: sidebar.right
             leftMargin: view.padding + 8
         }
-        text: view.currentPage ? view.currentPage.title : ""
+        text: view.searching ? "Search" : view.currentPage?.title ?? ""
         color: Theme.text
         font.family: Theme.fontMono
         font.pixelSize: 24
@@ -158,7 +280,7 @@ Rectangle {
             && child.title !== "" && child.visible)
         : []
     // Only useful if the page is too long to be visible at once.
-    readonly property bool showTabs: sections.length > 1
+    readonly property bool showTabs: !searching && sections.length > 1
         && loader.height > height - heading.y - heading.height - padding * 2
 
     // The clicked section stays selected until the user scrolls. Otherwise the
@@ -222,9 +344,37 @@ Rectangle {
         }
     }
 
+    // ---------- Search Results ----------
+    SearchResults {
+        id: results
+        visible: view.searching
+        anchors {
+            top: heading.bottom
+            topMargin: 14
+            bottom: parent.bottom
+            left: sidebar.right
+            right: parent.right
+            leftMargin: view.padding
+            rightMargin: view.padding
+        }
+        model: search.results
+        onChosen: entry => view.showEntry(entry)
+    }
+
+    SettingsText {
+        visible: view.searching && results.count === 0
+        anchors {
+            top: results.top
+            left: heading.left
+        }
+        text: "Nothing found"
+        color: Theme.textMuted
+    }
+
     // ---------- Page Content (scrollable) ----------
     Flickable {
         id: scroller
+        visible: !view.searching
         anchors {
             top: view.showTabs ? tabs.bottom : heading.bottom
             topMargin: 14
@@ -254,6 +404,36 @@ Rectangle {
                 jump.stop();
                 view.clickedSection = "";
                 scroller.contentY = 0;
+            }
+        }
+
+        // ---------- Found Setting ----------
+        // Outline that fades out
+        Rectangle {
+            id: marker
+            color: "transparent"
+            radius: Theme.corner(14)
+            border.width: 2
+            border.color: Theme.accent
+            opacity: 0
+
+            function mark(target) {
+                const place = target.mapToItem(loader, 0, 0);
+                x = Math.max(0, place.x - 8);
+                y = place.y - 2;
+                width = Math.min(target.width + 16, loader.width - x);
+                height = target.height + 4;
+                fade.restart();
+            }
+
+            NumberAnimation {
+                id: fade
+                target: marker
+                property: "opacity"
+                from: 1
+                to: 0
+                duration: 2200
+                easing.type: Easing.InCubic
             }
         }
     }

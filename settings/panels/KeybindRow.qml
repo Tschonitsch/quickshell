@@ -9,6 +9,7 @@ Item {
     id: row
     property string text
     property var keys: []       // names of the keys
+    readonly property alias keysWidth: caps.width
 
     implicitHeight: 34
 

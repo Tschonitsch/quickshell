@@ -1,0 +1,97 @@
+// SearchField.qml
+// Input of the search in the sidebar.
+
+import QtQuick
+import qs
+
+Rectangle {
+    id: field
+    property alias text: input.text
+    signal moved(int step)      // arrow keys
+    signal accepted()
+
+    function focusInput() {
+        input.forceActiveFocus();
+        input.selectAll();
+    }
+
+    height: 44
+    radius: Theme.corner(height / 2)
+    color: Theme.surfaceHi
+
+    Text {
+        id: glass
+        x: 16
+        width: 20
+        anchors.verticalCenter: parent.verticalCenter
+        horizontalAlignment: Text.AlignHCenter
+        text: "\uf002"
+        color: Theme.textMuted
+        font.family: Theme.fontIcon
+        font.pixelSize: Theme.fontSizeNormal
+    }
+
+    TextInput {
+        id: input
+        anchors {
+            left: glass.right
+            leftMargin: 12
+            right: clear.left
+            top: parent.top
+            bottom: parent.bottom
+        }
+        verticalAlignment: TextInput.AlignVCenter
+        clip: true
+        color: Theme.text
+        selectionColor: Theme.accent
+        selectedTextColor: Theme.accentText
+        font.family: Theme.fontMono
+        font.pixelSize: Theme.fontSizeNormal
+
+        // ---------- Keyboard ----------
+        // Esc empties the field first, only then it closes the window.
+        Keys.onShortcutOverride: event => {
+            event.accepted = event.key === Qt.Key_Escape && text !== "";
+        }
+        Keys.onEscapePressed: text = ""
+        Keys.onUpPressed: field.moved(-1)
+        Keys.onDownPressed: field.moved(1)
+        onAccepted: field.accepted()
+
+        Text {
+            anchors.fill: parent
+            verticalAlignment: Text.AlignVCenter
+            visible: input.text === ""
+            text: "Search"
+            color: Theme.textMuted
+            font: input.font
+        }
+    }
+
+    // ---------- Clear ----------
+    Text {
+        id: clear
+        anchors.right: parent.right
+        width: 40
+        height: parent.height
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        opacity: input.text !== "" ? 1 : 0
+        text: "\uf00d"
+        color: clearMouse.containsMouse ? Theme.text : Theme.textMuted
+        font.family: Theme.fontIcon
+        font.pixelSize: Theme.fontSizeNormal
+
+        MouseArea {
+            id: clearMouse
+            anchors.fill: parent
+            enabled: input.text !== ""
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                input.text = "";
+                input.forceActiveFocus();
+            }
+        }
+    }
+}
