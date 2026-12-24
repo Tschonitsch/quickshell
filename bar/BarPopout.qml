@@ -1,0 +1,166 @@
+// BarPopout.qml
+// Panel that grows out of the bar below the item under the mouse. Moving on to
+// the next item moves the panel there and swaps its content. At the right side
+// it joins the screen frame.
+
+import QtQuick
+import qs
+import qs.bar
+
+Item {
+    id: popout
+
+    // ---------- Options ----------
+    readonly property int padding: 18
+    readonly property int curve: 16             // transition to the bar
+    readonly property int corner: 24
+    readonly property int openDelay: 120
+    readonly property int closeDelay: 250
+    readonly property int duration: 260
+
+    // ---------- State ----------
+    property Item source: null                  // item under the mouse
+    property Component page: null
+    property bool sourceHovered: false
+    property bool open: false
+    property real center: 0
+    readonly property alias area: body          // accepts the mouse
+
+    // ---------- Open and Close ----------
+    function enter(item, component) {
+        source = item;
+        sourceHovered = true;
+        closeTimer.stop();
+        if (open)
+            show(item, component);
+        else
+            openTimer.restart();
+    }
+
+    function leave(item) {
+        if (item !== source)
+            return;
+        sourceHovered = false;
+        openTimer.stop();
+        closeTimer.restart();
+    }
+
+    function show(item, component) {
+        center = item.mapToItem(popout, item.width / 2, 0).x;
+        page = component;
+        open = true;
+    }
+
+    function close() {
+        openTimer.stop();
+        open = false;
+    }
+
+    Timer {
+        id: openTimer
+        interval: popout.openDelay
+        onTriggered: popout.show(popout.source, popout.source.details)
+    }
+
+    Timer {
+        id: closeTimer
+        interval: popout.closeDelay
+        onTriggered: {
+            if (loader.item?.keepOpen)
+                restart();
+            else if (!popout.sourceHovered && !hover.hovered)
+                popout.close();
+        }
+    }
+
+    // ---------- Geometry ----------
+    readonly property real pageWidth: (loader.item?.width ?? 0) + 2 * padding
+    // Too close to the frame for a gap of its own: continue into it.
+    readonly property bool atFrame: center + pageWidth / 2 > width - Theme.frameWidth - 2 * curve
+    readonly property real bodyWidth: pageWidth + (atFrame ? Theme.frameWidth : 0)
+    readonly property real bodyX: atFrame ? width - bodyWidth
+        : Math.max(Theme.frameWidth + 2 * curve, center - bodyWidth / 2)
+
+    // ---------- Background ----------
+    Rectangle {
+        id: body
+        x: popout.bodyX
+        width: popout.bodyWidth
+        height: popout.open ? (loader.item?.implicitHeight ?? 0) + 2 * popout.padding : 0
+        visible: height > 0
+        clip: true
+        color: Theme.bg
+        bottomLeftRadius: Math.min(popout.corner, height / 2)
+        bottomRightRadius: popout.atFrame ? 0 : Math.min(popout.corner, height / 2)
+
+        // The content is only removed after the panel has closed.
+        onHeightChanged: {
+            if (height === 0 && !popout.open)
+                popout.page = null;
+        }
+
+        // Moves only while it is already open.
+        Behavior on x {
+            enabled: body.height > 1
+            NumberAnimation { duration: popout.duration; easing.type: Easing.OutCubic }
+        }
+        Behavior on width {
+            enabled: body.height > 1
+            NumberAnimation { duration: popout.duration; easing.type: Easing.OutCubic }
+        }
+        Behavior on height {
+            NumberAnimation { duration: popout.duration; easing.type: Easing.OutCubic }
+        }
+
+        HoverHandler {
+            id: hover
+            onHoveredChanged: {
+                if (hovered)
+                    closeTimer.stop();
+                else
+                    closeTimer.restart();
+            }
+        }
+
+        // ---------- Content ----------
+        Loader {
+            id: loader
+            x: popout.padding
+            // Attached to the lower edge, so it slides out of the bar.
+            y: body.height - height - popout.padding
+            sourceComponent: popout.page
+            onLoaded: fade.restart()
+
+            NumberAnimation {
+                id: fade
+                target: loader
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: popout.duration
+            }
+        }
+    }
+
+    // ---------- Transitions ----------
+    BarFillet {
+        visible: body.visible
+        x: body.x
+        size: Math.min(popout.curve, body.height / 2)
+        onLeft: false
+    }
+
+    BarFillet {
+        visible: body.visible && !popout.atFrame
+        x: body.x + body.width
+        size: Math.min(popout.curve, body.height / 2)
+    }
+
+    BarFillet {
+        visible: body.visible && popout.atFrame
+        x: popout.width - Theme.frameWidth
+        y: body.height
+        size: Theme.frameRadius
+        onLeft: false
+    }
+}

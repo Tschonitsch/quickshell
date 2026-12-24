@@ -1,0 +1,43 @@
+// SettingsSwitch.qml
+// On/off switch. Shows "checked"; the owner changes the value on toggled().
+
+import QtQuick
+import qs
+
+Rectangle {
+    id: control
+    property bool checked: false
+    signal toggled()
+
+    width: 52
+    height: 30
+    radius: height / 2
+    color: checked ? Theme.accent : Theme.surfaceHi
+
+    Behavior on color {
+        ColorAnimation { duration: Theme.animMed }
+    }
+
+    // ---------- Knob ----------
+    Rectangle {
+        width: control.checked ? 22 : 16
+        height: width
+        radius: width / 2
+        x: control.checked ? control.width - width - 4 : 7
+        anchors.verticalCenter: parent.verticalCenter
+        color: control.checked ? Theme.accentText : Theme.textMuted
+
+        Behavior on x {
+            NumberAnimation { duration: Theme.animMed; easing.type: Easing.OutCubic }
+        }
+        Behavior on width {
+            NumberAnimation { duration: Theme.animMed; easing.type: Easing.OutCubic }
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: control.toggled()
+    }
+}

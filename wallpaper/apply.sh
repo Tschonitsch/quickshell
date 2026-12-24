@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# apply.sh
+# Sets the wallpaper on all monitors and regenerates the color scheme.
+#
+#   apply.sh <image> [matugen scheme] [dark|light]
+#
+# With an empty image, the wallpaper stays and only its colors are regenerated.
+
+set -uo pipefail
+
+image="${1-}"
+scheme="${2:-scheme-neutral}"
+mode="${3:-dark}"
+
+# ---------- Wallpaper ----------
+if [[ -n "$image" ]]; then
+    [[ -f "$image" ]] || { echo "apply.sh: not a file: $image" >&2; exit 1; }
+    awww img --transition-type none "$image" || exit 1
+else
+    # The first monitor counts, all of them show the same wallpaper.
+    image="$(awww query | sed -n 's/^.*displaying: image: //p' | sed -n 1p)"
+    [[ -f "$image" ]] || { echo "apply.sh: no current wallpaper found" >&2; exit 1; }
+fi
+
+# ---------- Colors ----------
+# One run at a time. If several choices were made quickly, only the colors of
+# the last one are generated. Quickshell picks up its colors.json live.
+state="${XDG_RUNTIME_DIR:-/tmp}/quickshell-wallpaper"
+choice="$image"$'\n'"$scheme"$'\n'"$mode"
+printf '%s\n' "$choice" > "$state.latest"
+exec 9> "$state.lock"
+flock 9
+[[ "$(< "$state.latest")" == "$choice" ]] || exit 0
+matugen image --type "$scheme" --mode "$mode" --prefer darkness "$image" 9>&-

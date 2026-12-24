@@ -1,0 +1,76 @@
+//  _____  _   _  ___  __  __  ___
+// |_   _|| |_| || __||  \/  || __|
+//   | |  |  _  || _| | |\/| || _|
+//   |_|  |_| |_||___||_|  |_||___|
+//
+// Theme.qml
+// Minimal standalone theme for the notification-only config.
+//
+// All colors come from Colors.qml, which updates live when Matugen
+// generates a new color scheme for a wallpaper (see ~/.config/matugen/templates/quickshell.json
+// and ~/.config/quickshell/wallpaper/apply.sh). Font, text size and corners
+// come from the settings (Appearance page), the rest is fixed here.
+
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import qs
+import qs.config
+
+Singleton {
+    // ---- Colors (Matugen) ----
+    readonly property color bg:           Colors.background
+    readonly property color surface:      Colors.surface
+    readonly property color surfaceHi:    Colors.surfaceHi
+
+    readonly property color border:       Colors.borderSubtle
+
+    readonly property color text:         Colors.text
+    readonly property color textDim:      Colors.subtext
+    readonly property color textMuted:    Colors.textMuted
+
+    readonly property color accent:       Colors.accent
+    readonly property color accentText:   Colors.accentText
+
+    readonly property color error:        Colors.error
+    readonly property color errorBright:  Colors.errorBright
+
+    // ---- Geometry ----
+    readonly property int barHeight:  32
+    readonly property int radius:     6
+    readonly property int radiusSmall: 4
+    readonly property int frameWidth: 10     // frame around the screen
+    readonly property int frameRadius: 20    // its inner corners
+
+    // ---- Corners ----
+    // 1 is fully round, 0 has square corners.
+    readonly property real roundness:
+        ({ square: 0, small: 0.3, medium: 0.6 })[Config.appearance.corners] ?? 1
+
+    // Radius of cards and buttons, scaled by the setting
+    function corner(radius) {
+        return radius * roundness;
+    }
+
+    // ---- Animations ----
+    readonly property int animFast: 100
+    readonly property int animMed:  140
+
+    // ---- Fonts ----
+    readonly property string fontMono:  Config.appearance.font
+    readonly property string fontIcon:  "JetBrainsMono Nerd Font"
+    // Nerd Fonts have a variant with icons in their natural width.
+    readonly property string fontBar:   fontMono.replace(/ Nerd Font$/, " Nerd Font Propo")
+    readonly property string fontBrand: "Font Awesome 7 Brands"
+
+    // Limited, a wrong value in config.json must not make the shell unusable.
+    readonly property int fontSizeNormal: Math.max(11, Math.min(17, Config.appearance.fontSize))
+    readonly property int fontSizeBadge:  fontSizeNormal - 4
+    readonly property int fontSizeSmall:  fontSizeNormal - 2
+    readonly property int fontSizeBar:    fontSizeNormal - 1
+    readonly property int fontSizeLarge:  fontSizeNormal + 2
+    readonly property int fontSizeXL:     fontSizeNormal + 4
+
+    readonly property int iconSize: fontSizeNormal
+}

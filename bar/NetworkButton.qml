@@ -1,0 +1,25 @@
+// NetworkButton.qml
+// Kind of the active connection.
+
+import QtQuick
+import Quickshell.Networking
+import qs
+import qs.bar.popouts
+
+BarButton {
+    id: button
+    readonly property var connected: Networking.devices.values.filter(device => device.connected)
+    readonly property var wired: connected.find(device => device.type === DeviceType.Wired) ?? null
+    readonly property var wifi: connected.find(device => device.type === DeviceType.Wifi) ?? null
+    readonly property var network: wifi?.networks.values.find(entry => entry.connected) ?? null
+
+    text: wired ? "\udb80\ude00" : wifi ? "\udb82\udd28" : "\udb82\udd2d"
+    color: wired || wifi ? Theme.accent : Theme.textMuted
+    details: Component {
+        NetworkPopout {
+            wired: button.wired
+            wifi: button.wifi
+            network: button.network
+        }
+    }
+}

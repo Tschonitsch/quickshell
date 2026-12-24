@@ -1,0 +1,67 @@
+// SettingsInfoRow.qml
+// Read-only line: label and value, optionally with a usage bar below.
+
+import QtQuick
+import qs
+
+Column {
+    id: row
+    property string label
+    property string value
+    property real fraction: -1      // 0 to 1, below 0 hides the bar
+
+    width: parent ? parent.width : implicitWidth
+    spacing: 6
+
+    // ---------- Text ----------
+    Item {
+        width: parent.width
+        height: valueText.implicitHeight
+
+        Text {
+            id: labelText
+            width: 150
+            text: row.label
+            textFormat: Text.PlainText
+            elide: Text.ElideMiddle
+            color: Theme.textMuted
+            font.family: Theme.fontMono
+            font.pixelSize: Theme.fontSizeNormal
+        }
+
+        Text {
+            id: valueText
+            anchors {
+                left: labelText.right
+                leftMargin: 12
+                right: parent.right
+            }
+            text: row.value
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: Theme.text
+            font.family: Theme.fontMono
+            font.pixelSize: Theme.fontSizeNormal
+        }
+    }
+
+    // ---------- Usage Bar ----------
+    Rectangle {
+        visible: row.fraction >= 0
+        width: parent.width
+        height: 8
+        radius: 4
+        color: Theme.surfaceHi
+
+        Rectangle {
+            width: Math.max(height, parent.width * Math.min(1, row.fraction))
+            height: parent.height
+            radius: parent.radius
+            color: Theme.accent
+
+            Behavior on width {
+                NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
+            }
+        }
+    }
+}

@@ -1,0 +1,38 @@
+// SettingsSection.qml
+// Titled part of a page that holds several cards. Like a SettingsCard, it gets
+// its own tab at the top of the page.
+
+import QtQuick
+import qs
+
+Column {
+    id: section
+    property string title
+    width: parent ? parent.width : implicitWidth
+    spacing: 12
+
+    // Briefly highlights the title, used when jumping to it from a tab.
+    function flash() {
+        fade.restart();
+    }
+
+    Text {
+        id: heading
+        leftPadding: 8
+        text: section.title
+        color: Theme.text
+        font.family: Theme.fontMono
+        font.pixelSize: Theme.fontSizeXL
+        font.weight: Font.Bold
+
+        ColorAnimation {
+            id: fade
+            target: heading
+            property: "color"
+            from: Theme.accent
+            to: Theme.text
+            duration: 1200
+            easing.type: Easing.InCubic
+        }
+    }
+}

@@ -1,0 +1,87 @@
+// WallpaperWindow.qml
+// Wallpaper switcher in the middle of the focused monitor. It is a layer
+// instead of a window, so it cannot be moved, resized or made fullscreen.
+//
+//   qs ipc call wallpaper toggle | open | close
+
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import Quickshell.Wayland
+import qs.wallpaper
+
+Scope {
+    id: root
+
+    // ---------- Options ----------
+    readonly property size layerSize: Qt.size(1400, 560)
+
+    // ---------- Open and Close ----------
+    property var targetScreen: null
+
+    function open() {
+        const focused = Hyprland.focusedMonitor;
+        targetScreen = Quickshell.screens.find(screen => screen.name === focused?.name)
+            ?? Quickshell.screens[0];
+        // Already open, maybe on another monitor: reopen it here.
+        loader.active = false;
+        loader.active = true;
+    }
+
+    // Deferred, so the layer is not destroyed inside its own signal.
+    function close() {
+        Qt.callLater(() => loader.active = false);
+    }
+
+    // ---------- Layer ----------
+    LazyLoader {
+        id: loader
+
+        // Without anchors, the layer is centered on the monitor.
+        PanelWindow {
+            id: layer
+            screen: root.targetScreen
+            implicitWidth: root.layerSize.width
+            implicitHeight: root.layerSize.height
+            // Only the bar and the pictures are visible.
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "quickshell-wallpaper"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+
+            WallpaperView {
+                anchors.fill: parent
+                onCloseRequested: root.close()
+            }
+
+            // ---------- Close on Outside Click ----------
+            HyprlandFocusGrab {
+                windows: [layer]
+                active: true
+                onCleared: root.close()
+            }
+        }
+    }
+
+    // ---------- IPC ----------
+    IpcHandler {
+        target: "wallpaper"
+
+        function toggle(): void {
+            if (loader.active)
+                root.close();
+            else
+                root.open();
+        }
+
+        function open(): void {
+            root.open();
+        }
+
+        function close(): void {
+            root.close();
+        }
+    }
+}

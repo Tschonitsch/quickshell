@@ -1,0 +1,40 @@
+// SettingsStepper.qml
+// Number with minus and plus buttons. The owner stores the value on moved().
+
+import QtQuick
+import qs
+
+Row {
+    id: stepper
+    property int value: 0
+    property int from: 0
+    property int to: 10
+    property string suffix
+    signal moved(int value)
+
+    spacing: 6
+
+    SettingsButton {
+        text: "−"
+        enabled: stepper.value > stepper.from
+        onClicked: stepper.moved(stepper.value - 1)
+    }
+
+    Text {
+        width: 52
+        height: 32
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        text: stepper.value + stepper.suffix
+        color: Theme.text
+        font.family: Theme.fontMono
+        font.pixelSize: Theme.fontSizeNormal
+        font.weight: Font.DemiBold
+    }
+
+    SettingsButton {
+        text: "+"
+        enabled: stepper.value < stepper.to
+        onClicked: stepper.moved(stepper.value + 1)
+    }
+}

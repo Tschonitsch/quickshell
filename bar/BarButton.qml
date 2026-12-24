@@ -1,0 +1,57 @@
+// BarButton.qml
+// Clickable text or icon in the bar, optionally with a panel that
+// opens while the mouse is over it.
+
+import QtQuick
+import qs
+
+Item {
+    id: button
+    property alias text: label.text
+    property alias color: label.color
+    property alias textAlignment: label.horizontalAlignment
+    property real textWidth: label.implicitWidth
+    property Component details: null    // content of the panel
+    property var popouts: null          // BarPopout that shows it
+    signal clicked(int mouseButton)
+    signal scrolled(int steps)      // positive is up
+
+    property int padding: 9             // on both sides
+
+    implicitWidth: textWidth + 2 * padding
+    implicitHeight: parent ? parent.height : 29
+
+    BarText {
+        id: label
+        anchors.centerIn: parent
+        width: button.textWidth
+        height: parent.height
+        opacity: mouse.containsMouse ? 0.75 : 1
+    }
+
+    MouseArea {
+        id: mouse
+        property real collected: 0
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        onContainsMouseChanged: {
+            if (!button.details || !button.popouts)
+                return;
+            if (containsMouse)
+                button.popouts.enter(button, button.details);
+            else
+                button.popouts.leave(button);
+        }
+        onClicked: event => button.clicked(event.button)
+        // Touchpads send many small steps, so they are added up.
+        onWheel: event => {
+            collected += event.angleDelta.y;
+            const steps = Math.trunc(collected / 120);
+            collected -= steps * 120;
+            if (steps !== 0)
+                button.scrolled(steps);
+        }
+    }
+}
