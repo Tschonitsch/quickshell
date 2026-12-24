@@ -16,6 +16,12 @@ Column {
     // Saved, so it opens where it was left. Unknown names show the first one.
     readonly property int tab: Math.max(0, tabs.indexOf(Config.bar.dashboardTab))
     signal pageRequested(string page)     // title of a settings page
+    signal closeRequested()
+
+    function openPlayer() {
+        PlayerWindow.open(player);
+        closeRequested();
+    }
 
     width: 780
     spacing: 14
@@ -49,6 +55,7 @@ Column {
         id: overview
         DashboardOverview {
             player: page.player
+            onPlayerRequested: page.openPlayer()
             onPageRequested: title => page.pageRequested(title)
         }
     }
@@ -57,6 +64,7 @@ Column {
         id: music
         DashboardMusic {
             player: page.player
+            onPlayerRequested: page.openPlayer()
             onPageRequested: title => page.pageRequested(title)
         }
     }

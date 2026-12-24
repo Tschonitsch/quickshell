@@ -13,6 +13,7 @@ Item {
     id: overview
     property var player: null
     signal pageRequested(string page)     // title of a settings page
+    signal playerRequested()              // show the app that plays
     readonly property int spacing: 12
     readonly property int topHeight: 136
     readonly property var names: Qt.locale("en_US")
@@ -293,7 +294,7 @@ Item {
     // ---------- Media ----------
     DashboardCard {
         id: mediaCard
-        onClicked: overview.pageRequested("Audio")
+        onClicked: overview.player ? overview.playerRequested() : overview.pageRequested("Audio")
         anchors {
             right: parent.right
             top: userCard.bottom

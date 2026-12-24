@@ -11,6 +11,7 @@ Item {
     id: music
     property var player: null           // MprisPlayer
     signal pageRequested(string page)     // title of a settings page
+    signal playerRequested()              // show the app that plays
 
     // ---------- Position ----------
     // Players do not report their position by themselves.
@@ -51,7 +52,7 @@ Item {
     // ---------- Player ----------
     DashboardCard {
         id: playerCard
-        onClicked: music.pageRequested("Audio")
+        onClicked: music.player ? music.playerRequested() : music.pageRequested("Audio")
         width: 270
         height: parent.height
 

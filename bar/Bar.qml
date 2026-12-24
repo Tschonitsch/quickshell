@@ -148,6 +148,7 @@ Scope {
                         details: Component {
                             DashboardPopout {
                                 player: currentPlayer.player
+                                onCloseRequested: detailsPanel.close()
                                 onPageRequested: page => {
                                     detailsPanel.close();
                                     root.pageRequested(page);
