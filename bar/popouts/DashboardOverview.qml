@@ -12,6 +12,7 @@ import qs.settings.panels
 Item {
     id: overview
     property var player: null
+    signal pageRequested(string page)     // title of a settings page
     readonly property int spacing: 12
     readonly property int topHeight: 136
     readonly property var names: Qt.locale("en_US")
@@ -54,6 +55,7 @@ Item {
     // ---------- Time ----------
     DashboardCard {
         id: timeCard
+        onClicked: overview.pageRequested("Clock")
         width: 218
         height: overview.topHeight
 
@@ -86,6 +88,7 @@ Item {
     // ---------- Weather ----------
     DashboardCard {
         id: weatherCard
+        onClicked: overview.pageRequested("Weather")
         readonly property var weather: WeatherStore.weather
 
         anchors {
@@ -159,6 +162,7 @@ Item {
     // ---------- Month ----------
     DashboardCard {
         id: monthCard
+        onClicked: overview.pageRequested("Calendar")
         readonly property int year: clock.date.getFullYear()
         readonly property int month: clock.date.getMonth()
         // Monday on or before the first day. Noon, so daylight saving never
@@ -239,6 +243,7 @@ Item {
     // ---------- User ----------
     DashboardCard {
         id: userCard
+        onClicked: overview.pageRequested("System Info")
         anchors.right: parent.right
         width: 246
         height: overview.topHeight
@@ -288,6 +293,7 @@ Item {
     // ---------- Media ----------
     DashboardCard {
         id: mediaCard
+        onClicked: overview.pageRequested("Audio")
         anchors {
             right: parent.right
             top: userCard.bottom

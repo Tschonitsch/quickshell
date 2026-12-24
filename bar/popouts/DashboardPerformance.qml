@@ -9,6 +9,7 @@ import qs.settings.panels
 
 Item {
     id: performance
+    signal pageRequested(string page)     // title of a settings page
     readonly property int spacing: 12
     readonly property int historyLength: 40
     property var cpuHistory: []
@@ -76,6 +77,7 @@ Item {
 
             DashboardCard {
                 id: meter
+                onClicked: performance.pageRequested("System Info")
                 required property var modelData
                 width: (meters.width - meters.spacing) / 2
                 height: (meters.height - meters.spacing) / 2
@@ -145,6 +147,7 @@ Item {
     // ---------- Processes ----------
     DashboardCard {
         id: processCard
+        onClicked: performance.pageRequested("System Info")
         anchors {
             left: meters.right
             leftMargin: performance.spacing

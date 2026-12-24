@@ -12,6 +12,7 @@ Column {
     id: page
     property var player: null           // MprisPlayer
     property int tab: 0
+    signal pageRequested(string page)     // title of a settings page
 
     width: 780
     spacing: 14
@@ -43,11 +44,16 @@ Column {
 
     Component {
         id: overview
-        DashboardOverview { player: page.player }
+        DashboardOverview {
+            player: page.player
+            onPageRequested: title => page.pageRequested(title)
+        }
     }
 
     Component {
         id: performance
-        DashboardPerformance {}
+        DashboardPerformance {
+            onPageRequested: title => page.pageRequested(title)
+        }
     }
 }

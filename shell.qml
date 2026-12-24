@@ -34,7 +34,7 @@ ShellRoot {
         onLauncherRequested: launcher.open()
         onAudioRequested: settingsWindow.open("Audio")
         onBluetoothRequested: settingsWindow.open("Bluetooth")
-        onClockRequested: settingsWindow.open("Clock")
+        onPageRequested: page => settingsWindow.open(page)
     }
 
     // ---------- App Launcher ----------

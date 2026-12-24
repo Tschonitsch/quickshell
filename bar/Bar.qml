@@ -1,10 +1,11 @@
 // Bar.qml
 // Status bar on every monitor, one piece from edge to edge:
 //   left    launcher with the tray as a drawer, open windows
-//   center  time, workspaces with the dashboard, music
+//   center  workspaces with the dashboard
 //   right   volume, network, VPN, Bluetooth, battery
-// The items stand directly on the bar, only space separates them. Music and the
-// items on the right show details in a panel while the mouse is over them.
+// The items stand directly on the bar, only space separates them. The
+// workspaces and the items on the right open a panel while the mouse is over
+// them.
 //
 //   qs ipc call bar toggle | open | close
 
@@ -26,7 +27,11 @@ Scope {
     signal launcherRequested()
     signal audioRequested()
     signal bluetoothRequested()
-    signal clockRequested()
+    signal pageRequested(string page)       // title of a settings page
+
+    CurrentPlayer {
+        id: currentPlayer
+    }
 
     // ---------- One Bar per Monitor ----------
     Variants {
@@ -93,8 +98,8 @@ Scope {
                 Row {
                     id: left
                     x: root.sidePadding
-                    // Many open windows must not cover the clock.
-                    width: Math.min(implicitWidth, clock.x - x - root.spacing)
+                    // Many open windows must not cover the workspaces.
+                    width: Math.min(implicitWidth, workspaces.x - x - root.spacing)
                     height: parent.height
                     spacing: root.spacing
                     clip: true
@@ -134,24 +139,14 @@ Scope {
                     screen: bar.modelData
                     popouts: detailsPanel
                     details: Component {
-                        DashboardPopout { player: media.player }
+                        DashboardPopout {
+                            player: currentPlayer.player
+                            onPageRequested: page => {
+                                detailsPanel.close();
+                                root.pageRequested(page);
+                            }
+                        }
                     }
-                }
-
-                ClockGroup {
-                    id: clock
-                    anchors.right: workspaces.left
-                    anchors.rightMargin: root.spacing
-                    height: parent.height
-                    onClockRequested: root.clockRequested()
-                }
-
-                MediaButton {
-                    id: media
-                    anchors.left: workspaces.right
-                    anchors.leftMargin: root.spacing
-                    height: parent.height
-                    popouts: detailsPanel
                 }
 
                 // ---------- Right ----------
