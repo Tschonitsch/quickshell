@@ -71,6 +71,14 @@ Singleton {
             content: Component { NetworkPanel {} }
         },
 
+        // ---------- Keybinds ----------
+        SettingsPage {
+            title: "Keybinds"
+            icon: "\uf11c"
+            group: "Settings"
+            content: Component { KeybindsPanel {} }
+        },
+
         // ---------- Dashboard ----------
         SettingsPage {
             title: "Dashboard"
