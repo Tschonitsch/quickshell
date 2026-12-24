@@ -16,6 +16,7 @@ BarButton {
     visible: battery?.isLaptopBattery ?? false
     text: (!UPower.onBattery ? "\udb80\udc84" : icons[Math.min(9, Math.floor(percent / 10))])
         + " " + percent + "%"
+    pixelSize: Theme.fontSizeBar
     details: Component {
         BatteryPopout { battery: button.battery }
     }

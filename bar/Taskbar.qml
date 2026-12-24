@@ -10,7 +10,7 @@ import qs.launcher
 Row {
     id: taskbar
     required property ShellScreen screen
-    spacing: 14
+    spacing: 10
 
     Repeater {
         model: ScriptModel {
@@ -24,7 +24,7 @@ Row {
             readonly property string icon:
                 DesktopEntries.heuristicLookup(modelData.appId)?.icon || modelData.appId
 
-            width: 16
+            width: 17
             height: taskbar.height
             cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton
@@ -37,7 +37,7 @@ Row {
 
             IconImage {
                 anchors.centerIn: parent
-                implicitSize: 16
+                implicitSize: 17
                 source: IconIndex.source(entry.icon)
                     || Quickshell.iconPath("application-x-executable", true)
             }

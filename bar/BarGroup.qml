@@ -21,7 +21,7 @@ Item {
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: 30
+        height: 32
         radius: Theme.corner(height / 2)
         color: Theme.surface
     }

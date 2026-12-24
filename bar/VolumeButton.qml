@@ -1,5 +1,5 @@
 // VolumeButton.qml
-// Volume of the default output. Scrolling changes it, left click opens the audio
+// Volume of the default output, the panel shows the exact value. Scrolling changes it, left click opens the audio
 // settings.
 
 import QtQuick
@@ -20,13 +20,13 @@ BarButton {
     // Constant width, so the bar does not move while scrolling
     textWidth: widest.width
     textAlignment: Text.AlignHCenter
-    text: sink?.audio?.muted ? "\udb81\udf5f" : percent + "% " + icon
+    text: sink?.audio?.muted ? "\udb81\udf5f" : icon
 
     TextMetrics {
         id: widest
         font.family: Theme.fontBar
-        font.pixelSize: Theme.fontSizeBar
-        text: "100% \uf028"
+        font.pixelSize: volume.pixelSize
+        text: "\uf028"
     }
 
     details: Component {

@@ -1,6 +1,7 @@
 // Bar.qml
 // Status bar on every monitor, one piece from edge to edge:
-//   left    launcher with the tray as a drawer, open windows
+//   left    launcher with the tray as a drawer, open windows, title of the
+//           active one
 //   center  workspaces with the dashboard
 //   right   volume, network, VPN, Bluetooth, battery
 // Each part has its own background. The workspaces and the items on the right
@@ -99,9 +100,9 @@ Scope {
                     id: left
                     x: root.sidePadding
                     leftPadding: 5
-                    // Many open windows must not cover the workspaces.
+                    // A long title must not cover the workspaces.
                     maximumWidth: center.x - x - root.spacing
-                    spacing: root.spacing
+                    spacing: 10
 
                     // The tray slides out while the mouse is over the launcher.
                     BarDrawer {
@@ -124,6 +125,11 @@ Scope {
                     }
 
                     Taskbar {
+                        height: parent.height
+                        screen: bar.modelData
+                    }
+
+                    ActiveWindow {
                         height: parent.height
                         screen: bar.modelData
                     }

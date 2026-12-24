@@ -10,6 +10,7 @@ Item {
     property alias text: label.text
     property alias color: label.color
     property alias textAlignment: label.horizontalAlignment
+    property alias pixelSize: label.font.pixelSize
     property real textWidth: label.implicitWidth
     property Component details: null    // content of the panel
     property var popouts: null          // BarPopout that shows it
@@ -23,6 +24,7 @@ Item {
 
     BarText {
         id: label
+        font.pixelSize: Theme.fontSizeBar + 4      // most are single icons
         anchors.centerIn: parent
         width: button.textWidth
         height: parent.height
