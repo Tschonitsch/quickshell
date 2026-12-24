@@ -4,7 +4,6 @@
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import qs
 
 PopupWindow {
@@ -21,18 +20,13 @@ PopupWindow {
     }
 
     visible: false
+    grabFocus: true     // a click next to it closes it
     anchor.edges: Edges.Bottom
     anchor.gravity: Edges.Bottom
     anchor.margins.bottom: -8
     implicitWidth: 240
     implicitHeight: Math.max(1, list.implicitHeight + 16)
     color: "transparent"
-
-    HyprlandFocusGrab {
-        windows: [popup]
-        active: popup.visible
-        onCleared: popup.close()
-    }
 
     Rectangle {
         anchors.fill: parent
