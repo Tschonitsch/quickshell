@@ -31,7 +31,6 @@ ShellRoot {
 
     // ---------- Status Bar ----------
     Bar {
-        onLauncherRequested: launcher.open()
         onAudioRequested: settingsWindow.open("Audio")
         onBluetoothRequested: settingsWindow.open("Bluetooth")
         onPageRequested: page => settingsWindow.open(page)

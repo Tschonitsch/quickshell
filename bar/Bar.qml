@@ -1,7 +1,7 @@
 // Bar.qml
 // Status bar on every monitor, one piece from edge to edge:
-//   left    name of the active program; launcher, open windows and tray slide
-//           out next to it while the mouse is over it
+//   left    name of the active program; open windows and tray slide out next to
+//           it while the mouse is over it
 //   center  workspaces with the dashboard
 //   right   Claude usage, volume, network, VPN, Bluetooth, battery
 // Each part has its own background. The workspaces and the items on the right
@@ -24,7 +24,6 @@ Scope {
     readonly property int popoutSpace: 460      // room below the bar for the panel
     readonly property int sidePadding: 14
     readonly property int spacing: 16           // between different things
-    signal launcherRequested()
     signal audioRequested()
     signal bluetoothRequested()
     signal pageRequested(string page)       // title of a settings page
@@ -104,22 +103,13 @@ Scope {
 
                     BarDrawer {
                         id: appDrawer
-                        keepOpen: tray.menuOpen
+                        keepOpen: tray.menuOpen || taskbar.menuOpen
                         head: ActiveWindow {
                             height: root.barHeight
                             screen: bar.modelData
                         }
 
-                        // The buttons bring some distance of their own.
-                        Item { width: 5; height: 1 }
-
-                        BarButton {
-                            height: root.barHeight
-                            text: "\udb82\udcc7"
-                            onClicked: root.launcherRequested()
-                        }
-
-                        Item { width: 5; height: 1 }
+                        Item { width: 14; height: 1 }
 
                         Taskbar {
                             id: taskbar

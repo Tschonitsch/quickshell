@@ -1,5 +1,6 @@
 // Taskbar.qml
-// Open windows of one monitor. Left click focuses, middle click closes.
+// Open windows of one monitor. Left click focuses, middle click closes, right
+// click opens a menu.
 
 import QtQuick
 import Quickshell
@@ -10,6 +11,7 @@ import qs.launcher
 Row {
     id: taskbar
     required property ShellScreen screen
+    readonly property bool menuOpen: menu.visible
     spacing: 10
 
     Repeater {
@@ -28,10 +30,12 @@ Row {
             width: 17
             height: taskbar.height
             cursorShape: Qt.PointingHandCursor
-            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
             onClicked: event => {
                 if (event.button === Qt.MiddleButton)
                     modelData.close();
+                else if (event.button === Qt.RightButton)
+                    menu.openFor(entry, modelData);
                 else
                     modelData.activate();
             }
@@ -43,5 +47,9 @@ Row {
                     || Quickshell.iconPath("application-x-executable", true)
             }
         }
+    }
+
+    AppMenu {
+        id: menu
     }
 }
