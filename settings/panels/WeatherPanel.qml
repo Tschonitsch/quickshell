@@ -1,5 +1,6 @@
 // WeatherPanel.qml
-// Current weather, the next 24 hours and seven days for one place.
+// Weather of one place: now, every hour of the chosen day and the seven days to
+// choose from.
 
 import QtQuick
 import Quickshell
@@ -9,14 +10,23 @@ import qs.settings.panels
 
 Column {
     id: panel
+    property string title       // for the search of the settings
+    title: "Weather"
     spacing: 12
 
     readonly property var weather: WeatherStore.weather
     readonly property var names: Qt.locale("en_US")
     property bool choosing: false
+    property int day: 0                     // 0 is today
 
+    // ---------- Formatting ----------
     function degrees(value) {
         return Math.round(value) + "°";
+    }
+
+    function dateOf(index) {
+        const parts = weather.daily.time[index].split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2], 12);
     }
 
     function closeSearch() {
@@ -33,58 +43,88 @@ Column {
         onTriggered: WeatherStore.refresh(false)
     }
 
-    // ---------- Now ----------
+    // ---------- Now and Hours ----------
     Rectangle {
         width: parent.width
-        height: nowContent.height + 36
+        height: nowContent.height + 28
         radius: Theme.corner(24)
         color: Theme.surface
 
         Column {
             id: nowContent
-            x: 20
-            y: 16
-            width: parent.width - 40
-            spacing: 14
+            x: 16
+            y: 14
+            width: parent.width - 32
+            spacing: 10
 
-            // ---------- Place ----------
+            // ---------- Current Weather ----------
             Item {
                 width: parent.width
-                height: 32
+                height: 48
 
-                Row {
+                SettingsText {
+                    id: nowIcon
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 10
+                    text: panel.weather
+                        ? WeatherStore.icon(panel.weather.current.weather_code, panel.weather.current.is_day === 1)
+                        : "\udb81\udd90"
+                    color: Theme.accent
+                    font.family: Theme.fontIcon
+                    font.pixelSize: 44
+                }
+
+                SettingsText {
+                    id: nowDegrees
+                    anchors {
+                        left: nowIcon.right
+                        leftMargin: 12
+                        verticalCenter: parent.verticalCenter
+                    }
+                    text: panel.weather ? panel.degrees(panel.weather.current.temperature_2m) : "–"
+                    font.pixelSize: 36
+                    font.weight: Font.Bold
+                }
+
+                Column {
+                    anchors {
+                        left: nowDegrees.right
+                        leftMargin: 14
+                        right: placeButtons.left
+                        rightMargin: 10
+                        verticalCenter: parent.verticalCenter
+                    }
+                    spacing: 3
 
                     SettingsText {
-                        text: "\uf041"
-                        color: Theme.accent
-                        font.pixelSize: Theme.fontSizeXL
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: [panel.weather ? WeatherStore.describe(panel.weather.current.weather_code) : "",
+                            WeatherStore.place?.name ?? (WeatherStore.loading ? "Loading…" : "No place")]
+                            .filter(part => part !== "").join(" · ")
+                        font.weight: Font.DemiBold
                     }
 
                     SettingsText {
-                        id: placeName
-                        text: WeatherStore.place?.name ?? (WeatherStore.loading ? "Loading…" : "No place")
-                        color: Theme.accent
-                        font.pixelSize: Theme.fontSizeXL
-                        font.weight: Font.Bold
-                    }
-
-                    SettingsText {
-                        anchors.baseline: placeName.baseline
-                        visible: WeatherStore.automatic && WeatherStore.place !== null
-                        text: "from your IP address"
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: panel.weather ? "Feels " + panel.degrees(panel.weather.current.apparent_temperature)
+                            + " · Humidity " + panel.weather.current.relative_humidity_2m + "%"
+                            + " · \uef16 " + Math.round(panel.weather.current.wind_speed_10m) + " km/h" : ""
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSizeSmall
                     }
                 }
 
                 Row {
-                    anchors.right: parent.right
+                    id: placeButtons
+                    anchors {
+                        right: parent.right
+                        verticalCenter: parent.verticalCenter
+                    }
                     spacing: 6
 
                     SettingsButton {
-                        text: "Refresh"
+                        text: "\uf021"
                         enabled: !WeatherStore.loading
                         onClicked: WeatherStore.refresh(true)
                     }
@@ -186,203 +226,158 @@ Column {
                 color: Theme.error
             }
 
-            // ---------- Current Weather ----------
+            // ---------- Chosen Day ----------
             Item {
                 visible: panel.weather !== null
                 width: parent.width
-                height: 96
+                height: 18
 
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 20
-
-                    SettingsText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: panel.weather
-                            ? WeatherStore.icon(panel.weather.current.weather_code, panel.weather.current.is_day === 1) : ""
-                        color: Theme.accent
-                        font.family: Theme.fontIcon
-                        font.pixelSize: 84
-                    }
-
-                    SettingsText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: panel.weather ? panel.degrees(panel.weather.current.temperature_2m) + "C" : ""
-                        font.pixelSize: 52
-                        font.weight: Font.Bold
-                    }
-
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 4
-
-                        SettingsText {
-                            text: panel.weather ? WeatherStore.describe(panel.weather.current.weather_code) : ""
-                            font.pixelSize: Theme.fontSizeLarge
-                            font.weight: Font.DemiBold
-                        }
-
-                        SettingsText {
-                            text: panel.weather
-                                ? "Feels like " + panel.degrees(panel.weather.current.apparent_temperature) : ""
-                            color: Theme.textMuted
-                        }
-                    }
+                SettingsText {
+                    text: !panel.weather ? "" : panel.day === 0 ? "Today"
+                        : panel.names.toString(panel.dateOf(panel.day), "dddd, d MMMM")
+                    color: Theme.accent
+                    font.weight: Font.Bold
                 }
 
-                Grid {
-                    anchors {
-                        right: parent.right
-                        verticalCenter: parent.verticalCenter
-                    }
-                    visible: parent.width > 640
-                    columns: 2
-                    columnSpacing: 18
-                    rowSpacing: 5
-
-                    Repeater {
-                        model: panel.weather ? [
-                            "Humidity", panel.weather.current.relative_humidity_2m + " %",
-                            "Wind", Math.round(panel.weather.current.wind_speed_10m) + " km/h",
-                            "Sunrise", panel.weather.daily.sunrise[0].slice(11),
-                            "Sunset", panel.weather.daily.sunset[0].slice(11)
-                        ] : []
-
-                        SettingsText {
-                            required property var modelData
-                            required property int index
-                            text: modelData
-                            color: index % 2 === 0 ? Theme.textMuted : Theme.text
-                        }
-                    }
+                SettingsText {
+                    anchors.right: parent.right
+                    text: panel.weather ? "Sun " + panel.weather.daily.sunrise[panel.day].slice(11)
+                        + " – " + panel.weather.daily.sunset[panel.day].slice(11) : ""
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSizeSmall
                 }
             }
-        }
-    }
 
-    // ---------- Next 24 Hours ----------
-    SettingsCard {
-        visible: panel.weather !== null
-        title: "Next 24 hours"
-
-        Row {
-            id: hours
-            readonly property int count: 12
-            width: parent.width
-
-            Repeater {
-                model: panel.weather ? hours.count : 0
-
-                Column {
-                    id: hour
-                    required property int index
-                    readonly property int at: index * 2     // every second hour
-                    readonly property var hourly: panel.weather.hourly
-                    width: hours.width / hours.count
-                    spacing: 5
-
-                    SettingsText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: hour.index === 0 ? "Now" : hour.hourly.time[hour.at].slice(11)
-                        color: Theme.textMuted
-                        font.pixelSize: Theme.fontSizeSmall
-                    }
-
-                    SettingsText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: WeatherStore.icon(hour.hourly.weather_code[hour.at], hour.hourly.is_day[hour.at] === 1)
-                        color: Theme.accent
-                        font.family: Theme.fontIcon
-                        font.pixelSize: 26
-                    }
-
-                    SettingsText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: panel.degrees(hour.hourly.temperature_2m[hour.at])
-                        font.weight: Font.DemiBold
-                    }
-
-                    SettingsText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: (hour.hourly.precipitation_probability[hour.at] ?? 0) + "%"
-                        color: Theme.textMuted
-                        font.pixelSize: Theme.fontSizeSmall
-                    }
-                }
+            WeatherHours {
+                visible: panel.weather !== null
+                width: parent.width
+                week: panel.weather?.week ?? null
+                day: panel.day
+                currentHour: panel.weather ? Number(panel.weather.current.time.slice(11, 13)) : -1
             }
         }
     }
 
     // ---------- Seven Days ----------
-    SettingsCard {
+    Rectangle {
+        id: days
         visible: panel.weather !== null
-        title: "Next days"
+        width: parent.width
+        height: dayList.height + 20
+        radius: Theme.corner(24)
+        color: Theme.surface
 
-        Repeater {
-            model: panel.weather ? panel.weather.daily.time.length : 0
+        // Range of the bars
+        readonly property real coldest: panel.weather ? Math.min(...panel.weather.daily.temperature_2m_min) : 0
+        readonly property real warmest: panel.weather ? Math.max(...panel.weather.daily.temperature_2m_max) : 1
 
-            Item {
-                id: day
-                required property int index
-                readonly property var daily: panel.weather.daily
-                readonly property date date: {
-                    const parts = daily.time[index].split("-").map(Number);
-                    return new Date(parts[0], parts[1] - 1, parts[2], 12);
-                }
-                width: parent.width
-                height: 26
+        Column {
+            id: dayList
+            x: 10
+            y: 10
+            width: parent.width - 20
 
-                SettingsText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: day.index === 0 ? "Today" : panel.names.dayName(day.date.getDay())
-                    font.weight: Font.DemiBold
-                }
+            Repeater {
+                model: panel.weather ? panel.weather.daily.time.length : 0
 
-                SettingsText {
-                    x: 120
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: WeatherStore.icon(day.daily.weather_code[day.index], true)
-                    color: Theme.accent
-                    font.family: Theme.fontIcon
-                    font.pixelSize: 22
-                }
+                Rectangle {
+                    id: row
+                    required property int index
+                    readonly property var daily: panel.weather.daily
+                    readonly property bool chosen: index === panel.day
+                    readonly property color ink: chosen ? Theme.accentText : Theme.text
+                    readonly property real low: daily.temperature_2m_min[index]
+                    readonly property real high: daily.temperature_2m_max[index]
+                    width: dayList.width
+                    height: 30
+                    radius: Theme.corner(14)
+                    color: chosen ? Theme.accent : dayMouse.containsMouse ? Theme.surfaceHi : "transparent"
 
-                SettingsText {
-                    x: 160
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: WeatherStore.describe(day.daily.weather_code[day.index])
-                    color: Theme.textDim
-                }
-
-                SettingsText {
-                    anchors {
-                        right: parent.right
-                        rightMargin: 120
-                        verticalCenter: parent.verticalCenter
+                    SettingsText {
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: row.index === 0 ? "Today" : panel.names.dayName(panel.dateOf(row.index).getDay())
+                        color: row.ink
+                        font.weight: Font.DemiBold
                     }
-                    text: "\uf043 " + (day.daily.precipitation_probability_max[day.index] ?? 0) + "%"
-                    color: Theme.textMuted
-                }
 
-                SettingsText {
-                    anchors {
-                        right: parent.right
-                        verticalCenter: parent.verticalCenter
+                    SettingsText {
+                        x: 112
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: WeatherStore.icon(row.daily.weather_code[row.index], true)
+                        color: row.chosen ? row.ink : Theme.accent
+                        font.family: Theme.fontIcon
+                        font.pixelSize: 20
                     }
-                    text: panel.degrees(day.daily.temperature_2m_min[day.index]) + " / "
-                        + panel.degrees(day.daily.temperature_2m_max[day.index])
-                    font.weight: Font.DemiBold
+
+                    SettingsText {
+                        x: 144
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "\uf043 " + (row.daily.precipitation_probability_max[row.index] ?? 0) + "%"
+                        color: row.chosen ? row.ink : Theme.textMuted
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+
+                    // ---------- Temperatures ----------
+                    SettingsText {
+                        anchors {
+                            right: track.left
+                            rightMargin: 10
+                            verticalCenter: parent.verticalCenter
+                        }
+                        text: panel.degrees(row.low)
+                        color: row.chosen ? row.ink : Theme.textMuted
+                    }
+
+                    Rectangle {
+                        id: track
+                        x: 246
+                        width: parent.width - x - 54
+                        height: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        radius: Theme.corner(3)
+                        color: row.chosen ? Qt.alpha(row.ink, 0.2) : Theme.surfaceHi
+
+                        Rectangle {
+                            readonly property real perDegree: parent.width / Math.max(1, days.warmest - days.coldest)
+                            x: (row.low - days.coldest) * perDegree
+                            width: Math.max(height, (row.high - row.low) * perDegree)
+                            height: parent.height
+                            radius: parent.radius
+                            color: row.chosen ? row.ink : Theme.accent
+                        }
+                    }
+
+                    SettingsText {
+                        anchors {
+                            right: parent.right
+                            rightMargin: 12
+                            verticalCenter: parent.verticalCenter
+                        }
+                        text: panel.degrees(row.high)
+                        color: row.ink
+                        font.weight: Font.DemiBold
+                    }
+
+                    MouseArea {
+                        id: dayMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: panel.day = row.index
+                    }
                 }
             }
-        }
-    }
 
-    // ---------- Source ----------
-    SettingsText {
-        visible: panel.weather !== null
-        leftPadding: 20
-        text: "Weather data by Open-Meteo.com · updated " + Qt.formatDateTime(WeatherStore.updated, "HH:mm")
-        color: Theme.textMuted
-        font.pixelSize: Theme.fontSizeSmall
+            // ---------- Source ----------
+            SettingsText {
+                leftPadding: 12
+                topPadding: 6
+                text: "Open-Meteo.com · updated " + Qt.formatDateTime(WeatherStore.updated, "HH:mm")
+                    + (WeatherStore.automatic ? " · place from your IP address" : "")
+                color: Theme.textMuted
+                font.pixelSize: 10
+            }
+        }
     }
 }

@@ -1,5 +1,5 @@
 // ClockPanel.qml
-// Local time, a globe to turn and the time in large capitals.
+// Local time and a globe to turn, with the time in large capitals on it.
 
 import QtQuick
 import Quickshell
@@ -11,8 +11,10 @@ Item {
     id: panel
     readonly property var names: Qt.locale("en_US")
 
-    // Fills the window below the heading.
-    implicitHeight: Math.max(340, (Window.height || 760) - 92)
+    property string title       // for the search of the settings
+    title: "Clock"
+
+    implicitHeight: 400
 
     // ---------- Capitals ----------
     readonly property var capitals: [
@@ -82,21 +84,16 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    // Name, position, time and difference to the local time of every capital
+    // Name, position and time of every capital
     readonly property var cities: capitals.map(city => {
         const now = minutes.date;
         const known = offsets[city.zone] !== undefined;
         const ahead = known ? offsets[city.zone] + now.getTimezoneOffset() : 0;
         const there = new Date(now.getTime() + ahead * 60000);
         const time = known ? Qt.formatDateTime(there, "HH:mm") : "--:--";
-        const hours = Math.abs(ahead) / 60;
-        const day = there.getDate() === now.getDate() ? "" : ahead > 0 ? "tomorrow" : "yesterday";
-        const difference = !known ? "" : ahead === 0 ? "same time"
-            : (ahead > 0 ? "+" : "−") + (hours % 1 === 0 ? hours : hours.toFixed(2).replace(/0$/, "")) + " h";
         return {
-            name: city.name, lat: city.lat, lon: city.lon, time: time,
-            label: city.name + " " + time,
-            details: [difference, day].filter(part => part !== "").join(" · ")
+            name: city.name, lat: city.lat, lon: city.lon,
+            label: city.name + " " + time
         };
     })
 
@@ -111,12 +108,7 @@ Item {
 
     // ---------- Globe ----------
     Rectangle {
-        anchors {
-            left: parent.left
-            right: list.left
-            rightMargin: 12
-        }
-        height: parent.height
+        anchors.fill: parent
         radius: Theme.corner(24)
         color: Theme.surface
 
@@ -124,8 +116,7 @@ Item {
             id: globe
             anchors {
                 fill: parent
-                topMargin: 70
-                bottomMargin: 6
+                topMargin: 60
             }
             places: panel.cities
             selectedName: panel.selected
@@ -150,86 +141,6 @@ Item {
                 color: Theme.textMuted
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeSmall
-            }
-        }
-    }
-
-    // ---------- List ----------
-    Rectangle {
-        id: list
-        anchors.right: parent.right
-        width: 250
-        height: parent.height
-        radius: Theme.corner(24)
-        color: Theme.surface
-
-        ListView {
-            anchors {
-                fill: parent
-                margins: 12
-            }
-            clip: true
-            spacing: 2
-            boundsBehavior: Flickable.StopAtBounds
-            model: panel.capitals.length
-
-            delegate: Rectangle {
-                id: entry
-                required property int index
-                readonly property var city: panel.cities[index]
-                readonly property bool isSelected: city.name === panel.selected
-                readonly property color ink: isSelected ? Theme.accentText : Theme.text
-
-                width: ListView.view.width
-                height: 46
-                radius: Theme.corner(18)
-                color: isSelected ? Theme.accent : entryMouse.containsMouse ? Theme.surfaceHi : "transparent"
-
-                Column {
-                    anchors {
-                        left: parent.left
-                        leftMargin: 14
-                        verticalCenter: parent.verticalCenter
-                    }
-                    spacing: 1
-
-                    Text {
-                        text: entry.city.name
-                        color: entry.ink
-                        font.family: Theme.fontMono
-                        font.pixelSize: Theme.fontSizeNormal
-                        font.weight: Font.DemiBold
-                    }
-
-                    Text {
-                        text: entry.city.details
-                        color: entry.ink
-                        opacity: 0.65
-                        font.family: Theme.fontMono
-                        font.pixelSize: Theme.fontSizeSmall
-                    }
-                }
-
-                Text {
-                    anchors {
-                        right: parent.right
-                        rightMargin: 14
-                        verticalCenter: parent.verticalCenter
-                    }
-                    text: entry.city.time
-                    color: entry.ink
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.fontSizeLarge
-                    font.weight: Font.Bold
-                }
-
-                MouseArea {
-                    id: entryMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: panel.select(entry.city.name)
-                }
             }
         }
     }

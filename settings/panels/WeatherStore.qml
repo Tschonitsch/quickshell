@@ -20,7 +20,9 @@ Singleton {
     // ---------- State ----------
     readonly property bool automatic: !Config.weather.place?.name
     property var place: null            // { name, latitude, longitude }
-    property var weather: null          // answer of open-meteo.com
+    // Answer of open-meteo.com. "hourly" are the next 24 hours, "week" all hours
+    // of the seven days, beginning today at midnight.
+    property var weather: null
     property date updated: new Date(0)
     property bool loading: false
     property string error
@@ -72,6 +74,15 @@ Singleton {
         }
     }
 
+    // 24 hours beginning with the current one. Times look like 2026-12-24T18:15.
+    function nextHours(week, now) {
+        const start = Math.max(0, week.time.indexOf(now.slice(0, 13) + ":00"));
+        const part = {};
+        for (const name in week)
+            part[name] = week[name].slice(start, start + 24);
+        return part;
+    }
+
     // ---------- Weather ----------
     function refresh(force) {
         if (!force && (loading || Date.now() - updated.getTime() < maxAge))
@@ -94,13 +105,15 @@ Singleton {
                 + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m"
                 + "&hourly=temperature_2m,weather_code,precipitation_probability,is_day"
                 + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
-                + "&timezone=auto&forecast_days=7&forecast_hours=24",
+                + "&timezone=auto&forecast_days=7",
                 answer => {
                     if (current !== run)
                         return;
                     if (!answer.current || !answer.hourly || !answer.daily)
                         return fail("The weather service sent an unexpected answer");
                     place = found;
+                    answer.week = answer.hourly;
+                    answer.hourly = nextHours(answer.week, answer.current.time);
                     weather = answer;
                     updated = new Date();
                     loading = false;

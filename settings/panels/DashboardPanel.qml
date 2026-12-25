@@ -1,40 +1,64 @@
 // DashboardPanel.qml
-// Clock, calendar and weather on one page. The weather is last, because it
-// grows when its data arrives and would move everything below.
+// Clock with globe and calendar on the left, weather and the note of the chosen
+// day on the right. In a narrow window everything is in one column.
 
 import QtQuick
+import Quickshell
 import qs.settings.controls
 import qs.settings.panels
 
-Column {
-    spacing: 24
+Item {
+    id: panel
+    readonly property int gap: 12
+    readonly property bool wide: width >= 780
+    // Room below the heading of the window
+    readonly property int available: (Window.height || 846) - 92
+    property date day: new Date()
 
-    // ---------- Clock ----------
-    SettingsSection {
-        title: "Clock"
+    implicitHeight: wide ? Math.max(left.height, right.height) : right.y + right.height
+
+    // ---------- Clock and Calendar ----------
+    Column {
+        id: left
+        width: panel.wide ? Math.min(420, Math.round((panel.width - panel.gap) * 0.37)) : panel.width
+        spacing: panel.gap
 
         ClockPanel {
             width: parent.width
-            // Grows with the window, the calendar stays partly visible below.
-            height: Math.max(420, Math.min(720, (Window.height || 960) - 320))
+            height: panel.wide ? Math.max(300, Math.min(width + 60, panel.available - calendar.height - panel.gap)) : 400
         }
-    }
 
-    // ---------- Calendar ----------
-    SettingsSection {
-        title: "Calendar"
-
-        CalendarPanel {
+        MonthCalendar {
+            id: calendar
             width: parent.width
+            radius: note.radius
+            selected: panel.day
+            onDayClicked: day => {
+                panel.day = day;
+                note.focusEditor();
+            }
         }
     }
 
-    // ---------- Weather ----------
-    SettingsSection {
-        title: "Weather"
+    // ---------- Weather and Note ----------
+    Column {
+        id: right
+        x: panel.wide ? left.width + panel.gap : 0
+        y: panel.wide ? 0 : left.height + panel.gap
+        width: panel.width - x
+        spacing: panel.gap
 
         WeatherPanel {
+            id: weather
             width: parent.width
+        }
+
+        DayNote {
+            id: note
+            width: parent.width
+            // Ends together with the calendar
+            height: panel.wide ? Math.max(130, left.height - weather.height - panel.gap) : 180
+            day: panel.day
         }
     }
 }
