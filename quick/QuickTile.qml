@@ -10,6 +10,7 @@ Rectangle {
     property string icon
     property string label
     property bool on: false
+    property bool danger: false     // red, for things that cannot be undone
     signal clicked()
 
     height: 60
@@ -31,7 +32,7 @@ Rectangle {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: tile.icon
-            color: tile.on ? Theme.accentText : Theme.accent
+            color: tile.danger ? Theme.error : tile.on ? Theme.accentText : Theme.accent
             font.pixelSize: 19
         }
 
@@ -40,7 +41,7 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             text: tile.label
-            color: tile.on ? Theme.accentText : Theme.text
+            color: tile.danger ? Theme.error : tile.on ? Theme.accentText : Theme.text
             font.pixelSize: Theme.fontSizeSmall
         }
     }
