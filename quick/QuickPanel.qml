@@ -12,6 +12,7 @@ import qs.bar
 import qs.bar.popouts
 import qs.config
 import qs.hypr
+import qs.notifications
 import qs.quick
 import qs.settings.controls
 import qs.settings.panels
@@ -73,7 +74,7 @@ Item {
                 icon: on ? "\uf1f6" : "\uf0f3"
                 label: "Do not disturb"
                 on: Config.notifications.doNotDisturb
-                onClicked: Config.notifications.doNotDisturb = !on
+                onClicked: NotificationService.toggleDnd()
             }
 
             // ---------- Dark Mode ----------

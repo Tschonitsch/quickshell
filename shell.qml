@@ -7,7 +7,6 @@ import Quickshell
 import qs.bar
 import qs.frame
 import qs.notifications
-import qs.brightness
 import qs.launcher
 import qs.settings
 import qs.wallpaper
@@ -18,11 +17,7 @@ ShellRoot {
     // ---------- Notifications ----------
     Notifications {
         id: notifications
-    }
-
-    // ---------- Brightness Slider ----------
-    BrightnessPopup {
-        id: brightness
+        onPageRequested: page => settingsWindow.open(page)
     }
 
     // ---------- Quick Menu ----------
@@ -38,7 +33,6 @@ ShellRoot {
     ScreenFrame {
         onLauncherRequested: screen => launcher.open(screen.name, true)
         onQuickRequested: screen => quickMenu.open(screen.name, true)
-        onBrightnessRequested: screen => brightness.open(screen.name, true)
         onNotificationsRequested: screen => notifications.hoverOpen(screen)
     }
 

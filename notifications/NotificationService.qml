@@ -74,8 +74,56 @@ Singleton {
         root.setPopupIds([]);
     }
 
+    // ---------- Do Not Disturb ----------
+    readonly property real dndUntil: Config.notifications.doNotDisturbUntil
+    readonly property bool dndOver: Config.notifications.doNotDisturb
+        && dndUntil > 0 && clock.date.getTime() >= dndUntil
+    onDndOverChanged: {
+        if (dndOver)
+            Qt.callLater(root.setDnd, false);
+    }
+
+    readonly property string dndText: {
+        if (!Config.notifications.doNotDisturb)
+            return "Off";
+        if (dndUntil === 0)
+            return "On, no limit";
+        const end = new Date(dndUntil);
+        return (end.toDateString() === clock.date.toDateString() ? "Until " : "Until tomorrow, ")
+            + Qt.formatTime(end, "HH:mm");
+    }
+
+    function setDnd(on, until = 0) {
+        Config.notifications.doNotDisturbUntil = until;
+        Config.notifications.doNotDisturb = on;
+    }
+
     function toggleDnd() {
-        Config.notifications.doNotDisturb = !Config.notifications.doNotDisturb;
+        root.setDnd(!Config.notifications.doNotDisturb);
+    }
+
+    // Ends on a full minute, because the clock only ticks then.
+    function dndFor(minutes) {
+        root.setDnd(true, Math.floor(Date.now() / 60000 + minutes) * 60000);
+    }
+
+    function dndUntilMorning() {
+        const end = new Date();
+        end.setHours(7, 0, 0, 0);
+        if (end.getTime() <= Date.now())
+            end.setDate(end.getDate() + 1);
+        root.setDnd(true, end.getTime());
+    }
+
+    // To the next or previous quarter of an hour, at most a day ahead
+    function moveDndEnd(direction) {
+        const quarter = 15 * 60000;
+        const start = (root.dndUntil || Date.now()) / quarter;
+        const end = (direction > 0 ? Math.floor(start) + 1 : Math.ceil(start) - 1) * quarter;
+        if (end <= Date.now())
+            root.setDnd(false);
+        else if (end < Date.now() + 24 * 3600000)
+            root.setDnd(true, end);
     }
 
     function clearAll() {
@@ -122,6 +170,23 @@ Singleton {
         return Hyprland.focusedMonitor?.name ?? names[0] ?? "";
     }
 
+    // ---------- Sound ----------
+    function playSound() {
+        const name = Config.notifications.sound;
+        // Several notifications at once only make one sound.
+        if (name === "" || soundPause.running)
+            return;
+        soundPause.restart();
+        Quickshell.execDetached(["pw-play", "--media-role=Notification",
+            "--volume=" + Config.notifications.soundVolume / 10,
+            name.startsWith("/") ? name : Quickshell.shellPath("notifications/sounds/" + name)]);
+    }
+
+    Timer {
+        id: soundPause
+        interval: 300
+    }
+
     // ---------- Receiving ----------
     NotificationServer {
         id: server
@@ -132,6 +197,7 @@ Singleton {
         bodyHyperlinksSupported: true
         imageSupported: true
         actionsSupported: true
+        inlineReplySupported: true
 
         onNotification: notif => {
             notif.tracked = true;
@@ -151,8 +217,13 @@ Singleton {
 
             // Critical notifications ignore Do Not Disturb.
             if (!Config.notifications.doNotDisturb
-                    || notif.urgency === NotificationUrgency.Critical)
+                    || notif.urgency === NotificationUrgency.Critical) {
                 root.setPopupIds([...root.popupIds.filter(id => id !== notif.id), notif.id]);
+                // Transient ones only confirm something, e.g. the game mode.
+                if (!notif.transient && notif.urgency !== NotificationUrgency.Low
+                        && !notif.hints["suppress-sound"])
+                    root.playSound();
+            }
             // Deferred: the new notification joins the list after this handler.
             Qt.callLater(root.trimPopups);
         }

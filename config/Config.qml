@@ -50,7 +50,12 @@ Singleton {
             // ---------- Notifications ----------
             property JsonObject notifications: JsonObject {
                 property bool doNotDisturb: false
+                // When it ends by itself, in ms since 1970. 0 for never.
+                property real doNotDisturbUntil: 0
                 property int popupSeconds: 5
+                // File in notifications/sounds, or empty for no sound
+                property string sound: "ocean/message-new-instant.oga"
+                property int soundVolume: 5             // 1 to 10
                 property int maxPopups: 5
                 // Monitor name, or empty for the focused monitor
                 property string monitor: ""

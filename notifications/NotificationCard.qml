@@ -1,6 +1,7 @@
 // NotificationCard.qml
 // A single notification, used as a popup and in the center. Independent of the
-// service: time text and expiry are handled from outside.
+// service: time text and expiry are handled from outside. "grouped" is the look
+// inside a NotificationGroup, which already shows the app.
 //
 //   Click on the card  -> default action of the app, then close
 //   Click on a button  -> that action, then close
@@ -11,7 +12,7 @@ import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Widgets
 import qs
-import qs.launcher
+import qs.notifications
 
 Rectangle {
     id: card
@@ -21,10 +22,14 @@ Rectangle {
     property string timeText: ""
     property int defaultTimeout: 5000   // ms, if the app does not set one
     property bool autoExpire: false     // true = emits expired() after its timeout
+    property bool grouped: false
     signal expired()
+    signal typingStarted()
 
     // ---------- Derived Values ----------
-    readonly property int padding: 16
+    readonly property int padding: grouped ? 12 : 16
+    readonly property bool canReply: notif?.hasInlineReply ?? false
+    readonly property string file: NotificationInfo.path(notif)
     readonly property bool critical: !!notif && notif.urgency === NotificationUrgency.Critical
     // Critical notifications and those with timeout 0 stay visible.
     readonly property bool sticky: critical || (!!notif && notif.expireTimeout === 0)
@@ -38,29 +43,6 @@ Rectangle {
     implicitHeight: content.implicitHeight + padding * 2
     radius: Theme.corner(24)
     color: Theme.bg
-
-    // ---------- Images and Icons ----------
-    // Quickshell also wraps file paths as image://icon/<path>. The icon provider
-    // cannot load those, so the prefix is removed first.
-    function resolveImage(source) {
-        if (!source)
-            return "";
-        const name = source.replace(/^image:\/\/icon\//, "");
-        if (name.startsWith("data:") || name.includes("://"))
-            return name;
-        return IconIndex.source(name);
-    }
-
-    readonly property string appIcon: {
-        if (!notif)
-            return "";
-        const direct = resolveImage(notif.appIcon);
-        if (direct !== "")
-            return direct;
-        // No icon sent along: look up the one of the matching app.
-        const app = DesktopEntries.heuristicLookup(notif.desktopEntry || notif.appName);
-        return app ? IconIndex.source(app.icon) : "";
-    }
 
     // ---------- Text ----------
     // Strip images from the text so no app can load remote content.
@@ -84,6 +66,11 @@ Rectangle {
             target.dismiss();
     }
 
+    function sendReply() {
+        if (reply.text.trim() !== "")
+            card.notif.sendInlineReply(reply.text.trim());
+    }
+
     // ---------- Expiry ----------
     HoverHandler {
         id: hover
@@ -105,6 +92,7 @@ Rectangle {
     // ---------- App Icon ----------
     Rectangle {
         id: badge
+        visible: !card.grouped
         anchors {
             top: parent.top
             left: parent.left
@@ -120,7 +108,7 @@ Rectangle {
             anchors.centerIn: parent
             width: 24
             height: 24
-            source: card.appIcon
+            source: NotificationInfo.icon(card.notif)
             visible: status === Image.Ready
         }
 
@@ -140,10 +128,10 @@ Rectangle {
         id: content
         anchors {
             top: parent.top
-            left: badge.right
+            left: card.grouped ? parent.left : badge.right
             right: parent.right
             margins: card.padding
-            leftMargin: 12
+            leftMargin: card.grouped ? 16 : 12
         }
         spacing: 4
 
@@ -159,7 +147,7 @@ Rectangle {
                     rightMargin: 8
                     verticalCenter: parent.verticalCenter
                 }
-                text: [card.notif ? card.notif.appName || "Notification" : "", card.timeText]
+                text: [card.notif && !card.grouped ? card.notif.appName || "Notification" : "", card.timeText]
                     .filter(part => part !== "").join(" · ")
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
@@ -264,7 +252,7 @@ Rectangle {
                 Image {
                     id: pictureImage
                     anchors.fill: parent
-                    source: card.notif ? card.resolveImage(card.notif.image) : ""
+                    source: card.notif ? NotificationInfo.image(card.notif.image) : ""
                     sourceSize: Qt.size(112, 112)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
@@ -277,49 +265,100 @@ Rectangle {
             width: parent.width
             topPadding: 6
             spacing: 8
-            visible: card.buttons.length > 0
+            visible: card.buttons.length > 0 || card.file !== "" || (card.canReply && !card.grouped)
 
             Repeater {
                 model: card.buttons
 
-                Rectangle {
-                    id: button
+                NotificationButton {
+                    maxWidth: content.width
                     required property var modelData
-                    width: Math.min(buttonText.implicitWidth + 28, content.width)
-                    height: 32
-                    radius: Theme.corner(height / 2)
-                    color: buttonMouse.containsMouse ? Theme.accent : Theme.surfaceHi
+                    text: modelData.text
+                    onClicked: card.run(modelData)
+                }
+            }
 
-                    Behavior on color {
-                        ColorAnimation { duration: Theme.animMed }
+            NotificationButton {
+                visible: card.file !== ""
+                text: "Show in folder"
+                onClicked: NotificationInfo.showInFolder(card.file)
+            }
+
+            // A popup cannot take the keyboard, the center can.
+            NotificationButton {
+                visible: card.canReply && !card.grouped
+                text: "Reply"
+                onClicked: NotificationService.centerRequested()
+            }
+        }
+
+        // ---------- Reply ----------
+        Item {
+            visible: card.canReply && card.grouped
+            width: parent.width
+            height: 44
+
+            Rectangle {
+                anchors {
+                    left: parent.left
+                    right: sendButton.left
+                    rightMargin: 8
+                    bottom: parent.bottom
+                }
+                height: 36
+                radius: Theme.corner(height / 2)
+                color: Theme.bg
+                border.width: 1
+                border.color: reply.activeFocus ? Theme.accent : Theme.border
+
+                TextInput {
+                    id: reply
+                    anchors {
+                        fill: parent
+                        leftMargin: 14
+                        rightMargin: 14
                     }
+                    verticalAlignment: Text.AlignVCenter
+                    clip: true
+                    color: Theme.text
+                    selectionColor: Theme.accent
+                    selectedTextColor: Theme.accentText
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.fontSizeNormal
+                    onAccepted: card.sendReply()
 
                     Text {
-                        id: buttonText
-                        anchors {
-                            fill: parent
-                            leftMargin: 14
-                            rightMargin: 14
-                        }
+                        anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
-                        horizontalAlignment: Text.AlignHCenter
-                        text: button.modelData.text
+                        visible: reply.text === ""
+                        text: card.notif?.inlineReplyPlaceholder || "Reply"
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
-                        color: buttonMouse.containsMouse ? Theme.accentText : Theme.text
-                        font.family: Theme.fontMono
-                        font.pixelSize: Theme.fontSizeSmall
-                        font.weight: Font.DemiBold
+                        color: Theme.textMuted
+                        font: reply.font
                     }
 
                     MouseArea {
-                        id: buttonMouse
                         anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: card.run(button.modelData)
+                        cursorShape: Qt.IBeamCursor
+                        onPressed: mouse => {
+                            card.typingStarted();
+                            reply.forceActiveFocus();
+                            mouse.accepted = false;
+                        }
                     }
                 }
+            }
+
+            NotificationButton {
+                id: sendButton
+                anchors {
+                    right: parent.right
+                    bottom: parent.bottom
+                }
+                height: 36
+                text: "Send"
+                onClicked: card.sendReply()
             }
         }
     }

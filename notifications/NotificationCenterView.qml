@@ -1,63 +1,34 @@
 // NotificationCenterView.qml
-// Content of the notification center: header with "Do Not Disturb" and
-// "Clear all", below it all notifications, newest first.
+// Content of the notification center: header with settings and "Clear all",
+// Do Not Disturb, below it all notifications in groups per app, the newest group first.
 
 import QtQuick
 import Quickshell
 import qs
 import qs.notifications
+import qs.settings.controls
 
-Rectangle {
+Item {
     id: view
 
     // ---------- Interface ----------
     property var notifs: []             // newest first
-    property bool dnd: false
-    property int maxListHeight: 560
     property var timeTextFor: id => ""
-    signal dndToggled()
     signal clearRequested()
+    signal settingsRequested()
+    signal typingStarted()              // a reply needs the keyboard
 
     readonly property int padding: 16
-
-    implicitWidth: 412
-    implicitHeight: header.height + body.height + padding * 3
-    radius: 32
-    color: Theme.bg
-
-    // ---------- Round Header Button ----------
-    component HeaderButton: Rectangle {
-        id: headerButton
-        property string icon
-        property bool checked: false
-        signal clicked()
-        readonly property bool lit: checked || headerMouse.containsMouse
-
-        width: 40
-        height: 40
-        radius: Theme.corner(20)
-        color: lit ? Theme.accent : Theme.surfaceHi
-
-        Behavior on color {
-            ColorAnimation { duration: Theme.animMed }
+    readonly property var groups: {
+        const found = new Map();
+        for (const notif of notifs) {
+            const name = NotificationInfo.appName(notif);
+            found.set(name, [...(found.get(name) ?? []), notif]);
         }
-
-        Text {
-            anchors.centerIn: parent
-            text: headerButton.icon
-            color: headerButton.lit ? Theme.accentText : Theme.text
-            font.family: Theme.fontIcon
-            font.pixelSize: Theme.fontSizeXL
-        }
-
-        MouseArea {
-            id: headerMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: headerButton.clicked()
-        }
+        return found;
     }
+
+    implicitWidth: 480
 
     // ---------- Header ----------
     Item {
@@ -70,78 +41,89 @@ Rectangle {
         }
         height: 40
 
-        Text {
+        SettingsText {
             anchors {
                 left: parent.left
                 leftMargin: 8
                 verticalCenter: parent.verticalCenter
             }
             text: "Notifications"
-            color: Theme.text
-            font.family: Theme.fontMono
             font.pixelSize: Theme.fontSizeXL
             font.weight: Font.Bold
         }
 
         Row {
-            anchors.right: parent.right
+            anchors {
+                right: parent.right
+                verticalCenter: parent.verticalCenter
+            }
             spacing: 8
 
-            // Do Not Disturb: crossed-out bell while active
-            HeaderButton {
-                icon: view.dnd ? "\uf1f6" : "\uf0f3"
-                checked: view.dnd
-                onClicked: view.dndToggled()
+            SettingsButton {
+                fontFamily: Theme.fontIcon
+                text: "\uf1f8"
+                enabled: view.notifs.length > 0
+                onClicked: view.clearRequested()
             }
 
-            // Clear all
-            HeaderButton {
-                visible: view.notifs.length > 0
-                icon: "\uf1f8"
-                onClicked: view.clearRequested()
+            SettingsButton {
+                text: "\uf013  Settings"
+                onClicked: view.settingsRequested()
             }
         }
     }
 
-    // ---------- List ----------
-    Item {
-        id: body
+    // ---------- Do Not Disturb ----------
+    DndCard {
+        id: dnd
         anchors {
             top: header.bottom
-            topMargin: view.padding
-            left: parent.left
-            right: parent.right
-            leftMargin: view.padding
-            rightMargin: view.padding
+            topMargin: 12
+            left: header.left
+            right: header.right
         }
-        height: view.notifs.length > 0
-            ? Math.min(list.contentHeight, view.maxListHeight) : 96
+    }
 
-        Text {
-            anchors.centerIn: parent
-            visible: view.notifs.length === 0
-            text: "No notifications"
-            color: Theme.textMuted
-            font.family: Theme.fontMono
-            font.pixelSize: Theme.fontSizeNormal
+    // ---------- Groups ----------
+    Flickable {
+        id: list
+        anchors {
+            top: dnd.bottom
+            topMargin: 12
+            bottom: parent.bottom
+            bottomMargin: view.padding
+            left: header.left
+            right: header.right
         }
+        clip: true
+        contentHeight: column.height
+        boundsBehavior: Flickable.StopAtBounds
 
-        ListView {
-            id: list
-            anchors.fill: parent
-            clip: true
-            spacing: 8
-            boundsBehavior: Flickable.StopAtBounds
-            model: ScriptModel {
-                values: view.notifs
-            }
-            delegate: NotificationCard {
-                required property var modelData
-                width: ListView.view.width
-                notif: modelData
-                timeText: modelData ? view.timeTextFor(modelData.id) : ""
-                color: Theme.surface
+        Column {
+            id: column
+            width: parent.width
+            spacing: 12
+
+            Repeater {
+                model: ScriptModel {
+                    values: [...view.groups.keys()]
+                }
+
+                NotificationGroup {
+                    required property string modelData
+                    width: column.width
+                    notifs: view.groups.get(modelData) ?? []
+                    timeTextFor: view.timeTextFor
+                    onTypingStarted: view.typingStarted()
+                }
             }
         }
+    }
+
+    SettingsText {
+        anchors.centerIn: list
+        visible: view.notifs.length === 0
+        text: "No notifications"
+        color: Theme.textMuted
     }
 }

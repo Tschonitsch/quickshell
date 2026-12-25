@@ -75,6 +75,84 @@ Column {
         }
     }
 
+    // ---------- Sound ----------
+    SettingsCard {
+        title: "Sound"
+
+        SettingsRow {
+            label: "Play a sound"
+            description: "Not for low urgency or during Do Not Disturb."
+
+            SoundChoice { options: [{ label: "Off", value: "" }] }
+        }
+
+        SettingsRow {
+            label: "Ocean"
+
+            SoundChoice {
+                options: [
+                    { label: "Message", value: "ocean/message-new-instant.oga" },
+                    { label: "Mail", value: "ocean/message-new-email.oga" },
+                    { label: "Info", value: "ocean/dialog-information.oga" },
+                    { label: "Bell", value: "ocean/bell-window-system.oga" }
+                ]
+            }
+        }
+
+        SettingsRow {
+            label: "COSMIC"
+
+            SoundChoice {
+                options: [
+                    { label: "Message", value: "cosmic/message-new-instant.oga" },
+                    { label: "Short", value: "cosmic/message.oga" },
+                    { label: "Done", value: "cosmic/complete.oga" }
+                ]
+            }
+        }
+
+        SettingsRow {
+            label: "elementary"
+
+            SoundChoice {
+                options: [
+                    { label: "Bell", value: "elementary/bell.wav" },
+                    { label: "Info", value: "elementary/dialog-information.oga" }
+                ]
+            }
+        }
+
+        SettingsRow {
+            label: "Classic"
+
+            SoundChoice {
+                readonly property string folder: "/usr/share/sounds/freedesktop/stereo/"
+                options: [
+                    { label: "Chime", value: folder + "message-new-instant.oga" },
+                    { label: "Short", value: folder + "message.oga" },
+                    { label: "Bell", value: folder + "bell.oga" },
+                    { label: "Done", value: folder + "complete.oga" }
+                ]
+            }
+        }
+
+        SettingsRow {
+            label: "Volume"
+            enabled: panel.settings.sound !== ""
+
+            SettingsStepper {
+                from: 1
+                to: 10
+                value: panel.settings.soundVolume
+                text: value * 10 + " %"
+                onMoved: value => {
+                    panel.settings.soundVolume = value;
+                    NotificationService.playSound();
+                }
+            }
+        }
+    }
+
     // ---------- Preview ----------
     SettingsCard {
         title: "Preview"

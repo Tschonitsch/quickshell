@@ -17,8 +17,9 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 - **Lock screen** with clock, weather, music and load, also after some minutes
   without input
 - **Launcher:** starts apps; type `<` to search the settings pages instead
-- **Quick settings** with clipboard history, and sliders for volume and brightness at the screen edge
-- **Notifications:** popups, notification center and do not disturb
+- **Quick settings** with clipboard history, and sliders for volume and brightness
+- **Notifications:** popups, notification center in groups per app, replies and
+  do not disturb with an end time
 - **Wallpaper switcher:** also creates the color scheme for the whole shell
 - **Settings window:** system info, processes, services, displays, appearance,
   notifications, lock screen, audio, Bluetooth, batteries, network, keybinds,

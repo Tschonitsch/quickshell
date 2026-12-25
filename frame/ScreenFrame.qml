@@ -18,7 +18,6 @@ Scope {
     property int barHeight: 42
     signal launcherRequested(var screen)
     signal quickRequested(var screen)
-    signal brightnessRequested(var screen)
     signal notificationsRequested(var screen)
 
     Variants {
@@ -45,7 +44,6 @@ Scope {
                     item: bottomEdge
                     Region { item: leftEdge }
                     Region { item: rightEdge }
-                    Region { item: cornerEdge }
                 }
 
                 // Only the inner edge is round, the outer one is off the screen.
@@ -100,24 +98,13 @@ Scope {
                     onTriggered: root.quickRequested(monitor.modelData)
                 }
 
+                // From below the bar and its curve to a bit below the middle
                 EdgeTrigger {
                     id: rightEdge
-                    anchors {
-                        right: parent.right
-                        verticalCenter: parent.verticalCenter
-                    }
-                    width: Theme.frameWidth
-                    height: 484
-                    onTriggered: root.brightnessRequested(monitor.modelData)
-                }
-
-                // Below the bar and its curve
-                EdgeTrigger {
-                    id: cornerEdge
                     anchors.right: parent.right
                     y: root.barHeight + Theme.frameRadius
                     width: Theme.frameWidth
-                    height: 300
+                    height: parent.height / 2 + 250 - y
                     onTriggered: root.notificationsRequested(monitor.modelData)
                 }
             }

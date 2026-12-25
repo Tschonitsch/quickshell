@@ -5,7 +5,11 @@
 //   NotificationToasts       popups in the top right corner
 //   NotificationCenterPopup  window with all notifications
 //   NotificationCenterView   content of that window
+//   NotificationGroup        all notifications of one app
 //   NotificationCard         look of a single notification
+//   NotificationButton       button on it
+//   NotificationInfo         icon, app and file of a notification
+//   DndCard                  Do Not Disturb and when it ends
 //
 //   qs ipc call notifications toggleCenter | closeCenter | dnd | status
 //   qs ipc call notifications toggleCenterOn <monitor>
@@ -18,6 +22,9 @@ import qs.config
 import qs.notifications
 
 Scope {
+    id: root
+    signal pageRequested(string page)     // title of a settings page
+
     // The mouse rests at the right edge of this screen.
     function hoverOpen(screen) {
         center.hoverOpen(screen);
@@ -53,6 +60,7 @@ Scope {
     // ---------- Center ----------
     NotificationCenterPopup {
         id: center
+        onSettingsRequested: root.pageRequested("Notifications")
     }
 
     // ---------- IPC ----------

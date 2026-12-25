@@ -14,26 +14,37 @@ import qs.notifications
 
 EdgeMenu {
     id: root
+    signal settingsRequested()
     name: "notification-center"
-    // Below the bar. Its own curve is part of the window, so the visible gap is
-    // always the same.
-    topMargin: 82 - Theme.frameRadius
+    // From below the bar to the frame at the bottom, like the quick menu
+    readonly property int gap: 40
+    readonly property int upper: (Config.bar.enabled ? 42 : Theme.frameWidth) + gap
+    readonly property int panelHeight:
+        (targetScreen?.height ?? 1080) - upper - gap - Theme.frameWidth
+    property bool typing: false             // a reply
+
+    topMargin: upper - Theme.frameRadius    // its own curve is part of the window
     // Opened by hover it must not take the keyboard away from other windows.
-    keyboard: !openedByHover
-    closeOnLeave: openedByHover
+    keyboard: !openedByHover || typing
+    closeOnLeave: openedByHover && !typing
     onActiveChanged: {
         if (active)
             NotificationService.hideAllPopups();
+        else
+            typing = false;
     }
 
     content: Component {
         NotificationCenterView {
-            color: "transparent"        // drawn by the frame panel
+            implicitHeight: root.panelHeight
             notifs: [...NotificationService.notifications].reverse()
-            dnd: Config.notifications.doNotDisturb
             timeTextFor: id => NotificationService.relativeTime(id)
-            onDndToggled: NotificationService.toggleDnd()
             onClearRequested: NotificationService.clearAll()
+            onTypingStarted: root.typing = true
+            onSettingsRequested: {
+                root.close();
+                root.settingsRequested();
+            }
         }
     }
 

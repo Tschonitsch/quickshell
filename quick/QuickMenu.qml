@@ -9,6 +9,7 @@ import QtQuick
 import Quickshell.Io
 import Quickshell.Wayland
 import qs
+import qs.brightness
 import qs.config
 import qs.frame
 import qs.quick
@@ -29,6 +30,8 @@ EdgeMenu {
 
     // Remembers copied texts from the start, not only once the menu was open.
     readonly property var clipboard: ClipboardStore
+    // Finds the monitors before the first opening, which takes a moment.
+    readonly property var brightness: BrightnessService
 
     name: "quick"
     edge: "left"
