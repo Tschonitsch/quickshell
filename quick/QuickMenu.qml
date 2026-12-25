@@ -27,6 +27,9 @@ EdgeMenu {
     readonly property int panelHeight:
         (targetScreen?.height ?? 1080) - upper - gap - Theme.frameWidth
 
+    // Remembers copied texts from the start, not only once the menu was open.
+    readonly property var clipboard: ClipboardStore
+
     name: "quick"
     edge: "left"
     topMargin: upper - Theme.frameRadius       // its own curve is part of the window

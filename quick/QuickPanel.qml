@@ -1,10 +1,11 @@
 // QuickPanel.qml
 // Content of the quick menu, from top to bottom: time and weather, switches,
-// sliders, media player, load of the computer and the notifications, which get
-// the remaining height. Add a setting: another QuickTile in the grid.
+// sliders, media player, calendar, clipboard, which gets the remaining height,
+// and the power buttons. Add a setting: another QuickTile in the grid.
 
 import QtQuick
 import Quickshell.Bluetooth
+import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import qs
 import qs.bar
@@ -13,6 +14,7 @@ import qs.config
 import qs.hypr
 import qs.quick
 import qs.settings.controls
+import qs.settings.panels
 import qs.wallpaper
 
 Item {
@@ -25,14 +27,10 @@ Item {
 
     readonly property int padding: 16
     readonly property int gap: 10
-    readonly property real tileWidth: (width - 2 * padding - gap) / 2
+    readonly property real tileWidth: (width - 2 * padding - 2 * gap) / 3
     // Too low for everything, e.g. on a small laptop
-    readonly property bool compact: height < 900
+    readonly property bool compact: height < 1150
     implicitWidth: 420
-
-    function state(on) {
-        return on ? "On" : "Off";
-    }
 
     // ---------- Microphone ----------
     readonly property var source: Pipewire.defaultAudioSource
@@ -42,7 +40,7 @@ Item {
         objects: panel.source ? [panel.source] : []
     }
 
-    // ---------- Fixed Part ----------
+    // ---------- Content ----------
     Column {
         id: content
         x: panel.padding
@@ -56,15 +54,14 @@ Item {
         }
 
         Grid {
-            columns: 2
+            columns: 3
             spacing: panel.gap
 
             // ---------- Game Mode ----------
             QuickTile {
                 width: panel.tileWidth
                 icon: "\uf11b"
-                label: "Game mode"
-                note: GameMode.error !== "" ? "Failed" : panel.state(on)
+                label: GameMode.error !== "" ? "Failed" : "Game mode"
                 on: GameMode.active
                 enabled: !GameMode.busy
                 onClicked: GameMode.toggle()
@@ -75,7 +72,6 @@ Item {
                 width: panel.tileWidth
                 icon: on ? "\uf1f6" : "\uf0f3"
                 label: "Do not disturb"
-                note: panel.state(on)
                 on: Config.notifications.doNotDisturb
                 onClicked: Config.notifications.doNotDisturb = !on
             }
@@ -85,7 +81,6 @@ Item {
                 width: panel.tileWidth
                 icon: on ? "\uf186" : "\uf185"
                 label: "Dark mode"
-                note: panel.state(on)
                 on: Appearance.mode === "dark"
                 onClicked: Appearance.setMode(on ? "light" : "dark")
             }
@@ -95,9 +90,19 @@ Item {
                 width: panel.tileWidth
                 icon: "\uf2d0"
                 label: "Status bar"
-                note: panel.state(on)
                 on: Config.bar.enabled
                 onClicked: Config.bar.enabled = !on
+            }
+
+            // ---------- Wi-Fi ----------
+            QuickTile {
+                visible: Networking.devices.values.some(device => device.type === DeviceType.Wifi)
+                width: panel.tileWidth
+                icon: "\uf1eb"
+                label: "Wi-Fi"
+                on: Networking.wifiEnabled
+                enabled: Networking.wifiHardwareEnabled
+                onClicked: Networking.wifiEnabled = !on
             }
 
             // ---------- Bluetooth ----------
@@ -106,7 +111,6 @@ Item {
                 width: panel.tileWidth
                 icon: "\uf293"
                 label: "Bluetooth"
-                note: panel.state(on)
                 on: Bluetooth.defaultAdapter?.enabled ?? false
                 onClicked: Bluetooth.defaultAdapter.enabled = !on
             }
@@ -117,7 +121,6 @@ Item {
                 width: panel.tileWidth
                 icon: on ? "\uf130" : "\uf131"
                 label: "Microphone"
-                note: on ? "On" : "Muted"
                 on: !(panel.source?.audio?.muted ?? true)
                 enabled: !!panel.source?.audio
                 onClicked: panel.source.audio.muted = on
@@ -128,7 +131,6 @@ Item {
                 width: panel.tileWidth
                 icon: "\uf03e"
                 label: "Wallpaper"
-                note: "Open switcher"
                 onClicked: panel.wallpaperRequested()
             }
 
@@ -136,8 +138,7 @@ Item {
             QuickTile {
                 width: panel.tileWidth
                 icon: "\uf013"
-                label: "All settings"
-                note: "Open window"
+                label: "Settings"
                 onClicked: panel.settingsRequested()
             }
         }
@@ -163,23 +164,38 @@ Item {
             }
         }
 
-        // ---------- System ----------
-        QuickSystem {
+        // ---------- Calendar ----------
+        MonthCalendar {
             visible: !panel.compact
             width: parent.width
-            onClicked: panel.pageRequested("System Info")
+            wheel: true
+            onDayClicked: panel.pageRequested("Calendar")
         }
     }
 
-    // ---------- Notifications ----------
-    QuickNotifications {
+    // ---------- Clipboard ----------
+    QuickClipboard {
+        visible: height >= 110
         anchors {
             top: content.bottom
             topMargin: content.spacing
-            bottom: parent.bottom
-            left: parent.left
-            right: parent.right
-            margins: panel.padding
+            bottom: power.top
+            bottomMargin: content.spacing
+            left: content.left
+            right: content.right
         }
+        onCopied: panel.closeRequested()
+    }
+
+    // ---------- Power ----------
+    QuickPower {
+        id: power
+        anchors {
+            left: content.left
+            right: content.right
+            bottom: parent.bottom
+            bottomMargin: panel.padding
+        }
+        onCloseRequested: panel.closeRequested()
     }
 }
