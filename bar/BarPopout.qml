@@ -25,6 +25,7 @@ Item {
     property bool sourceHovered: false
     property bool open: false
     property real center: 0
+    property bool settled: false                // has reached its full height
     readonly property alias area: body          // accepts the mouse
 
     // ---------- Open and Close ----------
@@ -74,7 +75,13 @@ Item {
         }
     }
 
+    onOpenChanged: {
+        if (!open)
+            settled = false;
+    }
+
     // ---------- Geometry ----------
+    readonly property real fullHeight: (loader.item?.implicitHeight ?? 0) + 2 * padding
     readonly property real pageWidth: (loader.item?.width ?? 0) + 2 * padding
     // Too close to the frame for a gap of its own: continue into it.
     readonly property bool atRight: center + pageWidth / 2 > width - Theme.frameWidth - gap
@@ -99,7 +106,7 @@ Item {
         id: body
         x: popout.bodyX
         width: popout.bodyWidth
-        height: popout.open ? (loader.item?.implicitHeight ?? 0) + 2 * popout.padding : 0
+        height: popout.open ? popout.fullHeight : 0
         visible: height > 0
         clip: true
         color: Theme.bg
@@ -110,6 +117,8 @@ Item {
         onHeightChanged: {
             if (height === 0 && !popout.open)
                 popout.page = null;
+            else if (popout.open && loader.item && height === popout.fullHeight)
+                popout.settled = true;
         }
 
         // Moves only while it is already open.
@@ -139,8 +148,9 @@ Item {
         Loader {
             id: loader
             x: popout.padding + (popout.atLeft ? Theme.frameWidth : 0)
-            // Attached to the lower edge, so it slides out of the bar.
-            y: body.height - height - popout.padding
+            // Attached to the lower edge, so it slides out of the bar. Once open it
+            // stays where it is when its height changes, e.g. for a list.
+            y: popout.settled ? popout.padding : body.height - height - popout.padding
             sourceComponent: popout.page
             onLoaded: fade.restart()
 
