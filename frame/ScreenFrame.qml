@@ -29,6 +29,7 @@ Scope {
 
             // ---------- Frame ----------
             PanelWindow {
+                id: frame
                 screen: monitor.modelData
                 anchors {
                     top: true
@@ -85,26 +86,30 @@ Scope {
                     onTriggered: root.launcherRequested(monitor.modelData)
                 }
 
-                // Wider than the frame, because the mouse does not stop here when
-                // another monitor is on the left. The gap next to it is free.
+                // Both sides: as high as the menus that open there. Wider than the
+                // frame, because the mouse does not stop where another monitor is
+                // next to it. The gap beside the windows is free.
+                readonly property int sideTop:
+                    (Config.bar.enabled ? root.barHeight : Theme.frameWidth) + Theme.frameRadius
+                readonly property int sideWidth: Theme.frameWidth + 10
+                readonly property int sideHeight:
+                    height - sideTop - Theme.frameWidth - Theme.frameRadius
+
                 EdgeTrigger {
                     id: leftEdge
-                    anchors {
-                        left: parent.left
-                        verticalCenter: parent.verticalCenter
-                    }
-                    width: Theme.frameWidth + 10
-                    height: 500
+                    anchors.left: parent.left
+                    y: frame.sideTop
+                    width: frame.sideWidth
+                    height: frame.sideHeight
                     onTriggered: root.quickRequested(monitor.modelData)
                 }
 
-                // From below the bar and its curve to a bit below the middle
                 EdgeTrigger {
                     id: rightEdge
                     anchors.right: parent.right
-                    y: root.barHeight + Theme.frameRadius
-                    width: Theme.frameWidth
-                    height: parent.height / 2 + 250 - y
+                    y: frame.sideTop
+                    width: frame.sideWidth
+                    height: frame.sideHeight
                     onTriggered: root.notificationsRequested(monitor.modelData)
                 }
             }

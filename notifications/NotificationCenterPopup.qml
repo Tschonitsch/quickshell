@@ -27,6 +27,8 @@ EdgeMenu {
     // Opened by hover it must not take the keyboard away from other windows.
     keyboard: !openedByHover || typing
     closeOnLeave: openedByHover && !typing
+    // After leaving, the mouse is no longer at the edge and may come right back.
+    reopenPause: openedByHover ? 0 : 400
     onActiveChanged: {
         if (active)
             NotificationService.hideAllPopups();
