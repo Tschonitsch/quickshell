@@ -226,6 +226,7 @@ Item {
                 }
                 width: parent.width
                 player: current.player
+                players: current.players
                 onClicked: {
                     PlayerWindow.open(current.player);
                     panel.closeRequested();

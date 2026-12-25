@@ -1,16 +1,18 @@
 // QuickMedia.qml
 // Large player: cover, title, progress, buttons and the lyrics below, which get
-// the remaining height. A click on the cover shows the app that plays.
+// the remaining height. Above it the choice between several players. A click on the cover shows the app that plays.
 
 import QtQuick
 import Quickshell.Widgets
 import qs
+import qs.bar
 import qs.bar.popouts
 import qs.settings.controls
 
 Rectangle {
     id: card
     property var player: null           // MprisPlayer
+    property var players: []            // all that can be picked
     signal clicked()
     readonly property int padding: 16
 
@@ -22,13 +24,51 @@ Rectangle {
         player: card.player
     }
 
+    // ---------- Player Choice ----------
+    // Only when there is something to choose. "Auto" shows what plays.
+    Flow {
+        id: choice
+        readonly property bool picked: card.players.some(entry => entry.dbusName === PlayerChoice.name)
+        readonly property real space: visible ? height + 12 : 0
+        visible: card.players.length > 1
+        x: card.padding
+        y: card.padding
+        width: card.width - 2 * card.padding
+        spacing: 8
+
+        // Two windows of one program have the same name, then the title tells
+        // them apart.
+        function label(entry) {
+            const twice = card.players.filter(other => other.identity === entry.identity).length > 1;
+            const text = (twice && entry.trackTitle) || entry.identity || "Player";
+            return text.length > 22 ? text.slice(0, 21) + "…" : text;
+        }
+
+        SettingsButton {
+            text: "Auto"
+            selected: !choice.picked
+            onClicked: PlayerChoice.name = ""
+        }
+
+        Repeater {
+            model: card.players
+
+            SettingsButton {
+                required property var modelData
+                text: choice.label(modelData)
+                selected: modelData.dbusName === PlayerChoice.name
+                onClicked: PlayerChoice.name = modelData.dbusName
+            }
+        }
+    }
+
     // ---------- Cover ----------
     ClippingRectangle {
         id: cover
         anchors.horizontalCenter: parent.horizontalCenter
-        y: card.padding
+        y: card.padding + choice.space
         // Smaller when there is little height, so the lyrics still fit
-        width: Math.max(64, Math.min(card.width - 2 * card.padding, card.height - 330))
+        width: Math.max(64, Math.min(card.width - 2 * card.padding, card.height - 330 - choice.space))
         height: width
         radius: Theme.corner(20)
         color: Theme.surfaceHi

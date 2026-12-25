@@ -1,7 +1,8 @@
 // ClaudeUsage.qml
 // Plan limits of Claude for the bar and the settings. They come from the /usage
 // command of Claude Code, which costs no tokens; no login data is read here.
-// When a limit starts over, a critical notification tells so.
+// When a limit starts over, a critical notification tells so. The extra usage
+// credit is not in that answer, but Claude Code saves it in ~/.claude.json.
 
 pragma Singleton
 
@@ -14,6 +15,9 @@ Singleton {
 
     // ---------- State ----------
     property var limits: []             // { name, percent, resets }
+    // Pays for usage beyond the limits: { enabled, used, limit, balance, format(amount) }
+    // Amounts are numbers, null if unknown; a limit of null means none is set.
+    property var credit: null
     property string error
     property date updated
     readonly property bool loading: limitReader.running
@@ -60,6 +64,38 @@ Singleton {
                     + current(name).percent + "% used").join("\n")]);
     }
 
+    // ---------- Extra Credit ----------
+    function parseCredit(text) {
+        const saved = JSON.parse(text).cachedUsageUtilization?.utilization;
+        const extra = saved?.extra_usage;
+        if (!extra)
+            return null;
+        const digits = extra.decimal_places ?? 2;
+        const sign = { USD: "$", EUR: "€", GBP: "£" }[extra.currency] ?? (extra.currency ?? "") + " ";
+        const left = saved.spend?.balance;
+        return {
+            enabled: extra.is_enabled === true,
+            used: (extra.used_credits ?? 0) / 10 ** digits,
+            limit: extra.monthly_limit === null || extra.monthly_limit === undefined
+                ? null : extra.monthly_limit / 10 ** digits,
+            balance: typeof left?.amount_minor === "number" ? left.amount_minor / 10 ** (left.exponent ?? 2) : null,
+            format: amount => sign + amount.toFixed(digits)
+        };
+    }
+
+    FileView {
+        id: savedUsage
+        path: Quickshell.env("HOME") + "/.claude.json"
+        printErrors: false
+        onLoaded: {
+            try {
+                store.credit = store.parseCredit(text());
+            } catch (problem) {
+                // being written right now, the next time works again
+            }
+        }
+    }
+
     // ---------- Reading ----------
     Process {
         id: limitReader
@@ -88,6 +124,7 @@ Singleton {
                     store.limits = found;
                     store.updated = new Date();
                 }
+                savedUsage.reload();
                 store.error = found.length > 0 ? "" : "Claude Code did not report any limits";
             }
         }

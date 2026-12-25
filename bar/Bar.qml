@@ -31,10 +31,6 @@ Scope {
     signal bluetoothRequested()
     signal pageRequested(string page)       // title of a settings page
 
-    CurrentPlayer {
-        id: currentPlayer
-    }
-
     // ---------- Weather ----------
     // Shown all the time, so it is kept up to date while the bar is there. The
     // store only asks the service if its data is older than 15 minutes.
@@ -201,8 +197,6 @@ Scope {
                     popouts: detailsPanel
                     details: Component {
                         DashboardPopout {
-                            player: currentPlayer.player
-                            players: currentPlayer.players
                             onCloseRequested: detailsPanel.close()
                             onPageRequested: page => {
                                 detailsPanel.close();

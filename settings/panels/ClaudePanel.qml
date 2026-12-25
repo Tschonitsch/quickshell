@@ -138,6 +138,69 @@ Column {
         }
     }
 
+    // ---------- Extra Credit ----------
+    SettingsCard {
+        id: extra
+        readonly property var credit: ClaudeUsage.credit
+        readonly property real share: credit?.limit > 0 ? Math.min(1, credit.used / credit.limit) : 0
+        visible: credit !== null
+        title: "Extra usage credit"
+
+        Item {
+            width: parent.width
+            height: 22
+
+            SettingsText {
+                text: "Used this month"
+                font.weight: Font.DemiBold
+            }
+
+            SettingsText {
+                anchors.right: parent.right
+                text: !extra.credit ? "" : extra.credit.format(extra.credit.used)
+                    + (extra.credit.limit === null ? "" : " of " + extra.credit.format(extra.credit.limit))
+                font.weight: Font.DemiBold
+                color: extra.share >= 0.9 ? Theme.error : Theme.text
+            }
+        }
+
+        Rectangle {
+            visible: extra.credit?.limit > 0
+            width: parent.width
+            height: 16
+            radius: Theme.corner(8)
+            color: Theme.surfaceHi
+
+            Rectangle {
+                visible: extra.share > 0
+                width: Math.max(parent.height, parent.width * extra.share)
+                height: parent.height
+                radius: Theme.corner(8)
+                color: extra.share >= 0.9 ? Theme.error : Theme.accent
+            }
+        }
+
+        SettingsText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            text: {
+                const credit = extra.credit;
+                if (!credit)
+                    return "";
+                const parts = [credit.enabled ? "On, pays when a plan limit is reached" : "Turned off"];
+                if (credit.limit === null)
+                    parts.push("no monthly limit");
+                else
+                    parts.push(credit.format(Math.max(0, credit.limit - credit.used)) + " left until the monthly limit");
+                if (credit.balance !== null)
+                    parts.push("balance " + credit.format(credit.balance));
+                return parts.join(" · ");
+            }
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontSizeSmall
+        }
+    }
+
     // ---------- Days ----------
     SettingsCard {
         visible: panel.activity !== null

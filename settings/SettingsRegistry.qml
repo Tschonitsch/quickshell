@@ -144,7 +144,7 @@ Singleton {
         SettingsPage {
             title: "Claude"
             icon: "\udb81\udea9"
-            keywords: "ai usage limits tokens ki nutzung verbrauch"
+            keywords: "ai usage limits tokens extra credit money ki nutzung verbrauch guthaben geld"
             group: "Desktop"
             content: Component { ClaudePanel {} }
         }

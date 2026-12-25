@@ -1,6 +1,5 @@
 // PlayerChoice.qml
-// Media player the user picked in the dashboard, the same one for all monitors
-// and the quick menu. Kept until Quickshell restarts.
+// Media player the user picked in the quick menu, the same one for all monitors. Kept until Quickshell restarts.
 pragma Singleton
 
 import Quickshell

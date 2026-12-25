@@ -1,6 +1,6 @@
 // TintedIcon.qml
 // Icon of a program in two colors: its dark parts take the background, the
-// bright ones the accent color.
+// bright ones the accent color or another one.
 
 import QtQuick
 import QtQuick.Effects
@@ -10,6 +10,8 @@ import qs
 Item {
     id: tinted
     property alias source: image.source
+    readonly property alias status: image.status
+    property color ink: Theme.accent
     property int size: 18
     implicitWidth: size
     implicitHeight: size
@@ -25,7 +27,7 @@ Item {
         anchors.fill: parent
         source: image
         colorization: 1
-        colorizationColor: Theme.accent
+        colorizationColor: tinted.ink
         brightness: 0.25
         contrast: 0.3
     }

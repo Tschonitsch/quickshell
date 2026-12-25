@@ -5,6 +5,7 @@
 import QtQuick
 import Quickshell
 import qs.bar
+import qs.bar.popouts
 import qs.frame
 import qs.notifications
 import qs.launcher
@@ -39,6 +40,10 @@ ShellRoot {
     // ---------- Screen Lock ----------
     // Named here, so it watches for missing input from the start.
     readonly property var screenLock: ScreenLock
+
+    // ---------- Screen Time ----------
+    // The same, it counts from the start.
+    readonly property var screenTime: ScreenTime
 
     // ---------- Window Corners ----------
     WindowCorners {}

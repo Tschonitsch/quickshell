@@ -1,6 +1,6 @@
 // DashboardPopout.qml
-// Dashboard below the clock with two tabs: the media player with lyrics and
-// weather, and the load of the computer. Only the visible tab exists, so nothing
+// Dashboard below the clock with two tabs: how long each program was used
+// today, and the own activity on GitHub. Only the visible tab exists, so nothing
 // is measured or searched while it is not shown. Switching moves the line below
 // the tabs like the one of the workspaces and slides the content a little.
 
@@ -12,10 +12,8 @@ import qs.config
 
 Column {
     id: page
-    property var player: null           // MprisPlayer
-    property var players: []            // all that can be picked
-    readonly property var tabs: ["Media", "Performance"]
-    readonly property var icons: ["\udb81\udf5a", "\udb81\udcc5"]      // note, speedometer
+    readonly property var tabs: ["Screen time", "GitHub"]
+    readonly property var icons: ["\uf017", "\uf09b"]      // clock, GitHub
     // Saved, so it opens where it was left. Unknown names show the first one.
     readonly property int tab: Math.max(0, tabs.indexOf(Config.bar.dashboardTab))
     signal pageRequested(string page)     // title of a settings page
@@ -39,11 +37,6 @@ Column {
     }
     Component.onCompleted: shown = tab
 
-    function openPlayer() {
-        PlayerWindow.open(player);
-        closeRequested();
-    }
-
     width: 780
     spacing: 14
 
@@ -62,7 +55,7 @@ Column {
         id: content
         width: parent.width
         height: 440                     // same for all, so nothing jumps
-        sourceComponent: [media, performance][page.shown] ?? null
+        sourceComponent: [time, github][page.shown] ?? null
         transform: Translate { id: slide }
     }
 
@@ -96,19 +89,17 @@ Column {
     }
 
     Component {
-        id: media
-        DashboardMedia {
-            player: page.player
-            players: page.players
-            onPlayerRequested: page.openPlayer()
-            onPageRequested: title => page.pageRequested(title)
+        id: time
+        DashboardTime {
+            onOpened: page.closeRequested()
+            onSettingsRequested: page.pageRequested("System Info")
         }
     }
 
     Component {
-        id: performance
-        DashboardPerformance {
-            onPageRequested: title => page.pageRequested(title)
+        id: github
+        DashboardGitHub {
+            onOpened: page.closeRequested()
         }
     }
 }

@@ -12,13 +12,14 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 - **Bar:** workspaces, open windows, tray, clock, load of the computer, weather,
   Claude usage, volume, network, VPN, Bluetooth and battery, with details on
   hover
-- **Dashboard** below the clock: media player with cover and lyrics, a choice
-  between several players, weather and the load of the computer
+- **Dashboard** below the clock: how long the computer was on today and since its
+  last start, how long you used each program, and your activity on GitHub
 - **Lock screen** with clock, weather, music and load, also after some minutes
   without input
 - **Launcher:** starts apps; type `<` to search the settings pages instead
 - **Quick settings** with sliders for volume and brightness and a media player with
-  lyrics; the second tab has the calendar, notes to check off and clipboard history
+  lyrics and a choice between several players; the second tab has the calendar,
+  notes to check off and clipboard history
 - **Calendar and notes** from calcurse, with reminders
 - **Notifications:** popups, notification center with new and older ones in groups
   per app, replies and do not disturb with an end time
@@ -65,6 +66,7 @@ Optional, the rest works without them:
 | `ddcutil` | brightness of external monitors |
 | `brightnessctl` | brightness of a laptop screen |
 | `fastfetch` | system info |
+| `github-cli` | GitHub activity, after signing in with `gh auth login` |
 | `mullvad-vpn` | VPN status and settings |
 | `kitty` | launcher: apps that run in a terminal |
 | `rmpc`, `mpc` | window and lyrics of the music player MPD |
@@ -148,3 +150,4 @@ Bind these commands in Hyprland:
 - Weather: [open-meteo.com](https://open-meteo.com), and `get.geojs.io` to find
   your place from your IP address
 - Lyrics: [lrclib.net](https://lrclib.net)
+- GitHub activity: [github.com](https://github.com), only when you are signed in

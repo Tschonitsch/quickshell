@@ -66,7 +66,7 @@ Singleton {
             property JsonObject bar: JsonObject {
                 property bool enabled: false
                 // Tab of the dashboard that was open last
-                property string dashboardTab: "Media"
+                property string dashboardTab: "Screen time"
                 // The same for the quick menu
                 property string quickTab: "Controls"
             }
