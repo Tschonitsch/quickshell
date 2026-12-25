@@ -42,6 +42,10 @@ ShellRoot {
         onNotificationsRequested: screen => notifications.hoverOpen(screen)
     }
 
+    // ---------- Screen Lock ----------
+    // Named here, so it watches for missing input from the start.
+    readonly property var screenLock: ScreenLock
+
     // ---------- Window Corners ----------
     WindowCorners {}
 

@@ -17,6 +17,7 @@ Singleton {
     readonly property alias bar: adapter.bar
     readonly property alias weather: adapter.weather
     readonly property alias appearance: adapter.appearance
+    readonly property alias lock: adapter.lock
 
     FileView {
         id: file
@@ -71,6 +72,14 @@ Singleton {
                 property string mode: "dark"
                 // Paths relative to the folder above
                 property list<string> favorites: []
+            }
+
+            // ---------- Lock Screen ----------
+            property JsonObject lock: JsonObject {
+                // Without input until the screen locks, 0 for never
+                property int minutes: 0
+                // Not while a program keeps the screen awake
+                property bool waitForVideos: true
             }
 
             // ---------- Weather ----------

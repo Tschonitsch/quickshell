@@ -102,6 +102,15 @@ Singleton {
             content: Component { NetworkPanel {} }
         },
 
+        // ---------- Lock Screen ----------
+        SettingsPage {
+            title: "Lock Screen"
+            icon: "\uf023"
+            keywords: "idle timeout password automatic sperren sperrbildschirm sperre automatisch passwort"
+            group: "Desktop"
+            content: Component { LockPanel {} }
+        },
+
         // ---------- Keybinds ----------
         SettingsPage {
             title: "Keybinds"

@@ -9,6 +9,7 @@
 //
 //   qs ipc call notifications toggleCenter | closeCenter | dnd | status
 //   qs ipc call notifications toggleCenterOn <monitor>
+//   qs ipc call notifications apps
 
 import QtQuick
 import Quickshell
@@ -72,6 +73,17 @@ Scope {
 
         function dnd(): void {
             NotificationService.toggleDnd();
+        }
+
+        // For the lock screen: [{ name, count }], newest first. Without the
+        // content, everyone can see that screen.
+        function apps(): string {
+            const counts = new Map();
+            for (const notif of [...NotificationService.notifications].reverse()) {
+                const name = notif.appName || "Unknown";
+                counts.set(name, (counts.get(name) ?? 0) + 1);
+            }
+            return JSON.stringify([...counts].map(([name, count]) => ({ name: name, count: count })));
         }
 
         // ~/.config/hypr/scripts/dnd.sh looks for "dnd on" in this text.
