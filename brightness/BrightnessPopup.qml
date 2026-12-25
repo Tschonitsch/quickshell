@@ -24,7 +24,7 @@ PanelWindow {
     // ---------- State ----------
     readonly property var display: BrightnessService.displayFor(modelData.name)
     readonly property int percent: display ? display.percent : -1
-    readonly property bool dimmable: display !== null && display.bus !== ""
+    readonly property bool dimmable: display?.dimmable ?? false
     property bool open: false
 
     // Volume of the default output

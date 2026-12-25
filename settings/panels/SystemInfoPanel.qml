@@ -206,7 +206,7 @@ Column {
                     x: monitor.narrow ? 0 : details.width + 16
                     y: monitor.narrow ? details.height + 6 : 0
                     width: parent.width - x
-                    visible: monitor.display !== null && monitor.display.bus !== ""
+                    visible: monitor.display?.dimmable ?? false
                     value: monitor.display ? monitor.display.percent : -1
                     onMoved: value => monitor.display.setPercent(value)
 
