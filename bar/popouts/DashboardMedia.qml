@@ -1,4 +1,4 @@
-// DashboardOverview.qml
+// DashboardMedia.qml
 // Media player over the cover of the song with the weather in the corner, below
 // it three lines of the lyrics.
 
@@ -11,7 +11,7 @@ import qs.settings.controls
 import qs.settings.panels
 
 Item {
-    id: overview
+    id: media
     property var player: null           // MprisPlayer
     property var players: []            // all that can be picked
     signal pageRequested(string page)     // title of a settings page
@@ -23,7 +23,7 @@ Item {
 
     PlayerPosition {
         id: time
-        player: overview.player
+        player: media.player
     }
 
     // ---------- Player ----------
@@ -52,7 +52,7 @@ Item {
         Image {
             id: art
             anchors.fill: parent
-            source: overview.player?.trackArtUrl ?? ""
+            source: media.player?.trackArtUrl ?? ""
             sourceSize.width: 1000
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
@@ -76,7 +76,7 @@ Item {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: overview.player ? overview.playerRequested() : overview.pageRequested("Audio")
+            onClicked: media.player ? media.playerRequested() : media.pageRequested("Audio")
         }
 
         // ---------- Title ----------
@@ -85,7 +85,7 @@ Item {
                 left: parent.left
                 top: parent.top
                 right: weatherChip.left
-                margins: overview.margin
+                margins: media.margin
             }
             spacing: 4
 
@@ -94,7 +94,7 @@ Item {
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
-                text: overview.player ? overview.player.trackTitle || "Unknown title" : "Nothing playing"
+                text: media.player ? media.player.trackTitle || "Unknown title" : "Nothing playing"
                 font.pixelSize: 28
                 font.weight: Font.Bold
             }
@@ -103,7 +103,7 @@ Item {
                 visible: text !== ""
                 width: parent.width
                 elide: Text.ElideRight
-                text: overview.player?.trackArtist ?? ""
+                text: media.player?.trackArtist ?? ""
                 font.pixelSize: Theme.fontSizeLarge
             }
         }
@@ -115,7 +115,7 @@ Item {
             anchors {
                 top: parent.top
                 right: parent.right
-                margins: overview.margin
+                margins: media.margin
             }
             width: weatherRow.width + 36
             height: 44
@@ -162,7 +162,7 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: overview.pageRequested("Weather")
+                onClicked: media.pageRequested("Weather")
             }
         }
 
@@ -170,14 +170,14 @@ Item {
         // Only when there is something to choose. "Auto" shows what plays.
         Flow {
             id: choice
-            readonly property bool picked: overview.players.some(entry => entry.dbusName === PlayerChoice.name)
-            visible: overview.players.length > 1
+            readonly property bool picked: media.players.some(entry => entry.dbusName === PlayerChoice.name)
+            visible: media.players.length > 1
             anchors {
                 left: parent.left
                 right: parent.right
                 bottom: buttons.top
-                leftMargin: overview.margin
-                rightMargin: overview.margin
+                leftMargin: media.margin
+                rightMargin: media.margin
                 bottomMargin: 14
             }
             spacing: 8
@@ -185,7 +185,7 @@ Item {
             // Two windows of one program have the same name, then the title
             // tells them apart.
             function label(entry) {
-                const twice = overview.players.filter(other => other.identity === entry.identity).length > 1;
+                const twice = media.players.filter(other => other.identity === entry.identity).length > 1;
                 const text = (twice && entry.trackTitle) || entry.identity || "Player";
                 return text.length > 22 ? text.slice(0, 21) + "…" : text;
             }
@@ -197,7 +197,7 @@ Item {
             }
 
             Repeater {
-                model: overview.players
+                model: media.players
 
                 SettingsButton {
                     required property var modelData
@@ -211,46 +211,46 @@ Item {
         // ---------- Playback ----------
         Row {
             id: buttons
-            visible: overview.player !== null
+            visible: media.player !== null
             anchors {
                 left: parent.left
                 bottom: parent.bottom
-                margins: overview.margin
+                margins: media.margin
             }
             spacing: 10
 
             SettingsButton {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "\uf048"
-                enabled: overview.player?.canGoPrevious ?? false
-                onClicked: overview.player.previous()
+                enabled: media.player?.canGoPrevious ?? false
+                onClicked: media.player.previous()
             }
 
             SettingsButton {
                 width: 76
                 height: 48
                 selected: true
-                text: overview.player?.isPlaying ? "\uf04c" : "\uf04b"
-                enabled: overview.player?.canTogglePlaying ?? false
-                onClicked: overview.player.togglePlaying()
+                text: media.player?.isPlaying ? "\uf04c" : "\uf04b"
+                enabled: media.player?.canTogglePlaying ?? false
+                onClicked: media.player.togglePlaying()
             }
 
             SettingsButton {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "\uf051"
-                enabled: overview.player?.canGoNext ?? false
-                onClicked: overview.player.next()
+                enabled: media.player?.canGoNext ?? false
+                onClicked: media.player.next()
             }
         }
 
         // ---------- Progress ----------
         Item {
-            visible: overview.player !== null && time.length > 0
+            visible: media.player !== null && time.length > 0
             anchors {
                 left: buttons.right
-                leftMargin: overview.margin
+                leftMargin: media.margin
                 right: parent.right
-                rightMargin: overview.margin
+                rightMargin: media.margin
                 verticalCenter: buttons.verticalCenter
             }
             height: 30
@@ -291,7 +291,7 @@ Item {
                     top: parent.top
                     bottom: parent.bottom
                 }
-                enabled: overview.player?.canSeek ?? false
+                enabled: media.player?.canSeek ?? false
                 cursorShape: Qt.PointingHandCursor
                 onClicked: event => time.seek(event.x / width * time.length)
             }
@@ -306,7 +306,7 @@ Item {
             right: parent.right
             bottom: parent.bottom
         }
-        player: overview.player
+        player: media.player
         position: time.position
         onSeekRequested: seconds => time.seek(seconds)
     }

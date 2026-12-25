@@ -1,8 +1,10 @@
 // DashboardPerformance.qml
-// Load of processor, graphics card and memory, and the busiest processes.
+// Load of processor, graphics card and memory in large rings, like the small
+// ones in the bar, and the programs that keep the processor busy.
 
 import QtQuick
 import qs
+import qs.bar
 import qs.bar.popouts
 import qs.settings.controls
 import qs.settings.panels
@@ -11,10 +13,6 @@ Item {
     id: performance
     signal pageRequested(string page)     // title of a settings page
     readonly property int spacing: 12
-    readonly property int historyLength: 40
-    property var cpuHistory: []
-    property var gpuHistory: []
-    property bool byMemory: false
 
     // ---------- Data ----------
     SystemStats {
@@ -25,20 +23,13 @@ Item {
         id: list
     }
 
-    Timer {
-        interval: 1000
-        running: true
-        repeat: true
-        onTriggered: {
-            performance.cpuHistory = performance.cpuHistory.concat(Math.max(0, stats.cpuUsage))
-                .slice(-performance.historyLength);
-            performance.gpuHistory = performance.gpuHistory.concat(Math.max(0, stats.gpuUsage))
-                .slice(-performance.historyLength);
-        }
-    }
-
-    function percent(fraction) {
-        return fraction >= 0 ? Math.round(fraction * 100) + "%" : "–";
+    // The three busiest programs. Processes with the same name count as one.
+    readonly property var busiest: {
+        const programs = new Map();
+        for (const process of list.processes)
+            programs.set(process.name, (programs.get(process.name) ?? 0) + process.cpu);
+        return [...programs].map(([name, cpu]) => ({ name: name, cpu: cpu }))
+            .sort((a, b) => b.cpu - a.cpu).slice(0, 3);
     }
 
     function degrees(temperature) {
@@ -56,186 +47,111 @@ Item {
     }
 
     // ---------- Load ----------
-    Grid {
-        id: meters
-        width: 380
-        height: parent.height
-        columns: 2
-        spacing: performance.spacing
+    DashboardCard {
+        id: loadCard
+        onClicked: performance.pageRequested("System Info")
+        anchors {
+            left: parent.left
+            right: parent.right
+            top: parent.top
+            bottom: busyCard.top
+            bottomMargin: performance.spacing
+        }
 
-        Repeater {
-            model: [
-                { label: "CPU", fraction: stats.cpuUsage, note: performance.degrees(stats.cpuTemperature),
-                    history: performance.cpuHistory },
-                { label: "GPU", fraction: stats.gpuUsage, note: performance.degrees(stats.gpuTemperature),
-                    history: performance.gpuHistory },
-                { label: "Memory", fraction: performance.share(stats.memoryUsed, stats.memoryTotal),
-                    note: performance.amount(stats.memoryUsed, stats.memoryTotal) },
-                { label: "Video memory", fraction: performance.share(stats.vramUsed, stats.vramTotal),
-                    note: performance.amount(stats.vramUsed, stats.vramTotal) }
-            ]
+        Row {
+            id: meters
+            readonly property real cellWidth: width / 4
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
 
-            DashboardCard {
-                id: meter
-                onClicked: performance.pageRequested("System Info")
-                required property var modelData
-                width: (meters.width - meters.spacing) / 2
-                height: (meters.height - meters.spacing) / 2
+            LoadMeter {
+                width: meters.cellWidth
+                icon: "\uf4bc"
+                label: "CPU"
+                fraction: stats.cpuUsage
+                note: performance.degrees(stats.cpuTemperature)
+            }
 
-                SettingsText {
-                    text: meter.modelData.label
-                    color: Theme.textMuted
-                }
+            LoadMeter {
+                width: meters.cellWidth
+                icon: "\udb82\udcae"
+                label: "GPU"
+                fraction: stats.gpuUsage
+                note: performance.degrees(stats.gpuTemperature)
+            }
 
-                SettingsText {
-                    y: 22
-                    text: performance.percent(meter.modelData.fraction)
-                    color: Theme.accent
-                    font.pixelSize: 32
-                    font.weight: Font.Bold
-                }
+            LoadMeter {
+                width: meters.cellWidth
+                icon: "\uefc5"
+                label: "Memory"
+                fraction: performance.share(stats.memoryUsed, stats.memoryTotal)
+                note: performance.amount(stats.memoryUsed, stats.memoryTotal)
+            }
 
-                SettingsText {
-                    anchors.right: parent.right
-                    y: 40
-                    text: meter.modelData.history ? meter.modelData.note : ""
-                    font.pixelSize: Theme.fontSizeSmall
-                }
-
-                // Processor and graphics card: the last seconds
-                SettingsGraph {
-                    visible: meter.modelData.history !== undefined
-                    anchors.bottom: parent.bottom
-                    height: 50
-                    slots: 20
-                    spacing: 2
-                    values: meter.modelData.history ?? []
-                }
-
-                // Memory: amount and a bar
-                Column {
-                    visible: meter.modelData.history === undefined
-                    anchors.bottom: parent.bottom
-                    width: parent.width
-                    spacing: 8
-
-                    SettingsText {
-                        text: meter.modelData.note
-                        width: parent.width
-                        elide: Text.ElideRight
-                        font.pixelSize: Theme.fontSizeSmall
-                    }
-
-                    Rectangle {
-                        width: parent.width
-                        height: 8
-                        radius: Theme.corner(4)
-                        color: Theme.surfaceHi
-
-                        Rectangle {
-                            width: Math.max(height, parent.width * Math.max(0, Math.min(1, meter.modelData.fraction)))
-                            height: parent.height
-                            radius: parent.radius
-                            color: Theme.accent
-                        }
-                    }
-                }
+            LoadMeter {
+                width: meters.cellWidth
+                icon: "\uf03e"
+                label: "Video memory"
+                fraction: performance.share(stats.vramUsed, stats.vramTotal)
+                note: performance.amount(stats.vramUsed, stats.vramTotal)
             }
         }
     }
 
-    // ---------- Processes ----------
+    // ---------- Busiest Programs ----------
     DashboardCard {
-        id: processCard
-        onClicked: performance.pageRequested("System Info")
+        id: busyCard
+        onClicked: performance.pageRequested("Processes")
         anchors {
-            left: meters.right
-            leftMargin: performance.spacing
+            left: parent.left
             right: parent.right
+            bottom: parent.bottom
         }
-        height: parent.height
+        height: 60
+        padding: 20
 
         SettingsText {
-            anchors.verticalCenter: sorting.verticalCenter
-            text: "Processes"
-            color: Theme.accent
-            font.weight: Font.Bold
+            id: busyTitle
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Busiest"
+            color: Theme.textMuted
         }
 
         Row {
-            id: sorting
-            anchors.right: parent.right
-            spacing: 6
-
-            SettingsButton {
-                text: "CPU"
-                selected: !performance.byMemory
-                onClicked: performance.byMemory = false
-            }
-
-            SettingsButton {
-                text: "Memory"
-                selected: performance.byMemory
-                onClicked: performance.byMemory = true
-            }
-        }
-
-        // ---------- List ----------
-        Column {
-            id: rows
-            readonly property int rowHeight: Theme.fontSizeNormal + 14
+            id: programs
             anchors {
-                top: sorting.bottom
-                topMargin: 10
-                bottom: parent.bottom
+                left: busyTitle.right
+                leftMargin: 24
+                right: parent.right
+                verticalCenter: parent.verticalCenter
             }
-            width: parent.width
 
             Repeater {
-                model: [...list.processes]
-                    .sort((a, b) => performance.byMemory ? b.memory - a.memory
-                        : b.cpu - a.cpu || b.memory - a.memory)
-                    .slice(0, Math.floor(rows.height / rows.rowHeight))
+                model: 3
 
+                // Fixed places, so nothing moves when the names change
                 Item {
-                    id: entry
-                    required property var modelData
-                    width: rows.width
-                    height: rows.rowHeight
+                    id: program
+                    required property int index
+                    readonly property var entry: performance.busiest[index] ?? null
+                    width: programs.width / 3
+                    height: name.implicitHeight
 
                     SettingsText {
-                        anchors {
-                            left: parent.left
-                            right: load.left
-                            rightMargin: 8
-                            verticalCenter: parent.verticalCenter
-                        }
+                        id: name
+                        width: Math.min(implicitWidth, parent.width - 60)
                         elide: Text.ElideRight
-                        text: entry.modelData.name
+                        text: program.entry?.name ?? ""
                     }
 
                     SettingsText {
-                        id: load
                         anchors {
-                            right: amount.left
-                            verticalCenter: parent.verticalCenter
+                            left: name.right
+                            leftMargin: 8
                         }
-                        width: 60
-                        horizontalAlignment: Text.AlignRight
-                        text: (entry.modelData.cpu * 100).toFixed(1) + "%"
-                        color: performance.byMemory ? Theme.textMuted : Theme.accent
-                    }
-
-                    SettingsText {
-                        id: amount
-                        anchors {
-                            right: parent.right
-                            verticalCenter: parent.verticalCenter
-                        }
-                        width: 7 * Theme.fontSizeNormal
-                        horizontalAlignment: Text.AlignRight
-                        text: Format.bytes(entry.modelData.memory)
-                        color: performance.byMemory ? Theme.accent : Theme.textMuted
+                        text: program.entry ? (program.entry.cpu * 100).toFixed(1) : ""
+                        color: Theme.accent
+                        font.weight: Font.Bold
                     }
                 }
             }

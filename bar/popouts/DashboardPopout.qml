@@ -1,8 +1,8 @@
 // DashboardPopout.qml
 // Dashboard below the clock with two tabs: the media player with lyrics and
-// weather, and the load of the computer. Only the visible tab
-// exists, so nothing is measured or searched while it is not shown. Switching
-// moves the marked button like the workspaces and slides the content a little.
+// weather, and the load of the computer. Only the visible tab exists, so nothing
+// is measured or searched while it is not shown. Switching moves the line below
+// the tabs like the one of the workspaces and slides the content a little.
 
 import QtQuick
 import qs
@@ -14,7 +14,8 @@ Column {
     id: page
     property var player: null           // MprisPlayer
     property var players: []            // all that can be picked
-    readonly property var tabs: ["Overview", "Performance"]
+    readonly property var tabs: ["Media", "Performance"]
+    readonly property var icons: ["\udb81\udf5a", "\udb81\udcc5"]      // note, speedometer
     // Saved, so it opens where it was left. Unknown names show the first one.
     readonly property int tab: Math.max(0, tabs.indexOf(Config.bar.dashboardTab))
     signal pageRequested(string page)     // title of a settings page
@@ -47,24 +48,93 @@ Column {
     spacing: 14
 
     // ---------- Tabs ----------
+    // Icon above the name, all equally wide over the whole width
     Item {
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: labels.width
-        height: 32
+        id: bar
+        readonly property real cellWidth: width / page.tabs.length
+        width: parent.width
+        height: 58
 
-        // ---------- Buttons ----------
-        Repeater {
-            model: buttons.count
+        Row {
+            id: labels
 
-            Rectangle {
-                required property int index
-                readonly property Item label: buttons.itemAt(index)
-                x: label?.x ?? 0
-                width: label?.width ?? 0
-                height: 32
-                radius: Theme.corner(height / 2)
-                color: Theme.surfaceHi
+            Repeater {
+                id: buttons
+                model: page.tabs
+
+                Item {
+                    id: button
+                    required property string modelData
+                    required property int index
+                    readonly property color ink: page.tab === index ? Theme.accent
+                        : mouse.containsMouse ? Theme.text : Theme.textMuted
+                    // Of the line below it
+                    readonly property real nameWidth: label.implicitWidth
+                    width: bar.cellWidth
+                    height: bar.height
+
+                    // ---------- Hover ----------
+                    Rectangle {
+                        anchors.centerIn: names
+                        width: names.width + 48
+                        height: names.height + 8
+                        radius: Theme.corner(16)
+                        color: Theme.surfaceHi
+                        opacity: mouse.containsMouse && page.tab !== button.index ? 0.6 : 0
+
+                        Behavior on opacity {
+                            NumberAnimation { duration: Theme.animMed }
+                        }
+                    }
+
+                    Column {
+                        id: names
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 2
+                        spacing: 2
+
+                        BarText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: page.icons[button.index]
+                            color: button.ink
+                            font.pixelSize: 20
+
+                            Behavior on color {
+                                ColorAnimation { duration: Theme.animMed }
+                            }
+                        }
+
+                        BarText {
+                            id: label
+                            text: button.modelData
+                            color: button.ink
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeNormal
+                            font.weight: Font.DemiBold
+
+                            Behavior on color {
+                                ColorAnimation { duration: Theme.animMed }
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        id: mouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: page.select(button.modelData)
+                    }
+                }
             }
+        }
+
+        // ---------- Separator ----------
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: Theme.surfaceHi
         }
 
         // ---------- Selected Tab ----------
@@ -72,14 +142,17 @@ Column {
         // other follows, so it stretches.
         Rectangle {
             readonly property Item target: buttons.count > page.tab ? buttons.itemAt(page.tab) : null
-            property real head: target?.x ?? 0
-            property real tail: target?.x ?? 0
-            property real length: target?.width ?? 0
+            readonly property real start: target ? target.x + (target.width - target.nameWidth) / 2 - 4 : 0
+            property real head: start
+            property real tail: start
+            property real length: (target?.nameWidth ?? 0) + 8
 
             x: Math.min(head, tail)
+            anchors.bottom: parent.bottom
             width: Math.abs(head - tail) + length
-            height: 32
-            radius: Theme.corner(height / 2)
+            height: 3
+            topLeftRadius: Theme.corner(3)
+            topRightRadius: Theme.corner(3)
             color: Theme.accent
 
             Behavior on head {
@@ -95,48 +168,6 @@ Column {
                 NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
             }
         }
-
-        // ---------- Labels ----------
-        Row {
-            id: labels
-            spacing: 6
-
-            Repeater {
-                id: buttons
-                model: page.tabs
-
-                Item {
-                    id: button
-                    required property string modelData
-                    required property int index
-                    width: label.implicitWidth + 28
-                    height: 32
-
-                    BarText {
-                        id: label
-                        anchors.centerIn: parent
-                        text: button.modelData
-                        color: page.tab === button.index ? Theme.accentText
-                            : mouse.containsMouse ? Theme.accent : Theme.text
-                        font.family: Theme.fontMono
-                        font.pixelSize: Theme.fontSizeSmall
-                        font.weight: Font.DemiBold
-
-                        Behavior on color {
-                            ColorAnimation { duration: Theme.animMed }
-                        }
-                    }
-
-                    MouseArea {
-                        id: mouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: page.select(button.modelData)
-                    }
-                }
-            }
-        }
     }
 
     // ---------- Content ----------
@@ -144,7 +175,7 @@ Column {
         id: content
         width: parent.width
         height: 440                     // same for all, so nothing jumps
-        sourceComponent: [overview, performance][page.shown] ?? null
+        sourceComponent: [media, performance][page.shown] ?? null
         transform: Translate { id: slide }
     }
 
@@ -178,8 +209,8 @@ Column {
     }
 
     Component {
-        id: overview
-        DashboardOverview {
+        id: media
+        DashboardMedia {
             player: page.player
             players: page.players
             onPlayerRequested: page.openPlayer()

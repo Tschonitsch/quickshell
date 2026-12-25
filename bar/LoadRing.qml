@@ -12,6 +12,8 @@ Item {
     property real fraction: 0           // 0 to 1
     property color color: Theme.accent
     property real thickness: 2.5
+    property int iconSize: 12
+    property real iconOffset: 0         // from the middle, positive is down
     readonly property real radius: (width - thickness) / 2
 
     // Glides to the new value
@@ -77,9 +79,10 @@ Item {
         id: glyph
         readonly property rect ink: shape.tightBoundingRect
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: ring.iconOffset
         x: ring.width / 2 - (ink.x + ink.width / 2) / shape.factor
         text: ring.icon
         color: ring.color
-        font.pixelSize: 12
+        font.pixelSize: ring.iconSize
     }
 }
