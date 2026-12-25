@@ -14,8 +14,8 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
   hover
 - **Dashboard** below the clock: how long the computer was on today and since its
   last start, how long you used each program, and your activity on GitHub
-- **Lock screen** with clock, weather, music and load, also after some minutes
-  without input
+- **Lock screen** with clock, weather, music and load. It can also lock by itself
+  after some minutes without input (off by default, see the settings)
 - **Launcher:** starts apps; type `<` to search the settings pages instead
 - **Quick settings** with sliders for volume and brightness and a media player with
   lyrics and a choice between several players; the second tab has the calendar,
@@ -74,8 +74,17 @@ Optional, the rest works without them:
 | `lua` | checks the display settings before they are saved |
 | [Claude Code](https://claude.com/claude-code) | Claude usage |
 
-The game mode button runs `~/.config/hypr/scripts/gamemode.sh`, which is part of
-my Hyprland config and not of this repository.
+Some parts belong to [my Hyprland config](https://github.com/Tschonitsch/hypr) and
+not to this repository:
+
+| File there | Used for |
+| --- | --- |
+| `scripts/gamemode.sh` | game mode button |
+| `rules/apps.lua` | lets the settings window float and turns off Hyprland's own animations for the bar and panels |
+| `decoration/rounding.lua` | keeps the window corners like in the settings after a reload |
+
+The displays page changes the `hl.monitor()` calls in your Hyprland config. The
+version before is kept next to it as a `.bak` file.
 
 ## Setup
 
@@ -107,9 +116,13 @@ my Hyprland config and not of this repository.
    output_path = "~/.config/quickshell/colors.json"
    ```
 
-4. Create the colors once with `matugen image <wallpaper>`, then start
+4. Put your wallpapers into `~/Pictures/Wallpapers`. For another folder, change
+   `folder` under `wallpaper` in `config.json` after the first start.
+5. Create the colors once with `matugen image <wallpaper>`, then start
    `quickshell`.
-5. Start these at login, in the Lua config of Hyprland:
+6. The bar is off at first. Show it with `qs ipc call bar open`, this is
+   remembered.
+7. Start these at login, in the Lua config of Hyprland:
 
    ```lua
    hl.exec_cmd("awww-daemon")
@@ -118,7 +131,7 @@ my Hyprland config and not of this repository.
    hl.exec_cmd("calcurse --daemon")
    ```
 
-6. For a reminder 10 minutes before each appointment, put this into
+8. For a reminder 10 minutes before each appointment, put this into
    `~/.config/calcurse/conf`:
 
    ```
@@ -128,8 +141,14 @@ my Hyprland config and not of this repository.
    daemon.enable=yes
    ```
 
+A picture saved as `~/.face` is shown on the lock screen.
+
+## Your data
+
 `colors.json` and `config.json` (personal settings) are created on your computer
-and are not part of this repository.
+and are not part of this repository. The screen time, your GitHub activity and the
+Claude limits are saved in `~/.local/state/quickshell`. The screen time is kept for
+60 days and never leaves your computer.
 
 ## Keybinds
 
@@ -142,6 +161,8 @@ Bind these commands in Hyprland:
 | `qs ipc call notifications toggleCenter` | notification center |
 | `qs ipc call wallpaper toggle` | wallpaper switcher |
 | `qs ipc call settings toggle` | settings window |
+| `qs ipc call settings page Keybinds` | settings window on this page |
+| `qs ipc call notifications dnd` | do not disturb |
 | `qs ipc call bar toggle` | show or hide the bar |
 | `quickshell --no-duplicate --path ~/.config/quickshell/lock.qml` | lock the screen |
 
@@ -151,3 +172,10 @@ Bind these commands in Hyprland:
   your place from your IP address
 - Lyrics: [lrclib.net](https://lrclib.net)
 - GitHub activity: [github.com](https://github.com), only when you are signed in
+- Claude usage: asked through Claude Code, only when it is installed
+
+## Credits
+
+The notification sounds come from the Ocean, COSMIC and elementary sound themes.
+Their sources and licenses are in
+[notifications/sounds](notifications/sounds/README.md).
