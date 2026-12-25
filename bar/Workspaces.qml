@@ -1,16 +1,20 @@
 // Workspaces.qml
 // Workspaces of one monitor. A short line marks the active one and glides to the
 // next. The others are dots: large with windows, small when empty, pulsing when
-// one needs attention. Each has a fixed place, so nothing else moves.
+// one needs attention. Each has a fixed place, so nothing else moves. The mouse
+// over one opens a small picture of it, a click on either goes there.
 
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import qs
+import qs.bar.popouts
 
 Item {
     id: workspaces
     required property ShellScreen screen
+    property var popouts: null          // BarPopout that shows the picture
+    property var hoveredEntry: null     // stays set while the panel closes
 
     // ---------- State ----------
     readonly property var monitor: Hyprland.monitorFor(screen)
@@ -33,6 +37,24 @@ Item {
     property bool ready: false
     Component.onCompleted: Qt.callLater(() => ready = true)
 
+    function go(workspace) {
+        if (!workspace)
+            return;
+        popouts?.close();
+        Hyprland.dispatch("hl.dsp.focus({ workspace = " + workspace.id + " })");
+    }
+
+    // The same for all, so moving on only swaps the workspace in it.
+    Component {
+        id: preview
+
+        WorkspacePopout {
+            workspace: workspaces.hoveredEntry
+            screen: workspaces.screen
+            onClicked: workspaces.go(workspace)
+        }
+    }
+
     // ---------- Dots ----------
     Repeater {
         model: ScriptModel {
@@ -42,23 +64,60 @@ Item {
         Item {
             id: entry
             required property var modelData
+            readonly property Component details: preview
             readonly property int position: workspaces.entries.indexOf(modelData)
             readonly property bool active: position === workspaces.activeIndex
+            readonly property bool lit: hover.hovered
             readonly property bool occupied: modelData.toplevels.values.length > 0
 
             x: position * workspaces.slotWidth
             width: workspaces.slotWidth
             height: workspaces.height
 
+            HoverHandler {
+                id: hover
+                cursorShape: Qt.PointingHandCursor
+                onHoveredChanged: {
+                    if (hovered) {
+                        workspaces.hoveredEntry = entry.modelData;
+                        workspaces.popouts?.enter(entry, preview);
+                    } else {
+                        workspaces.popouts?.leave(entry);
+                    }
+                }
+            }
+
+            TapHandler {
+                onTapped: workspaces.go(entry.modelData)
+            }
+
+            // Soft spot behind the one under the mouse
+            Rectangle {
+                anchors.centerIn: parent
+                width: 26
+                height: 26
+                radius: Theme.corner(13)
+                color: Theme.accent
+                opacity: entry.lit ? 0.22 : 0
+                scale: entry.lit ? 1 : 0.4
+
+                Behavior on opacity {
+                    NumberAnimation { duration: 160 }
+                }
+                Behavior on scale {
+                    NumberAnimation { duration: 220; easing.type: Easing.OutBack }
+                }
+            }
+
             Rectangle {
                 id: dot
                 anchors.centerIn: parent
-                width: entry.occupied || entry.modelData.urgent ? 10 : 6
+                width: (entry.occupied || entry.modelData.urgent ? 10 : 6) + (entry.lit ? 3 : 0)
                 height: width
                 radius: Theme.corner(width / 2)
                 color: entry.modelData.urgent ? Theme.error
                     : entry.occupied ? Theme.accent : Theme.textMuted
-                opacity: entry.active ? 0 : entry.occupied || entry.modelData.urgent ? 0.75 : 0.6
+                opacity: entry.active ? 0 : entry.lit ? 1 : entry.occupied || entry.modelData.urgent ? 0.75 : 0.6
 
                 Behavior on width {
                     NumberAnimation { duration: 220; easing.type: Easing.OutBack }

@@ -147,6 +147,7 @@ Scope {
                         Workspaces {
                             height: parent.height
                             screen: bar.modelData
+                            popouts: detailsPanel
                         }
 
                         BarDrawer {
