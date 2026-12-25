@@ -137,6 +137,19 @@ Singleton {
         root.setPopupIds([]);
     }
 
+    // ---------- Covered Corner ----------
+    // On these screens a panel of the bar is open where the popups would be. So
+    // they go straight to the center, critical ones wait until it is closed.
+    property var coveredScreens: []
+    property bool centerOpen: false         // new ones then just appear in it
+    onCoveredScreensChanged: {
+        for (const notif of root.notifications) {
+            if (root.popupIds.includes(notif.id) && notif.urgency !== NotificationUrgency.Critical
+                    && root.coveredScreens.includes(root.info[notif.id]?.screen))
+                root.expirePopup(notif);
+        }
+    }
+
     // ---------- Do Not Disturb ----------
     readonly property real dndUntil: Config.notifications.doNotDisturbUntil
     readonly property bool dndOver: Config.notifications.doNotDisturb
@@ -198,6 +211,8 @@ Singleton {
     // ---------- Queries ----------
     // Popups of one monitor, newest first.
     function popupsOn(screenName) {
+        if (root.coveredScreens.includes(screenName))
+            return [];
         return root.notifications
             .filter(notif => root.popupIds.includes(notif.id)
                 && root.info[notif.id]?.screen === screenName)
@@ -275,18 +290,23 @@ Singleton {
                 if (root.info[known.id])
                     info[known.id] = root.info[known.id];
             }
-            info[notif.id] = { time: Date.now(), screen: root.targetScreen() };
+            const screen = root.targetScreen();
+            info[notif.id] = { time: Date.now(), screen: screen };
             saved.infoJson = JSON.stringify(info);
 
             // Critical notifications ignore Do Not Disturb.
             if (!Config.notifications.doNotDisturb
                     || notif.urgency === NotificationUrgency.Critical) {
-                root.setPopupIds([...root.popupIds.filter(id => id !== notif.id), notif.id]);
+                if (!root.centerOpen)
+                    root.setPopupIds([...root.popupIds.filter(id => id !== notif.id), notif.id]);
                 // Transient ones only confirm something, e.g. the game mode.
                 if (!notif.transient && notif.urgency !== NotificationUrgency.Low
                         && !notif.hints["suppress-sound"])
                     root.playSound();
             }
+            if (root.centerOpen
+                    || root.coveredScreens.includes(screen) && notif.urgency !== NotificationUrgency.Critical)
+                Qt.callLater(root.expirePopup, notif);
             // Deferred: the new notification joins the list after this handler.
             Qt.callLater(root.trimPopups);
         }

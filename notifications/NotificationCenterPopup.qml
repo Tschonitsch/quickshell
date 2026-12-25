@@ -30,6 +30,7 @@ EdgeMenu {
     // After leaving, the mouse is no longer at the edge and may come right back.
     reopenPause: openedByHover ? 0 : 400
     onActiveChanged: {
+        NotificationService.centerOpen = active;
         if (active)
             NotificationService.hideAllPopups();
         else

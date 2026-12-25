@@ -25,6 +25,8 @@ Scope {
     readonly property int popoutSpace: 660      // room below the bar for the panel
     readonly property int sidePadding: 20
     readonly property int spacing: 16           // between different things
+    // Names of the screens where a panel of the items on the right is open
+    property var coveredScreens: []
     signal audioRequested()
     signal bluetoothRequested()
     signal pageRequested(string page)       // title of a settings page
@@ -303,6 +305,11 @@ Scope {
                 // ---------- Details Panel ----------
                 BarPopout {
                     id: detailsPanel
+                    readonly property bool covering: open && detailsPanel.center > right.x
+                    onCoveringChanged: {
+                        const others = root.coveredScreens.filter(name => name !== bar.modelData.name);
+                        root.coveredScreens = covering ? [...others, bar.modelData.name] : others;
+                    }
                     y: parent.height
                     width: parent.width
                 }

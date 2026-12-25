@@ -45,6 +45,8 @@ ShellRoot {
 
     // ---------- Status Bar ----------
     Bar {
+        // Popups would lie on top of its panels.
+        onCoveredScreensChanged: NotificationService.coveredScreens = coveredScreens
         onAudioRequested: settingsWindow.open("Audio")
         onBluetoothRequested: settingsWindow.open("Bluetooth")
         onPageRequested: page => settingsWindow.open(page)
