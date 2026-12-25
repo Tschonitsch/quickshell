@@ -9,14 +9,20 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 
 ## Features
 
-- **Bar:** workspaces, open windows, tray, clock with a dashboard, weather,
-  volume, network, VPN, Bluetooth and battery, with details on hover
+- **Bar:** workspaces, open windows, tray, clock, load of the computer, weather,
+  Claude usage, volume, network, VPN, Bluetooth and battery, with details on
+  hover
+- **Dashboard** below the clock: media player with cover and lyrics, a choice
+  between several players, weather and the load of the computer
+- **Lock screen** with clock, weather, music and load, also after some minutes
+  without input
 - **Launcher:** starts apps; type `<` to search the settings pages instead
-- **Quick settings**, and sliders for volume and brightness at the screen edge
+- **Quick settings** with clipboard history, and sliders for volume and brightness at the screen edge
 - **Notifications:** popups, notification center and do not disturb
 - **Wallpaper switcher:** also creates the color scheme for the whole shell
 - **Settings window:** system info, processes, services, displays, appearance,
-  notifications, audio, Bluetooth, network, keybinds, dashboard and Claude usage
+  notifications, lock screen, audio, Bluetooth, network, keybinds, dashboard and
+  Claude usage
 
 ## Requirements
 
@@ -33,6 +39,7 @@ Optional:
 | `ddcutil` or `brightnessctl` | screen brightness |
 | `fastfetch` | system info |
 | `mullvad` | VPN status |
+| `wl-clipboard` | clipboard history |
 | `claude` | Claude usage |
 
 ## Setup
@@ -83,6 +90,7 @@ Bind these commands in Hyprland:
 | `qs ipc call wallpaper toggle` | wallpaper switcher |
 | `qs ipc call settings toggle` | settings window |
 | `qs ipc call bar toggle` | show or hide the bar |
+| `quickshell --no-duplicate --path ~/.config/quickshell/lock.qml` | lock the screen |
 
 ## Online services
 
