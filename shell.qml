@@ -29,6 +29,8 @@ ShellRoot {
     QuickMenu {
         id: quickMenu
         onSettingsRequested: settingsWindow.open()
+        onPageRequested: page => settingsWindow.open(page)
+        onWallpaperRequested: wallpaperWindow.open()
     }
 
     // ---------- Screen Frame ----------

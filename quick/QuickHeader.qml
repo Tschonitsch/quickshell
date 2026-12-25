@@ -1,0 +1,94 @@
+// QuickHeader.qml
+// Time and date on the left, the weather on the right.
+
+import QtQuick
+import Quickshell
+import qs
+import qs.settings.controls
+import qs.settings.panels
+
+Item {
+    id: header
+    signal pageRequested(string page)     // title of a settings page
+    readonly property var weather: WeatherStore.weather
+
+    implicitHeight: time.height
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+
+    // Asks the service at most every 15 minutes, see WeatherStore.qml.
+    Component.onCompleted: WeatherStore.refresh()
+
+    // ---------- Time ----------
+    Column {
+        id: time
+        x: 4
+
+        SettingsText {
+            text: Qt.formatDateTime(clock.date, "HH:mm")
+            color: Theme.accent
+            font.pixelSize: 44
+            font.weight: Font.Bold
+        }
+
+        SettingsText {
+            text: clock.date.toLocaleDateString(Qt.locale("en_US"), "dddd, d MMMM")
+            color: Theme.textMuted
+        }
+
+        TapHandler {
+            onTapped: header.pageRequested("Calendar")
+        }
+        HoverHandler {
+            cursorShape: Qt.PointingHandCursor
+        }
+    }
+
+    // ---------- Weather ----------
+    Column {
+        visible: header.weather !== null
+        anchors {
+            right: parent.right
+            rightMargin: 4
+            verticalCenter: parent.verticalCenter
+        }
+        spacing: 4
+
+        Row {
+            anchors.right: parent.right
+            spacing: 10
+
+            SettingsText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: header.weather ? WeatherStore.icon(header.weather.current.weather_code,
+                    header.weather.current.is_day === 1) : ""
+                color: Theme.accent
+                font.family: Theme.fontIcon
+                font.pixelSize: 30
+            }
+
+            SettingsText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: header.weather ? Math.round(header.weather.current.temperature_2m) + "°" : ""
+                font.pixelSize: 26
+                font.weight: Font.Bold
+            }
+        }
+
+        SettingsText {
+            anchors.right: parent.right
+            text: header.weather ? WeatherStore.describe(header.weather.current.weather_code) : ""
+            color: Theme.textMuted
+        }
+
+        TapHandler {
+            onTapped: header.pageRequested("Weather")
+        }
+        HoverHandler {
+            cursorShape: Qt.PointingHandCursor
+        }
+    }
+}
