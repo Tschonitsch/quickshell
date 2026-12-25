@@ -35,6 +35,17 @@ PopoutPage {
             page.sink.audio.volume = value / 100;
             page.sink.audio.muted = false;
         }
+
+        // ---------- Icon ----------
+        // Same as on the slider at the screen edge
+        Text {
+            anchors.centerIn: parent
+            text: page.muted ? "\udb81\udf5f" : page.percent <= 0 ? "\uf026"
+                : page.percent < 50 ? "\uf027" : "\uf028"
+            color: Theme.accentText
+            font.family: Theme.fontIcon
+            font.pixelSize: 16
+        }
     }
 
     SettingsButton {
