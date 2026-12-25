@@ -13,20 +13,32 @@ Singleton {
     readonly property int maximumEntries: 30
     readonly property int maximumLength: 100000     // longer texts are left out
     property var entries: []
+    property string current             // what pasting would insert, if it is a listed text
 
     // ---------- Access ----------
     function add(text) {
+        current = text;
         if (text.trim() === "" || text.length >= maximumLength)
             return;
         entries = [text, ...entries.filter(entry => entry !== text)].slice(0, maximumEntries);
     }
 
+    // The system keeps the last text by itself and reports it again later, for
+    // example when Quickshell reloads. So it has to be emptied there too.
     function remove(text) {
         entries = entries.filter(entry => entry !== text);
+        if (text === current)
+            forget();
     }
 
     function clear() {
         entries = [];
+        forget();
+    }
+
+    function forget() {
+        current = "";
+        Quickshell.execDetached(["wl-copy", "--clear"]);
     }
 
     // The text goes through a pipe, so it never shows up in the process list.
@@ -50,12 +62,13 @@ Singleton {
     }
 
     // ---------- Watch ----------
-    // Every copied text ends with the separator \x1e.
+    // Every copied text ends with the separator \x1e. Anything else that is
+    // copied arrives as an empty text.
     Process {
         id: watcher
         running: true
         command: ["wl-paste", "--type", "text", "--watch", "sh", "-c",
-            '[ "$CLIPBOARD_STATE" = data ] || exit 0; head -c "$1"; printf "\\036"; cat > /dev/null',
+            '[ "$CLIPBOARD_STATE" = data ] || { printf "\\036"; exit 0; }; head -c "$1"; printf "\\036"; cat > /dev/null',
             "sh", String(store.maximumLength)]
         stdout: SplitParser {
             splitMarker: "\x1e"
