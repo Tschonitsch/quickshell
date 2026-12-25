@@ -1,12 +1,11 @@
 // Bar.qml
 // Status bar on every monitor, one piece from edge to edge:
-//   left    name of the active program; open windows and tray slide out next to
-//           it while the mouse is over it
-//   center  workspaces with the dashboard
-//   right   load of processor, graphics card and memory; next to it weather,
-//           Claude usage, volume, network, VPN, Bluetooth, battery
-// Each part has its own background. The workspaces and the items on the right
-// open a panel while the mouse is over them.
+//   left    workspaces and name of the active program; open windows and tray
+//           slide out next to it while the mouse is over it
+//   center  clock with the dashboard
+//   right   load of processor, graphics card and memory, weather, Claude usage,
+//           volume, network, VPN, Bluetooth, battery
+// The clock and the items on the right open a panel while the mouse is over them.
 //
 //   qs ipc call bar toggle | open | close
 
@@ -24,7 +23,7 @@ Scope {
     id: root
     readonly property int barHeight: 42                  // same as in frame/ScreenFrame.qml
     readonly property int popoutSpace: 660      // room below the bar for the panel
-    readonly property int sidePadding: 14
+    readonly property int sidePadding: 20
     readonly property int spacing: 16           // between different things
     signal audioRequested()
     signal bluetoothRequested()
@@ -129,84 +128,94 @@ Scope {
                 }
 
                 // ---------- Left ----------
-                // The name stays where it is, the icons slide out behind it.
-                BarGroup {
+                // The name stays next to the workspaces, the icons slide out
+                // behind it.
+                Item {
                     id: left
                     opacity: slider.contentOpacity
                     x: root.sidePadding
-                    // A long name must not cover the workspaces.
-                    maximumWidth: center.x - x - root.spacing
+                    // A long name must not cover the clock.
+                    width: Math.min(leftRow.implicitWidth, center.x - x - root.spacing)
+                    height: parent.height
+                    clip: true
 
-                    BarDrawer {
-                        id: appDrawer
-                        keepOpen: tray.menuOpen || taskbar.menuOpen
-                        head: ActiveWindow {
-                            height: root.barHeight
-                            screen: bar.modelData
-                        }
+                    Row {
+                        id: leftRow
+                        height: parent.height
+                        spacing: root.spacing
 
-                        Item { width: 14; height: 1 }
-
-                        Taskbar {
-                            id: taskbar
+                        Workspaces {
                             height: parent.height
                             screen: bar.modelData
                         }
 
-                        // Line between windows and tray, only when there are both
-                        Item {
-                            visible: taskbar.width > 0 && tray.width > 0
-                            width: 25
-                            height: parent.height
-
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 1
-                                height: 14
-                                color: Theme.textMuted
-                                opacity: 0.5
+                        BarDrawer {
+                            id: appDrawer
+                            keepOpen: tray.menuOpen || taskbar.menuOpen
+                            head: ActiveWindow {
+                                height: root.barHeight
+                                screen: bar.modelData
                             }
-                        }
 
-                        Tray {
-                            id: tray
-                            height: parent.height
+                            Item { width: 14; height: 1 }
+
+                            Taskbar {
+                                id: taskbar
+                                height: parent.height
+                                screen: bar.modelData
+                            }
+
+                            // Line between windows and tray, only when there are both
+                            Item {
+                                visible: taskbar.width > 0 && tray.width > 0
+                                width: 25
+                                height: parent.height
+
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: 1
+                                    height: 14
+                                    color: Theme.textMuted
+                                    opacity: 0.5
+                                }
+                            }
+
+                            Tray {
+                                id: tray
+                                height: parent.height
+                            }
                         }
                     }
                 }
 
                 // ---------- Center ----------
-                // The workspaces stay exactly in the middle of the screen.
-                BarGroup {
+                // The clock stays exactly in the middle of the screen.
+                ClockGroup {
                     id: center
                     opacity: slider.contentOpacity
                     anchors.horizontalCenter: parent.horizontalCenter
-
-                    Workspaces {
-                        height: parent.height
-                        screen: bar.modelData
-                        popouts: detailsPanel
-                        details: Component {
-                            DashboardPopout {
-                                player: currentPlayer.player
-                                onCloseRequested: detailsPanel.close()
-                                onPageRequested: page => {
-                                    detailsPanel.close();
-                                    root.pageRequested(page);
-                                }
+                    height: parent.height
+                    popouts: detailsPanel
+                    details: Component {
+                        DashboardPopout {
+                            player: currentPlayer.player
+                            players: currentPlayer.players
+                            onCloseRequested: detailsPanel.close()
+                            onPageRequested: page => {
+                                detailsPanel.close();
+                                root.pageRequested(page);
                             }
                         }
                     }
                 }
 
-                // ---------- System Load ----------
-                BarGroup {
-                    id: system
+                // ---------- Right ----------
+                Row {
+                    id: right
                     opacity: slider.contentOpacity
-                    anchors.right: right.left
-                    anchors.rightMargin: 8
-                    leftPadding: 3
-                    rightPadding: 5
+                    anchors.right: parent.right
+                    anchors.rightMargin: root.sidePadding - 6
+                    height: parent.height
 
                     Repeater {
                         model: [
@@ -230,16 +239,8 @@ Scope {
                             }
                         }
                     }
-                }
 
-                // ---------- Right ----------
-                BarGroup {
-                    id: right
-                    opacity: slider.contentOpacity
-                    anchors.right: parent.right
-                    anchors.rightMargin: root.sidePadding
-                    leftPadding: 5
-                    rightPadding: 5
+                    Item { width: 8; height: 1 }
 
                     WeatherButton {
                         height: parent.height

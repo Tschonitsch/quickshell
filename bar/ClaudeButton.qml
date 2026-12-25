@@ -31,7 +31,7 @@ BarButton {
         x: button.padding + icon.implicitWidth + button.gap
         height: parent.height
         text: button.percent + "%"
-        color: button.percent >= 90 ? Theme.error : Theme.accent
+        color: button.percent >= 90 ? Theme.error : Theme.text
         renderType: Text.NativeRendering
         font.pixelSize: Theme.fontSizeNormal
         font.weight: Font.Medium

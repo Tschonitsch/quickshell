@@ -20,6 +20,7 @@ BarButton {
     // Constant width, so the bar does not move while scrolling
     textWidth: widest.width
     textAlignment: Text.AlignHCenter
+    color: sink?.audio?.muted ? Theme.textMuted : Theme.text
     text: sink?.audio?.muted ? "\udb81\udf5f" : icon
 
     TextMetrics {

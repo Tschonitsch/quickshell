@@ -1,6 +1,6 @@
 // DashboardPopout.qml
-// Dashboard below the workspaces with three tabs: an overview of the day, the
-// media player with lyrics and the load of the computer. Only the visible tab
+// Dashboard below the clock with two tabs: the media player with lyrics and
+// weather, and the load of the computer. Only the visible tab
 // exists, so nothing is measured or searched while it is not shown. Switching
 // moves the marked button like the workspaces and slides the content a little.
 
@@ -13,7 +13,8 @@ import qs.config
 Column {
     id: page
     property var player: null           // MprisPlayer
-    readonly property var tabs: ["Overview", "Music", "Performance"]
+    property var players: []            // all that can be picked
+    readonly property var tabs: ["Overview", "Performance"]
     // Saved, so it opens where it was left. Unknown names show the first one.
     readonly property int tab: Math.max(0, tabs.indexOf(Config.bar.dashboardTab))
     signal pageRequested(string page)     // title of a settings page
@@ -142,8 +143,8 @@ Column {
     Loader {
         id: content
         width: parent.width
-        height: 350                     // same for all, so nothing jumps
-        sourceComponent: [overview, music, performance][page.shown] ?? null
+        height: 440                     // same for all, so nothing jumps
+        sourceComponent: [overview, performance][page.shown] ?? null
         transform: Translate { id: slide }
     }
 
@@ -180,15 +181,7 @@ Column {
         id: overview
         DashboardOverview {
             player: page.player
-            onPlayerRequested: page.openPlayer()
-            onPageRequested: title => page.pageRequested(title)
-        }
-    }
-
-    Component {
-        id: music
-        DashboardMusic {
-            player: page.player
+            players: page.players
             onPlayerRequested: page.openPlayer()
             onPageRequested: title => page.pageRequested(title)
         }

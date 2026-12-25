@@ -62,8 +62,22 @@ Item {
     }
 
     // ---------- Icon ----------
+    // The font leaves uneven space left and right of its icons. So the middle of
+    // what is visible is placed in the middle of the ring, not that of the text.
+    // Measured much larger, because the result is rounded to whole pixels.
+    TextMetrics {
+        id: shape
+        readonly property int factor: 20
+        font.family: glyph.font.family
+        font.pixelSize: glyph.font.pixelSize * factor
+        text: ring.icon
+    }
+
     BarText {
-        anchors.centerIn: parent
+        id: glyph
+        readonly property rect ink: shape.tightBoundingRect
+        anchors.verticalCenter: parent.verticalCenter
+        x: ring.width / 2 - (ink.x + ink.width / 2) / shape.factor
         text: ring.icon
         color: ring.color
         font.pixelSize: 12

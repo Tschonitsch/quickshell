@@ -21,7 +21,7 @@ BarButton {
     text: (!powered ? "\udb80\udcb2" : connected.length > 0 ? "\udb80\udcb1" : "\udb80\udcaf")
         + (charge >= 0 ? " " + charge + "%" : "")
     pixelSize: Theme.fontSizeBar + (charge >= 0 ? 1 : 4)
-    color: !powered ? Theme.textMuted : charge >= 0 && charge <= 15 ? Theme.error : Theme.accent
+    color: !powered ? Theme.textMuted : charge >= 0 && charge <= 15 ? Theme.error : Theme.text
     details: Component {
         BluetoothPopout {
             adapter: button.adapter

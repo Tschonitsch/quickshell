@@ -15,7 +15,7 @@ BarButton {
     readonly property var network: wifi?.networks.values.find(entry => entry.connected) ?? null
 
     text: wired ? "\udb80\ude00" : wifi ? "\udb82\udd28" : "\udb82\udd2d"
-    color: wired || wifi ? Theme.accent : Theme.textMuted
+    color: wired || wifi ? Theme.text : Theme.textMuted
     details: Component {
         NetworkPopout {
             wired: button.wired

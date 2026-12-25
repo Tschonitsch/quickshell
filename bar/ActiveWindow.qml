@@ -40,7 +40,7 @@ BarText {
     text: programName || "Desktop"
     width: Math.min(implicitWidth, maximumWidth)
     elide: Text.ElideRight
-    color: Theme.text
+    color: Theme.textDim
     // Even strokes; the curve rendering of the icons looks jagged on small text.
     renderType: Text.NativeRendering
     font.pixelSize: Theme.fontSizeNormal + 1

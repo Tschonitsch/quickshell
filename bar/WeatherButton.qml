@@ -15,7 +15,7 @@ BarButton {
     text: now ? WeatherStore.icon(now.weather_code, now.is_day === 1) + " " + Math.round(now.temperature_2m) + "°"
         : "\udb81\udd90"
     pixelSize: Theme.fontSizeBar + (now ? 2 : 4)
-    color: now ? Theme.accent : Theme.textMuted
+    color: now ? Theme.text : Theme.textMuted
     details: Component {
         WeatherPopout {
             onSettingsRequested: button.settingsRequested()

@@ -1,6 +1,6 @@
 // SongLyrics.qml
 // Lyrics of the current song. The search itself is done by lyrics.py. Only
-// exists while the music tab is open, so nothing is asked for before.
+// exists while the overview is open, so nothing is asked for before.
 
 import QtQuick
 import Quickshell

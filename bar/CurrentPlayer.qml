@@ -1,9 +1,11 @@
 // CurrentPlayer.qml
-// Media player that is playing or was playing last.
+// Media player the user picked, otherwise the one that is playing or was
+// playing last.
 
 import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
+import qs.bar
 
 Scope {
     id: root
@@ -16,8 +18,10 @@ Scope {
     // When paused, the one that played last stays instead of any other.
     property var lastPlayer: null
     readonly property var remembered: players.find(entry => entry === lastPlayer) ?? null
-    readonly property var player: remembered?.isPlaying ? remembered
-        : playing ?? remembered ?? players[0] ?? null
+    // A picked player that was closed does not count.
+    readonly property var picked: players.find(entry => entry.dbusName === PlayerChoice.name) ?? null
+    readonly property var player: picked ?? (remembered?.isPlaying ? remembered
+        : playing ?? remembered ?? players[0] ?? null)
 
     function remember() {
         if (player?.isPlaying)

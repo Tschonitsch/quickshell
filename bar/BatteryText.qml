@@ -24,5 +24,5 @@ BarButton {
             icon: button.icon
         }
     }
-    color: UPower.onBattery && percent <= 15 ? Theme.error : Theme.accent
+    color: UPower.onBattery && percent <= 15 ? Theme.error : Theme.text
 }
