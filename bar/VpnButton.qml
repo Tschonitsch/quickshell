@@ -1,5 +1,6 @@
 // VpnButton.qml
-// State of Mullvad VPN, the ring is full while connected. Clicking opens its app.
+// State of Mullvad VPN, the ring is full while connected. The panel below
+// has its settings, clicking opens its app.
 
 import QtQuick
 import Quickshell
@@ -18,7 +19,14 @@ BarButton {
     text: connected ? "\udb82\udfc4" : "\udb82\udd9c"
     color: answer?.state === "error" ? Theme.error : connected ? Theme.accent : Theme.textMuted
     details: Component {
-        VpnPopout { answer: vpn.answer }
+        VpnPopout {
+            answer: vpn.answer
+            onRefreshRequested: reader.running = true
+            onAppRequested: {
+                vpn.popouts.close();
+                Quickshell.execDetached(["mullvad-vpn"]);
+            }
+        }
     }
     onClicked: Quickshell.execDetached(["mullvad-vpn"])
 
