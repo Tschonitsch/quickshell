@@ -1,9 +1,12 @@
 // DisplaysPanel.qml
-// Arrangement of the monitors and the settings of the selected one. Nothing
-// changes before "Apply", see DisplayStore.qml.
+// Arrangement of the monitors, their brightness and the settings of the selected
+// one. Only the brightness changes at once, everything else waits for "Apply",
+// see DisplayStore.qml.
 
 import QtQuick
+import Quickshell
 import qs
+import qs.brightness
 import qs.settings.controls
 import qs.settings.panels
 
@@ -56,7 +59,7 @@ Column {
                 : DisplayStore.overlapping ? "Displays overlap"
                 : DisplayStore.changed ? "Not applied yet" : "Drag a display to move it"
             description: DisplayStore.error !== "" ? DisplayStore.error
-                : DisplayStore.trying ? "Going back in " + DisplayStore.secondsLeft + " s. Keep saves them to monitors.lua."
+                : DisplayStore.trying ? "Going back in " + DisplayStore.secondsLeft + " s. Keep saves them to the Hyprland config."
                 : DisplayStore.overlapping ? "Move them apart to apply."
                 : DisplayStore.changed ? "You can go back after trying it out." : ""
 
@@ -75,6 +78,54 @@ Column {
                     enabled: DisplayStore.trying
                         || DisplayStore.changed && !DisplayStore.overlapping && !DisplayStore.busy
                     onClicked: DisplayStore.trying ? DisplayStore.keep() : DisplayStore.apply()
+                }
+            }
+        }
+    }
+
+    // ---------- Brightness ----------
+    // Hidden if no monitor can be dimmed
+    SettingsCard {
+        visible: Quickshell.screens.some(screen => BrightnessService.displayFor(screen.name)?.dimmable)
+        title: "Brightness"
+
+        Repeater {
+            model: Quickshell.screens
+
+            // Name on the left, slider on the right
+            Item {
+                id: screenRow
+                required property var modelData
+                readonly property var display: BrightnessService.displayFor(modelData.name)
+                visible: display?.dimmable ?? false
+                width: parent ? parent.width : 0
+                implicitHeight: slider.height
+
+                // Read again in case it was changed on the monitor itself.
+                Component.onCompleted: {
+                    if (display)
+                        display.refresh();
+                }
+
+                SettingsText {
+                    id: screenName
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(260, parent.width * 0.4)
+                    elide: Text.ElideRight
+                    text: [screenRow.modelData.name, screenRow.modelData.model].filter(part => part).join(" · ")
+                }
+
+                SettingsSlider {
+                    id: slider
+                    x: screenName.width + 16
+                    width: parent.width - x
+                    value: screenRow.display ? screenRow.display.percent : -1
+                    onMoved: value => screenRow.display.setPercent(value)
+
+                    BrightnessIcon {
+                        anchors.centerIn: parent
+                        percent: screenRow.display ? screenRow.display.percent : 0
+                    }
                 }
             }
         }

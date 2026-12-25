@@ -57,9 +57,19 @@ Scope {
             }
 
             // ---------- Close on Outside Click ----------
+            // Starts a moment later: a menu that is still closing, e.g. the
+            // launcher, moves the focus and would end the grab right away.
+            Timer {
+                id: grabDelay
+                property bool done: false
+                interval: 400
+                running: true
+                onTriggered: done = true
+            }
+
             HyprlandFocusGrab {
                 windows: [layer]
-                active: true
+                active: grabDelay.done
                 onCleared: root.close()
             }
         }

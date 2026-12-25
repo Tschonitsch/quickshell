@@ -3,7 +3,7 @@
 
 import QtQuick
 import qs
-import qs.ai
+import qs.settings.panels
 import qs.bar
 import qs.bar.popouts
 

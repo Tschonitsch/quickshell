@@ -30,7 +30,7 @@ Row {
                 anchors.bottom: parent.bottom
                 width: parent.width
                 height: Math.max(3, parent.height * parent.value / graph.scaleMaximum)
-                radius: Math.min(width, height) / 2
+                radius: Theme.corner(Math.min(width, height) / 2)
                 color: parent.value > 0 ? Theme.accent : Theme.surfaceHi
             }
         }

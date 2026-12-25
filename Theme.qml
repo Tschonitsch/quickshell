@@ -24,6 +24,7 @@ Singleton {
     readonly property color surface:      Colors.surface
     readonly property color surfaceHi:    Colors.surfaceHi
 
+    // Thin line around the frame, the bar and everything that opens from them
     readonly property color border:       Colors.borderSubtle
 
     readonly property color text:         Colors.text
@@ -41,14 +42,16 @@ Singleton {
     readonly property int radius:     6
     readonly property int radiusSmall: 4
     readonly property int frameWidth: 10     // frame around the screen
-    readonly property int frameRadius: 20    // its inner corners
+    readonly property int frameRadius: Math.round(corner(20)) // its inner corners
+    readonly property int borderWidth: 1     // line around it, 0 for none
 
     // ---- Corners ----
     // 1 is fully round, 0 has square corners.
     readonly property real roundness:
         ({ square: 0, small: 0.3, medium: 0.6 })[Config.appearance.corners] ?? 1
 
-    // Radius of cards and buttons, scaled by the setting
+    // Radius scaled by the setting. The windows of Hyprland follow frameRadius,
+    // see hypr/WindowCorners.qml.
     function corner(radius) {
         return radius * roundness;
     }

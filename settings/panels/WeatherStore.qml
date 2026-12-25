@@ -1,8 +1,8 @@
 // WeatherStore.qml
 // Loads the weather from open-meteo.com (free, no account). The place is chosen
 // in the panel (Config.weather) or estimated from the public IP address with
-// geojs.io. Nothing is requested unless the weather page or the dashboard of the
-// bar is open.
+// geojs.io. Requests are only made while the bar, which shows the temperature,
+// or a page with the weather is open.
 
 pragma Singleton
 

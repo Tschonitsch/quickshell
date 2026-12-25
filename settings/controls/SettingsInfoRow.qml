@@ -50,7 +50,7 @@ Column {
         visible: row.fraction >= 0
         width: parent.width
         height: 8
-        radius: 4
+        radius: Theme.corner(4)
         color: Theme.surfaceHi
 
         Rectangle {

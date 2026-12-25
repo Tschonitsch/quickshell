@@ -11,23 +11,37 @@ import qs.brightness
 import qs.launcher
 import qs.settings
 import qs.wallpaper
-import qs.ai
+import qs.quick
+import qs.hypr
 
 ShellRoot {
     // ---------- Notifications ----------
-    Notifications {}
-
-    // ---------- Brightness Slider ----------
-    Variants {
-        model: Quickshell.screens
-        BrightnessPopup {}
+    Notifications {
+        id: notifications
     }
 
-    // ---------- AI Chat ----------
-    ChatWindow {}
+    // ---------- Brightness Slider ----------
+    BrightnessPopup {
+        id: brightness
+    }
+
+    // ---------- Quick Menu ----------
+    QuickMenu {
+        id: quickMenu
+        onSettingsRequested: settingsWindow.open()
+    }
 
     // ---------- Screen Frame ----------
-    ScreenFrame {}
+    // Its edges open the menus. Those have no window while they are closed.
+    ScreenFrame {
+        onLauncherRequested: screen => launcher.open(screen.name, true)
+        onQuickRequested: screen => quickMenu.open(screen.name, true)
+        onBrightnessRequested: screen => brightness.open(screen.name, true)
+        onNotificationsRequested: screen => notifications.hoverOpen(screen)
+    }
+
+    // ---------- Window Corners ----------
+    WindowCorners {}
 
     // ---------- Status Bar ----------
     Bar {
@@ -39,7 +53,8 @@ ShellRoot {
     // ---------- App Launcher ----------
     Launcher {
         id: launcher
-        onSettingsRequested: settingsWindow.open()
+        onSettingsRequested: page => settingsWindow.open(page)
+        onWallpaperRequested: wallpaperWindow.open()
     }
 
     // ---------- Settings Window ----------
@@ -48,5 +63,7 @@ ShellRoot {
     }
 
     // ---------- Wallpaper Window ----------
-    WallpaperWindow {}
+    WallpaperWindow {
+        id: wallpaperWindow
+    }
 }

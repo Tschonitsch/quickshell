@@ -221,7 +221,7 @@ Item {
                 }
                 width: tile.isCentered ? 36 : 28
                 height: width
-                radius: width / 2
+                radius: Theme.corner(width / 2)
                 color: heartMouse.containsMouse ? Theme.surfaceHi : Theme.surface
 
                 Text {

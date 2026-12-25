@@ -192,10 +192,10 @@ Item {
             // ---------- Matugen Scheme ----------
             SchemePicker {
                 id: schemePicker
-                schemes: library.schemes
+                schemes: Appearance.schemes
                 current: Config.wallpaper.scheme
                 background: bar.color
-                onPicked: scheme => library.setScheme(scheme)
+                onPicked: scheme => Appearance.setScheme(scheme)
             }
 
             // ---------- Light and Dark Mode ----------

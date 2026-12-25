@@ -1,5 +1,5 @@
 // SearchField.qml
-// Input of the search in the sidebar.
+// Input of a search, in the sidebar and on pages with long lists.
 
 import QtQuick
 import qs
@@ -7,6 +7,7 @@ import qs
 Rectangle {
     id: field
     property alias text: input.text
+    property string placeholder: "Search"
     signal moved(int step)      // arrow keys
     signal accepted()
 
@@ -62,7 +63,7 @@ Rectangle {
             anchors.fill: parent
             verticalAlignment: Text.AlignVCenter
             visible: input.text === ""
-            text: "Search"
+            text: field.placeholder
             color: Theme.textMuted
             font: input.font
         }

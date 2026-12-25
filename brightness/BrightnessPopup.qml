@@ -1,152 +1,96 @@
 // BrightnessPopup.qml
-// Hover strip at the right screen edge. When the mouse rests there, sliders for
-// the brightness of that monitor and the volume grow out of the frame.
+// Sliders for the brightness of one monitor and the volume. They grow out of the
+// frame when the mouse rests at the right screen edge.
 
 import QtQuick
-import Quickshell
 import Quickshell.Services.Pipewire
 import Quickshell.Wayland
 import qs
 import qs.brightness
 import qs.frame
 
-PanelWindow {
-    id: panel
-    required property var modelData
-    screen: modelData
+EdgeMenu {
+    id: root
+    readonly property int wheelStep: 2
+    // Kept here, so the monitors are already known at the first opening.
+    readonly property var display: BrightnessService.displayFor(screenName)
 
-    // ---------- Options ----------
-    readonly property int triggerWidth: Theme.frameWidth
-    readonly property int openDelay: 200
-    readonly property int closeDelay: 300
-    readonly property int wheelStep: 5
+    name: "brightness"
+    layer: WlrLayer.Top
+    keyboard: false
+    closeOnLeave: !(item?.pressed ?? false)
+    leaveDelay: 300
+    reopenPause: 0
 
-    // ---------- State ----------
-    readonly property var display: BrightnessService.displayFor(modelData.name)
-    readonly property int percent: display ? display.percent : -1
-    readonly property bool dimmable: display?.dimmable ?? false
-    property bool open: false
-
-    // Volume of the default output
-    readonly property var sink: Pipewire.defaultAudioSink
-    readonly property bool muted: sink?.audio?.muted ?? false
-    readonly property int volume: sink?.audio ? Math.round(sink.audio.volume * 100) : -1
-
-    // The volume is only known for tracked nodes.
-    PwObjectTracker {
-        objects: panel.sink ? [panel.sink] : []
-    }
-
-    // ---------- Window ----------
-    // Anchored to the right only, which centers it vertically.
-    anchors.right: true
-    implicitWidth: surface.implicitWidth
-    implicitHeight: surface.implicitHeight
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "quickshell-brightness"
-
-    // While closed, only the narrow strip accepts mouse input.
-    mask: Region {
-        item: hoverArea
-    }
-
-    // ---------- Open and Close ----------
-    readonly property bool keepOpen: hover.hovered || brightness.pressed || volumeBar.pressed
-
-    onKeepOpenChanged: {
-        if (keepOpen) {
-            closeTimer.stop();
-            if (!open)
-                openTimer.restart();
-        } else {
-            openTimer.stop();
-            closeTimer.restart();
-        }
-    }
-
-    Timer {
-        id: openTimer
-        interval: panel.openDelay
-        onTriggered: {
-            // Read again in case it was changed on the monitor itself.
-            if (panel.display)
-                panel.display.refresh();
-            panel.open = true;
-        }
-    }
-
-    Timer {
-        id: closeTimer
-        interval: panel.closeDelay
-        onTriggered: panel.open = false
-    }
-
-    // ---------- Hover Area ----------
-    Item {
-        id: hoverArea
-        anchors {
-            top: parent.top
-            bottom: parent.bottom
-            right: parent.right
-        }
-        width: panel.open ? parent.width : panel.triggerWidth
-
-        HoverHandler {
-            id: hover
-        }
-    }
-
-    // ---------- Popup ----------
-    FramePanel {
-        id: surface
-        anchors.fill: parent
-        open: panel.open
-        contentWidth: sliders.width + 28
-        contentHeight: sliders.height + 32
-
-        // Placed by hand: a Column does not notice a slider that appears while
-        // the panel is closed.
+    content: Component {
         Item {
-            id: sliders
-            anchors.centerIn: parent
-            width: volumeBar.width
-            height: volumeBar.y + volumeBar.height
+            id: page
+            readonly property bool pressed: brightness.pressed || volumeBar.pressed
+            readonly property int percent: root.display ? root.display.percent : -1
+            readonly property bool dimmable: root.display?.dimmable ?? false
 
-            // ---------- Brightness ----------
-            EdgeSlider {
-                id: brightness
-                visible: panel.dimmable
-                enabled: panel.open
-                percent: panel.percent
-                wheelStep: panel.wheelStep
-                onMoved: value => panel.display.setPercent(value)
+            // Volume of the default output
+            readonly property var sink: Pipewire.defaultAudioSink
+            readonly property bool muted: sink?.audio?.muted ?? false
+            readonly property int volume: sink?.audio ? Math.round(sink.audio.volume * 100) : -1
 
-                BrightnessIcon {
-                    anchors.centerIn: parent
-                    percent: panel.percent
-                }
+            implicitWidth: sliders.width + 28
+            implicitHeight: sliders.height + 32
+
+            // Read again in case it was changed on the monitor itself.
+            Component.onCompleted: {
+                if (root.display)
+                    root.display.refresh();
             }
 
-            // ---------- Volume ----------
-            EdgeSlider {
-                id: volumeBar
-                y: panel.dimmable ? brightness.height + 12 : 0
-                enabled: panel.open
-                percent: Math.min(100, panel.volume)
-                wheelStep: panel.wheelStep
-                onMoved: value => {
-                    panel.sink.audio.volume = Math.max(0, Math.min(100, value)) / 100;
-                    panel.sink.audio.muted = false;
+            // The volume is only known for tracked nodes.
+            PwObjectTracker {
+                objects: page.sink ? [page.sink] : []
+            }
+
+            // Placed by hand: a Column does not notice a slider that appears
+            // before the window is visible.
+            Item {
+                id: sliders
+                anchors.centerIn: parent
+                width: volumeBar.width
+                height: volumeBar.y + volumeBar.height
+
+                // ---------- Brightness ----------
+                EdgeSlider {
+                    id: brightness
+                    visible: page.dimmable
+                    enabled: root.active
+                    percent: page.percent
+                    wheelStep: root.wheelStep
+                    onMoved: value => root.display.setPercent(value)
+
+                    BrightnessIcon {
+                        anchors.centerIn: parent
+                        percent: page.percent
+                    }
                 }
 
-                Text {
-                    anchors.centerIn: parent
-                    text: panel.muted ? "\udb81\udf5f" : panel.volume <= 0 ? "\uf026"
-                        : panel.volume < 50 ? "\uf027" : "\uf028"
-                    color: Theme.accentText
-                    font.family: Theme.fontIcon
-                    font.pixelSize: 18
+                // ---------- Volume ----------
+                EdgeSlider {
+                    id: volumeBar
+                    y: page.dimmable ? brightness.height + 12 : 0
+                    enabled: root.active
+                    percent: Math.min(100, page.volume)
+                    wheelStep: root.wheelStep
+                    onMoved: value => {
+                        page.sink.audio.volume = Math.max(0, Math.min(100, value)) / 100;
+                        page.sink.audio.muted = false;
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: page.muted ? "\udb81\udf5f" : page.volume <= 0 ? "\uf026"
+                            : page.volume < 50 ? "\uf027" : "\uf028"
+                        color: Theme.accentText
+                        font.family: Theme.fontIcon
+                        font.pixelSize: 18
+                    }
                 }
             }
         }

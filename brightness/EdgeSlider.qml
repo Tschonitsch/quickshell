@@ -1,5 +1,5 @@
 // EdgeSlider.qml
-// Vertical slider in one piece: a round, solid bar that fills from the bottom.
+// Vertical slider in one piece: a solid bar that fills from the bottom.
 // Children are placed at the upper end of the fill, e.g. an icon, and move with
 // it.
 
@@ -11,20 +11,20 @@ Rectangle {
 
     // ---------- Interface ----------
     property int percent: -1        // -1 = value not known yet
-    property int wheelStep: 5
+    property int wheelStep: 2
     readonly property alias pressed: mouse.pressed
     signal moved(real value)
     default property alias icon: iconSlot.data
 
     // ---------- Derived Values ----------
     readonly property real level: Math.max(0, percent) / 100
-    // At 0 % a circle remains that holds the icon.
+    // At 0 % a piece remains that holds the icon.
     readonly property real travel: height - width
 
     // ---------- Background ----------
     implicitWidth: 48
     implicitHeight: 200
-    radius: width / 2
+    radius: Theme.corner(width / 2)
     color: Theme.surfaceHi
 
     // ---------- Fill ----------
@@ -36,7 +36,7 @@ Rectangle {
             bottom: parent.bottom
         }
         height: slider.width + slider.travel * slider.level
-        radius: width / 2
+        radius: Theme.corner(width / 2)
         color: Theme.accent
 
         Behavior on height {

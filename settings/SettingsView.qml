@@ -179,74 +179,91 @@ Rectangle {
         radius: Theme.corner(28)
         color: Theme.surface
 
-        Column {
+        // ---------- Search ----------
+        SearchField {
+            id: field
             anchors {
-                fill: parent
+                top: parent.top
+                left: parent.left
+                right: parent.right
                 margins: 12
             }
-            spacing: 6
-
-            // ---------- Search ----------
-            SearchField {
-                id: field
-                width: parent.width
-                onMoved: step => {
-                    results.currentIndex = Math.max(0, Math.min(results.count - 1, results.currentIndex + step));
-                }
-                onAccepted: results.chooseCurrent()
+            onMoved: step => {
+                results.currentIndex = Math.max(0, Math.min(results.count - 1, results.currentIndex + step));
             }
+            onAccepted: results.chooseCurrent()
+        }
 
-            Repeater {
-                model: view.sidebarItems
+        // ---------- Categories ----------
+        // Scrolls if the window is too low for all pages.
+        Flickable {
+            id: sidebarScroller
+            anchors {
+                top: field.bottom
+                topMargin: 4
+                bottom: parent.bottom
+                left: parent.left
+                right: parent.right
+                leftMargin: 12
+                rightMargin: 12
+                bottomMargin: 12
+            }
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            contentHeight: sidebarList.height
 
-                Column {
-                    id: item
-                    required property var modelData
-                    readonly property bool expanded: !view.collapsedGroups.includes(modelData.group)
-                    width: parent.width
+            Column {
+                id: sidebarList
+                width: sidebarScroller.width
+                spacing: 4
 
-                    // ---------- Group Header ----------
-                    SidebarEntry {
-                        visible: item.modelData.group !== ""
+                Repeater {
+                    model: view.sidebarItems
+
+                    Column {
+                        id: item
+                        required property var modelData
+                        readonly property bool expanded: !view.collapsedGroups.includes(modelData.group)
                         width: parent.width
-                        title: item.modelData.group
-                        icon: SettingsRegistry.groupIcons[item.modelData.group] ?? "\uf07b"
-                        isGroup: true
-                        expanded: item.expanded
-                        // Closed: the group stands in for its selected page.
-                        selected: !item.expanded && item.modelData.pages.includes(view.currentIndex)
-                        onClicked: view.toggleGroup(item.modelData.group)
-                    }
 
-                    // ---------- Pages ----------
-                    Item {
-                        id: pageArea
-                        readonly property int indent: item.modelData.group !== "" ? 18 : 0
-                        width: parent.width
-                        height: item.expanded ? pageList.height : 0
-                        clip: true
-
-                        Behavior on height {
-                            NumberAnimation { duration: 200; easing.type: Easing.InOutCubic }
+                        // ---------- Group Header ----------
+                        SidebarGroup {
+                            visible: item.modelData.group !== ""
+                            width: parent.width
+                            title: item.modelData.group
+                            expanded: item.expanded
+                            // Closed: the group stands in for its selected page.
+                            selected: !item.expanded && item.modelData.pages.includes(view.currentIndex)
+                            onClicked: view.toggleGroup(item.modelData.group)
                         }
 
-                        Column {
-                            id: pageList
-                            x: pageArea.indent
-                            width: parent.width - x
-                            topPadding: item.modelData.group !== "" ? 4 : 0
-                            spacing: 4
+                        // ---------- Pages ----------
+                        Item {
+                            id: pageArea
+                            width: parent.width
+                            height: item.expanded ? pageList.height : 0
+                            clip: true
 
-                            Repeater {
-                                model: item.modelData.pages
+                            Behavior on height {
+                                NumberAnimation { duration: 200; easing.type: Easing.InOutCubic }
+                            }
 
-                                SidebarEntry {
-                                    required property int modelData
-                                    width: pageList.width
-                                    title: SettingsRegistry.pages[modelData].title
-                                    icon: SettingsRegistry.pages[modelData].icon
-                                    selected: modelData === view.currentIndex
-                                    onClicked: view.showPage(modelData)
+                            Column {
+                                id: pageList
+                                width: parent.width
+                                spacing: 2
+
+                                Repeater {
+                                    model: item.modelData.pages
+
+                                    SidebarEntry {
+                                        required property int modelData
+                                        width: pageList.width
+                                        title: SettingsRegistry.pages[modelData].title
+                                        icon: SettingsRegistry.pages[modelData].icon
+                                        selected: modelData === view.currentIndex
+                                        onClicked: view.showPage(modelData)
+                                    }
                                 }
                             }
                         }

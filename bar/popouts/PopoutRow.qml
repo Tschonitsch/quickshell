@@ -1,5 +1,6 @@
 // PopoutRow.qml
-// Label on the left, value on the right. Hidden while the value is unknown.
+// Label on the left, value on the right, optionally an icon before the label.
+// Hidden while the value is unknown.
 
 import QtQuick
 import qs
@@ -7,6 +8,7 @@ import qs.bar
 
 Item {
     id: row
+    property string icon                // optional
     property string label
     property string value
     property color valueColor: Theme.text
@@ -15,14 +17,28 @@ Item {
     width: parent ? parent.width : implicitWidth
     implicitHeight: name.implicitHeight
 
+    // ---------- Icon ----------
+    BarText {
+        id: symbol
+        visible: row.icon !== ""
+        anchors.verticalCenter: name.verticalCenter
+        width: 18
+        horizontalAlignment: Text.AlignHCenter
+        text: row.icon
+        color: Theme.textMuted
+    }
+
+    // ---------- Label ----------
     BarText {
         id: name
-        width: Math.min(implicitWidth, row.width * 0.6)
+        x: symbol.visible ? symbol.width + 8 : 0
+        width: Math.min(implicitWidth, row.width * 0.6 - x)
         elide: Text.ElideRight
         text: row.label
         color: Theme.textMuted
     }
 
+    // ---------- Value ----------
     BarText {
         anchors {
             left: name.right

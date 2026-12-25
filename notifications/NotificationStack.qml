@@ -4,6 +4,7 @@
 
 import QtQuick
 import Quickshell
+import qs
 import qs.notifications
 
 Column {
@@ -58,6 +59,8 @@ Column {
             NotificationCard {
                 id: card
                 x: stack.width
+                border.width: Theme.borderWidth
+                border.color: Theme.border
                 notif: slot.modelData
                 enabled: !slot.leaving
                 autoExpire: !slot.leaving

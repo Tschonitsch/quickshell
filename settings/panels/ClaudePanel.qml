@@ -5,7 +5,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
-import qs.ai
 import qs.settings.controls
 import qs.settings.panels
 
@@ -175,7 +174,7 @@ Column {
                             }
                             width: Math.min(56, parent.width - 16)
                             height: Math.max(4, parent.height * bar.modelData.output / panel.busiest)
-                            radius: Math.min(12, height / 2)
+                            radius: Theme.corner(Math.min(12, height / 2))
                             color: bar.index === 6 ? Theme.accent : Theme.surfaceHi
                         }
                     }

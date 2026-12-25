@@ -1,0 +1,146 @@
+// BluetoothDeviceCard.qml
+// One paired device in the Bluetooth popout: kind, state, charge and a button to
+// connect or disconnect it.
+
+import QtQuick
+import Quickshell.Bluetooth
+import qs
+import qs.settings.controls
+import qs.settings.panels
+
+Rectangle {
+    id: card
+    required property var device        // BluetoothDevice
+    readonly property var kind: BluetoothInfo.kindOf(device)
+    readonly property int charge: BluetoothInfo.charge(device)
+    readonly property bool low: charge >= 0 && charge <= 15
+    readonly property bool busy: device.state === BluetoothDeviceState.Connecting
+        || device.state === BluetoothDeviceState.Disconnecting
+
+    implicitHeight: content.height + 24
+    radius: Theme.corner(20)
+    color: Theme.surface
+
+    Column {
+        id: content
+        x: 14
+        y: 12
+        width: parent.width - 28
+        spacing: 10
+
+        // ---------- Name and State ----------
+        Item {
+            width: parent.width
+            height: 38
+
+            SettingsText {
+                id: symbol
+                anchors.verticalCenter: parent.verticalCenter
+                width: 26
+                horizontalAlignment: Text.AlignHCenter
+                text: card.kind.icon
+                color: card.device.connected ? Theme.accent : Theme.textMuted
+                font.family: Theme.fontIcon
+                font.pixelSize: 20
+            }
+
+            Column {
+                anchors {
+                    left: symbol.right
+                    leftMargin: 12
+                    right: button.left
+                    rightMargin: 10
+                    verticalCenter: parent.verticalCenter
+                }
+                spacing: 2
+
+                SettingsText {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    text: card.device.name || card.device.address
+                    font.weight: Font.DemiBold
+                }
+
+                SettingsText {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    text: card.kind.name + " · " + (card.device.state === BluetoothDeviceState.Connecting ? "Connecting…"
+                        : card.device.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…"
+                        : card.device.connected ? "Connected" : "Not connected")
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+            }
+
+            SettingsButton {
+                id: button
+                anchors {
+                    right: parent.right
+                    verticalCenter: parent.verticalCenter
+                }
+                text: card.device.connected ? "Disconnect" : "Connect"
+                enabled: !card.busy
+                onClicked: card.device.connected ? card.device.disconnect() : card.device.connect()
+            }
+        }
+
+        // ---------- Charge ----------
+        Item {
+            visible: card.charge >= 0
+            width: parent.width
+            height: 16
+
+            Rectangle {
+                id: track
+                anchors {
+                    left: parent.left
+                    right: percent.left
+                    rightMargin: 12
+                    verticalCenter: parent.verticalCenter
+                }
+                height: 6
+                radius: Theme.corner(3)
+                color: Theme.surfaceHi
+
+                Rectangle {
+                    width: Math.max(height, parent.width * card.charge / 100)
+                    height: parent.height
+                    radius: parent.radius
+                    color: card.low ? Theme.error : Theme.accent
+                }
+            }
+
+            SettingsText {
+                id: percent
+                anchors {
+                    right: parent.right
+                    verticalCenter: parent.verticalCenter
+                }
+                text: "Battery " + card.charge + "%"
+                color: card.low ? Theme.error : Theme.text
+                font.pixelSize: Theme.fontSizeSmall
+            }
+        }
+
+        // ---------- Details ----------
+        Item {
+            visible: card.device.connected
+            width: parent.width
+            height: address.height
+
+            SettingsText {
+                text: card.device.trusted ? "Reconnects by itself" : "Connects only by hand"
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontSizeSmall
+            }
+
+            SettingsText {
+                id: address
+                anchors.right: parent.right
+                text: card.device.address
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontSizeSmall
+            }
+        }
+    }
+}

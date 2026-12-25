@@ -24,14 +24,6 @@ Scope {
         { id: "gray", name: "Gray", color: "#8d9096" }
     ]
 
-    // ---------- Matugen Schemes ----------
-    // As accepted by "matugen image --type"
-    readonly property var schemes: [
-        "scheme-content", "scheme-expressive", "scheme-fidelity",
-        "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral",
-        "scheme-rainbow", "scheme-tonal-spot", "scheme-vibrant", "scheme-smart"
-    ]
-
     // ---------- Result ----------
     // [{ path, id, name, folder, thumbnail, group, lightness, color, vivid }],
     // by path
@@ -83,14 +75,6 @@ Scope {
     function apply(path) {
         Appearance.run(path);
         current = path;
-    }
-
-    // Saved in config.json. The colors of the wallpaper on screen are
-    // generated again right away.
-    function setScheme(scheme) {
-        Config.wallpaper.scheme = scheme;
-        if (current !== "")
-            apply(current);
     }
 
     // ---------- Read the Index ----------

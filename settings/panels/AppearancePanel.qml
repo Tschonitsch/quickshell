@@ -5,6 +5,7 @@
 import QtQuick
 import qs
 import qs.config
+import qs.hypr
 import qs.settings.controls
 import qs.wallpaper
 
@@ -23,6 +24,46 @@ Column {
                 options: Appearance.modes
                 value: Appearance.mode
                 onSelected: value => Appearance.setMode(value)
+            }
+        }
+
+        SettingsRow {
+            label: "Scheme"
+            description: "How Matugen picks the colors from the wallpaper."
+        }
+
+        Flow {
+            width: parent.width
+            spacing: 6
+
+            Repeater {
+                model: Appearance.schemes
+
+                SettingsButton {
+                    required property string modelData
+                    // "scheme-fruit-salad" is shown as "Fruit Salad"
+                    text: modelData.split("-").slice(1)
+                        .map(word => word[0].toUpperCase() + word.slice(1)).join(" ")
+                    selected: Appearance.scheme === modelData
+                    onClicked: Appearance.setScheme(modelData)
+                }
+            }
+        }
+    }
+
+    // ---------- Game Mode ----------
+    SettingsCard {
+        title: "Game Mode"
+
+        SettingsRow {
+            label: "Game mode"
+            description: GameMode.error !== "" ? GameMode.error
+                : "Turns off the animations and blur of Hyprland. Also on Super + Shift + G."
+
+            SettingsSwitch {
+                checked: GameMode.active
+                enabled: !GameMode.busy
+                onToggled: GameMode.toggle()
             }
         }
     }
@@ -85,7 +126,7 @@ Column {
 
         SettingsRow {
             label: "Corners"
-            description: "Cards and buttons."
+            description: "Cards, buttons, menus, the screen frame and all windows."
 
             SettingsChoice {
                 options: [

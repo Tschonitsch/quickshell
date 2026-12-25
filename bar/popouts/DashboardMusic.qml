@@ -162,13 +162,13 @@ Item {
                     verticalCenter: parent.verticalCenter
                 }
                 height: 6
-                radius: 3
+                radius: Theme.corner(3)
                 color: Theme.surfaceHi
 
                 Rectangle {
                     width: parent.width * progress.level
                     height: parent.height
-                    radius: 3
+                    radius: Theme.corner(3)
                     color: Theme.accent
                 }
             }

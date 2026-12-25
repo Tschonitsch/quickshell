@@ -12,8 +12,9 @@ Item {
 
     // ---------- Options ----------
     readonly property int padding: 18
-    readonly property int curve: 16             // transition to the bar
-    readonly property int corner: 24
+    readonly property int gap: 32               // at least, to the frame
+    readonly property real curve: Theme.corner(16)      // transition to the bar
+    readonly property real corner: Theme.corner(24)
     readonly property int openDelay: 120
     readonly property int closeDelay: 250
     readonly property int duration: 260
@@ -76,10 +77,21 @@ Item {
     // ---------- Geometry ----------
     readonly property real pageWidth: (loader.item?.width ?? 0) + 2 * padding
     // Too close to the frame for a gap of its own: continue into it.
-    readonly property bool atFrame: center + pageWidth / 2 > width - Theme.frameWidth - 2 * curve
+    readonly property bool atFrame: center + pageWidth / 2 > width - Theme.frameWidth - gap
     readonly property real bodyWidth: pageWidth + (atFrame ? Theme.frameWidth : 0)
     readonly property real bodyX: atFrame ? width - bodyWidth
-        : Math.max(Theme.frameWidth + 2 * curve, center - bodyWidth / 2)
+        : Math.max(Theme.frameWidth + gap, center - bodyWidth / 2)
+
+    // ---------- Opening ----------
+    // Covers the line of the bar, so the panel is open to it.
+    Rectangle {
+        visible: body.visible
+        x: body.x
+        y: -height
+        width: body.width
+        height: Theme.borderWidth
+        color: Theme.bg
+    }
 
     // ---------- Background ----------
     Rectangle {
@@ -139,6 +151,31 @@ Item {
                 to: 1
                 duration: popout.duration
             }
+        }
+
+        // ---------- Line ----------
+        // The sides that do not belong to it are outside and cut off.
+        Rectangle {
+            y: -10
+            width: parent.width + (popout.atFrame ? 10 : 0)
+            height: parent.height + 10
+            bottomLeftRadius: body.bottomLeftRadius
+            bottomRightRadius: body.bottomRightRadius
+            color: "transparent"
+            border.width: Theme.borderWidth
+            border.color: Theme.border
+        }
+
+        // No line on the frame at the side
+        Rectangle {
+            visible: popout.atFrame
+            anchors {
+                right: parent.right
+                bottom: parent.bottom
+            }
+            width: Theme.frameWidth
+            height: Theme.borderWidth
+            color: Theme.bg
         }
     }
 

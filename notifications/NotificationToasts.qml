@@ -13,6 +13,7 @@ PanelWindow {
     id: panel
     required property var modelData
     screen: modelData
+    readonly property bool empty: stack.cards.length === 0
 
     // ---------- Distance to the Edges ----------
     readonly property int barHeight: 42         // same as in bar/Bar.qml

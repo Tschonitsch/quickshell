@@ -6,6 +6,7 @@ import QtQuick
 import Quickshell.Bluetooth
 import qs
 import qs.settings.controls
+import qs.settings.panels
 
 Item {
     id: row
@@ -29,13 +30,6 @@ Item {
         if (!device.connected)
             return device.paired ? "Not connected" : "New device";
         return "Connected" + (device.batteryAvailable ? " · Battery " + Math.round(device.battery * 100) + "%" : "");
-    }
-
-    // Icon names of BlueZ, e.g. "audio-headset" or "input-mouse"
-    readonly property string glyph: {
-        const kinds = [["audio", "\uf025"], ["mouse", "\udb80\udf7d"], ["keyboard", "\uf11c"],
-            ["gaming", "\uf11b"], ["phone", "\uf10b"], ["computer", "\uf108"]];
-        return kinds.find(kind => device.icon.includes(kind[0]))?.[1] ?? "\udb80\udcaf";
     }
 
     width: parent ? parent.width : implicitWidth
@@ -86,7 +80,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: 32
         horizontalAlignment: Text.AlignHCenter
-        text: row.glyph
+        text: BluetoothInfo.kindOf(row.device).icon
         color: row.device.connected ? Theme.accent : Theme.textMuted
         font.family: Theme.fontIcon
         font.pixelSize: 20

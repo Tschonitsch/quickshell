@@ -1,5 +1,5 @@
 // SystemInfoPanel.qml
-// Live usage (SystemStats), monitors with brightness, and system information
+// Live usage (SystemStats), monitors, and system information
 // from fastfetch. Serial numbers, IP addresses and the like are not shown.
 
 import QtQuick
@@ -7,7 +7,6 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs
-import qs.brightness
 import qs.settings.controls
 import qs.settings.panels
 
@@ -172,49 +171,14 @@ Column {
         Repeater {
             model: Quickshell.screens
 
-            // Details on the left, brightness on the right. In a narrow window the
-            // brightness moves below.
-            Item {
-                id: monitor
+            SettingsInfoRow {
                 required property var modelData
-                readonly property var display: BrightnessService.displayFor(modelData.name)
                 readonly property real refreshRate:
                     Hyprland.monitorFor(modelData)?.lastIpcObject?.refreshRate ?? 0
-                width: parent ? parent.width : 0
-                readonly property bool narrow: width < 700
-                implicitHeight: brightness.visible ? brightness.y + brightness.height : details.height
-
-                // Read again in case it was changed on the monitor itself.
-                Component.onCompleted: {
-                    if (display)
-                        display.refresh();
-                }
-
-                SettingsInfoRow {
-                    id: details
-                    y: brightness.visible && !monitor.narrow ? (brightness.height - height) / 2 : 0
-                    width: brightness.visible && !monitor.narrow ? 440 : parent.width
-                    label: monitor.modelData.name
-                    value: [monitor.modelData.model,
-                        monitor.modelData.width + " × " + monitor.modelData.height,
-                        monitor.refreshRate > 0 ? Math.round(monitor.refreshRate) + " Hz" : ""]
-                        .filter(part => part !== "").join(", ")
-                }
-
-                SettingsSlider {
-                    id: brightness
-                    x: monitor.narrow ? 0 : details.width + 16
-                    y: monitor.narrow ? details.height + 6 : 0
-                    width: parent.width - x
-                    visible: monitor.display?.dimmable ?? false
-                    value: monitor.display ? monitor.display.percent : -1
-                    onMoved: value => monitor.display.setPercent(value)
-
-                    BrightnessIcon {
-                        anchors.centerIn: parent
-                        percent: monitor.display ? monitor.display.percent : 0
-                    }
-                }
+                label: modelData.name
+                value: [modelData.model, modelData.width + " × " + modelData.height,
+                    refreshRate > 0 ? Math.round(refreshRate) + " Hz" : ""]
+                    .filter(part => part !== "").join(", ")
             }
         }
     }

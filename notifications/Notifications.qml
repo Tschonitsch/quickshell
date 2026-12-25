@@ -17,10 +17,36 @@ import qs.config
 import qs.notifications
 
 Scope {
+    // The mouse rests at the right edge of this screen.
+    function hoverOpen(screen) {
+        center.hoverOpen(screen);
+    }
+
     // ---------- Popups ----------
     Variants {
         model: Quickshell.screens
-        NotificationToasts {}
+
+        // The window only exists while there are popups on this monitor.
+        LazyLoader {
+            id: popups
+            required property var modelData
+            readonly property bool wanted: NotificationService.popupsOn(modelData.name).length > 0
+            onWantedChanged: update()
+            Component.onCompleted: update()
+
+            // Stays until the last card has slid out.
+            function update() {
+                if (wanted)
+                    active = true;
+                else if (item?.empty)
+                    Qt.callLater(() => active = wanted);
+            }
+
+            NotificationToasts {
+                modelData: popups.modelData
+                onEmptyChanged: popups.update()
+            }
+        }
     }
 
     // ---------- Center ----------

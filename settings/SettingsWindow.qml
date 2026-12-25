@@ -43,7 +43,7 @@ Scope {
             color: Theme.bg
             implicitWidth: root.initialSize.width
             implicitHeight: root.initialSize.height
-            // Floating is set in ~/.config/hypr/rules/quickshell/quickshell.lua,
+            // Floating is set in ~/.config/hypr/rules/apps.lua,
             // matched by the title above.
             minimumSize: root.smallestSize
 

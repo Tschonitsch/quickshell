@@ -11,7 +11,7 @@ Rectangle {
 
     width: 52
     height: 30
-    radius: height / 2
+    radius: Theme.corner(height / 2)
     color: checked ? Theme.accent : Theme.surfaceHi
 
     Behavior on color {
@@ -22,7 +22,7 @@ Rectangle {
     Rectangle {
         width: control.checked ? 22 : 16
         height: width
-        radius: width / 2
+        radius: Theme.corner(width / 2)
         x: control.checked ? control.width - width - 4 : 7
         anchors.verticalCenter: parent.verticalCenter
         color: control.checked ? Theme.accentText : Theme.textMuted

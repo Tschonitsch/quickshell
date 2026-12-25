@@ -24,7 +24,7 @@ Item {
     // ---------- Geometry ----------
     // "along" runs parallel to the edge, "out" is the distance from it.
     readonly property int curve: Theme.frameRadius
-    readonly property int corner: 28
+    readonly property real corner: Theme.corner(28)
     readonly property real alongSize: (atBottom ? contentWidth : contentHeight) + 2 * curve
     readonly property real outSize: atBottom ? contentHeight : contentWidth
 
@@ -101,6 +101,49 @@ Item {
                 direction: panel.inward
             }
             FrameLine { to: panel.at(panel.alongSize - panel.curve + panel.curveNow, 0) }
+        }
+
+        // ---------- Line ----------
+        // Same way without the side at the frame, on the filled side of the edge
+        ShapePath {
+            id: outline
+            readonly property real inset: Theme.borderWidth / 2
+            readonly property real left: panel.curve + inset
+            readonly property real right: panel.alongSize - panel.curve - inset
+            readonly property real top: panel.line + panel.out - inset
+            readonly property real curveSize: panel.curveNow + inset
+            readonly property real cornerSize: Math.max(0, panel.cornerNow - inset)
+            strokeWidth: Theme.borderWidth > 0 ? Theme.borderWidth : -1
+            strokeColor: Theme.border
+            fillColor: "transparent"
+            capStyle: ShapePath.FlatCap
+            joinStyle: ShapePath.MiterJoin      // for square corners
+            startX: panel.at(left - curveSize, panel.line - inset).x
+            startY: panel.at(left - curveSize, panel.line - inset).y
+
+            FrameArc {
+                to: panel.at(outline.left, panel.line - outline.inset + outline.curveSize)
+                size: outline.curveSize
+                direction: panel.inward
+            }
+            FrameLine { to: panel.at(outline.left, outline.top - outline.cornerSize) }
+            FrameArc {
+                to: panel.at(outline.left + outline.cornerSize, outline.top)
+                size: outline.cornerSize
+                direction: panel.outward
+            }
+            FrameLine { to: panel.at(outline.right - outline.cornerSize, outline.top) }
+            FrameArc {
+                to: panel.at(outline.right, outline.top - outline.cornerSize)
+                size: outline.cornerSize
+                direction: panel.outward
+            }
+            FrameLine { to: panel.at(outline.right, panel.line - outline.inset + outline.curveSize) }
+            FrameArc {
+                to: panel.at(outline.right + outline.curveSize, panel.line - outline.inset)
+                size: outline.curveSize
+                direction: panel.inward
+            }
         }
     }
 

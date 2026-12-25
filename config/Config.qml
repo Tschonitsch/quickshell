@@ -16,7 +16,6 @@ Singleton {
     readonly property alias wallpaper: adapter.wallpaper
     readonly property alias bar: adapter.bar
     readonly property alias weather: adapter.weather
-    readonly property alias ai: adapter.ai
     readonly property alias appearance: adapter.appearance
 
     FileView {
@@ -72,14 +71,6 @@ Singleton {
                 property string mode: "dark"
                 // Paths relative to the folder above
                 property list<string> favorites: []
-            }
-
-            // ---------- AI Chat ----------
-            property JsonObject ai: JsonObject {
-                // "claude:<model>" or "ollama:<model>"
-                property string model: "claude:sonnet"
-                // "low", "medium" or "high"
-                property string effort: "medium"
             }
 
             // ---------- Weather ----------

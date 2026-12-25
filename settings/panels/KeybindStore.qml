@@ -25,6 +25,7 @@ Scope {
             { text: "Previous app", keys: ["Up"] },
             { text: "Previous app", keys: ["Shift", "Tab"] },
             { text: "Start app", keys: ["Enter"] },
+            { text: "Search settings pages", keys: ["<"] },
             { text: "Close", keys: ["Esc"] }
         ] },
         { title: "Wallpaper Switcher", binds: [
@@ -39,10 +40,8 @@ Scope {
             { text: "Toggle favorite", keys: ["F"] },
             { text: "Close", keys: ["Esc"] }
         ] },
-        { title: "AI Chat", binds: [
-            { text: "Send message", keys: ["Enter"] },
-            { text: "New line", keys: ["Shift", "Enter"] },
-            { text: "Go back", keys: ["Esc"] }
+        { title: "Quick Settings", binds: [
+            { text: "Close", keys: ["Esc"] }
         ] },
         { title: "Settings and Notification Center", binds: [
             { text: "Close", keys: ["Esc"] }
@@ -97,6 +96,36 @@ Scope {
     function opensQuickshell(bind) {
         return bind.description !== "" && sources.some(line =>
             /qs ipc call|scripts\/dnd\.sh/.test(line) && line.includes('"' + bind.description + '"'));
+    }
+
+    // ---------- Search ----------
+    // Other names of keys, also the German ones
+    readonly property var keyAliases: ({
+        "win": "super", "windows": "super", "mod": "super", "meta": "super", "strg": "ctrl",
+        "control": "ctrl", "umschalt": "shift", "escape": "esc", "return": "enter", "eingabe": "enter",
+        "leertaste": "space", "links": "left", "rechts": "right", "hoch": "up", "runter": "down",
+        "maus": "mouse"
+    })
+
+    // "Super + G" and "super g" are the same. Every word has to be found in the
+    // description, the name of the group or the keys. Single letters and digits
+    // only mean keys, they would be part of almost every description.
+    function matches(bind, title, query) {
+        const words = query.toLowerCase().split(/[\s+]+/).filter(word => word !== "");
+        const text = (bind.text + " " + title).toLowerCase();
+        const keys = bind.keys.map(key => key.toLowerCase());
+        return words.every(word => {
+            const key = keyAliases[word] ?? word;
+            if (word.length === 1)
+                return keys.some(name => name === key || inSeries(name, key));
+            return text.includes(word) || keys.some(name =>
+                name.split(" ").some(part => part.startsWith(key)));
+        });
+    }
+
+    // "1 – 0" stands for all ten digits, see parse().
+    function inSeries(name, digit) {
+        return /^\d – \d$/.test(name) && /^\d$/.test(digit);
     }
 
     // ---------- List ----------

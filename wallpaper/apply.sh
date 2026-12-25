@@ -31,4 +31,7 @@ printf '%s\n' "$choice" > "$state.latest"
 exec 9> "$state.lock"
 flock 9
 [[ "$(< "$state.latest")" == "$choice" ]] || exit 0
-matugen image --type "$scheme" --mode "$mode" --prefer darkness "$image" 9>&-
+# The light theme is a little darker than usual, so its background is not white.
+# This does not change the dark one.
+matugen image --type "$scheme" --mode "$mode" --prefer darkness \
+    --lightness-light -0.08 "$image" 9>&-

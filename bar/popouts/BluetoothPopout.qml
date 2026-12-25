@@ -1,33 +1,72 @@
 // BluetoothPopout.qml
-// Connected Bluetooth devices, with their charge if they report it.
+// Bluetooth on or off, the paired devices with state and charge, and how this
+// computer appears to others.
 
 import QtQuick
 import qs
 import qs.bar.popouts
+import qs.settings.controls
 
 PopoutPage {
     id: page
-    property bool powered: false
-    property var devices: []
+    signal settingsRequested()
+    property var adapter: null          // BluetoothAdapter
+    property var devices: []            // paired ones
+    readonly property int maxDevices: 3 // more do not fit below the bar
+    readonly property bool powered: adapter?.enabled ?? false
+    readonly property int connected: devices.filter(device => device.connected).length
+    // Connected ones first
+    readonly property var sorted: [...devices].sort((a, b) =>
+        b.connected - a.connected || a.name.localeCompare(b.name))
 
+    width: 360
     title: "Bluetooth"
-    icon: !powered ? "\udb80\udcb2" : devices.length > 0 ? "\udb80\udcb1" : "\udb80\udcaf"
+    icon: !powered ? "\udb80\udcb2" : connected > 0 ? "\udb80\udcb1" : "\udb80\udcaf"
 
-    PopoutRow {
-        label: "Status"
-        value: !page.powered ? "Off" : page.devices.length === 0 ? "No device connected" : ""
+    // ---------- On and Off ----------
+    SettingsRow {
+        label: !page.adapter ? "No Bluetooth adapter" : page.powered ? "On" : "Off"
+        description: !page.powered ? "" : page.connected === 0 ? "No device connected"
+            : page.connected + (page.connected === 1 ? " device" : " devices") + " connected"
+
+        SettingsSwitch {
+            visible: page.adapter !== null
+            checked: page.powered
+            onToggled: page.adapter.enabled = !page.powered
+        }
     }
 
+    // ---------- Devices ----------
     Repeater {
-        model: page.devices
+        model: page.powered ? page.sorted.slice(0, page.maxDevices) : []
 
-        PopoutRow {
+        BluetoothDeviceCard {
             required property var modelData
-            readonly property int charge:
-                modelData.batteryAvailable ? Math.round(modelData.battery * 100) : -1
-            label: modelData.name
-            value: charge >= 0 ? charge + "%" : "Connected"
-            valueColor: charge >= 0 && charge <= 15 ? Theme.error : Theme.text
+            width: page.width
+            device: modelData
         }
+    }
+
+    SettingsText {
+        visible: page.powered && page.devices.length > page.maxDevices
+        text: page.devices.length - page.maxDevices + " more in the settings"
+        color: Theme.textMuted
+        font.pixelSize: Theme.fontSizeSmall
+    }
+
+    // ---------- This Computer ----------
+    PopoutRow {
+        label: "This computer"
+        value: page.powered ? page.adapter.name : ""
+    }
+
+    PopoutRow {
+        label: "Visible to others"
+        value: page.powered ? page.adapter.discoverable ? "Yes" : "No" : ""
+    }
+
+    SettingsButton {
+        text: "Add a device"
+        onClicked: page.settingsRequested()
     }
 }

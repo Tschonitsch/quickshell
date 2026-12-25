@@ -6,6 +6,8 @@
 
 Only the given values change. Everything else in a call (bitdepth, cm, ...), comments
 and the rest of the file stay. The version before is kept as monitors.lua.bak.
+
+The file may be anywhere in the Hyprland config, see find_file().
 """
 
 import json
@@ -16,8 +18,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-FILE = Path(os.environ.get("HYPR_MONITORS")
-            or Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "hypr/monitors.lua")
+CONFIG = Path(os.environ.get("HYPR_CONFIG")
+              or Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "hypr")
 KEYS = ("mode", "position", "scale", "transform", "disabled")
 VALUE = r'("[^"\n]*"|\'[^\'\n]*\'|[-\w.]+)'
 
@@ -50,6 +52,21 @@ def find_call(text, output):
     return found
 
 
+# ---------- File ----------
+def find_file():
+    """monitors.lua, or else the only other file that sets up monitors."""
+    usual = CONFIG / "monitors.lua"
+    if usual.is_file():
+        return usual
+    found = [path for path in sorted(CONFIG.rglob("*.lua"))
+             if re.search(r"\bhl\.monitor\(", hide_comments(path.read_text(errors="replace")))]
+    if len(found) == 1:
+        return found[0]
+    if not found:
+        sys.exit("No file with hl.monitor() found in " + str(CONFIG))
+    sys.exit("Several files set up monitors: " + ", ".join(str(path.relative_to(CONFIG)) for path in found))
+
+
 def change_call(call, values, live):
     for key in KEYS:
         if key not in values:
@@ -70,7 +87,8 @@ def change_call(call, values, live):
 # ---------- Main ----------
 def main():
     action, monitors = sys.argv[1], json.loads(sys.argv[2])
-    text = FILE.read_text()
+    file = find_file()
+    text = file.read_text()
     calls = []
     for output, values in monitors.items():
         span = find_call(text, output)
@@ -83,14 +101,14 @@ def main():
         print("\n".join(calls))
         return
     # ---------- Save ----------
-    target = FILE.resolve()
+    target = file.resolve()
     draft = target.with_name(target.name + ".new")
     draft.write_text(text)
     if shutil.which("luac"):
         check = subprocess.run(["luac", "-p", str(draft)], capture_output=True, text=True)
         if check.returncode:
             draft.unlink()
-            sys.exit("monitors.lua would be broken: " + check.stderr.strip())
+            sys.exit(file.name + " would be broken: " + check.stderr.strip())
     shutil.copymode(target, draft)
     shutil.copy2(target, target.with_name(target.name + ".bak"))
     draft.replace(target)

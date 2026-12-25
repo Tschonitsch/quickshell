@@ -85,7 +85,7 @@ Item {
                 anchors.centerIn: parent
                 width: entry.occupied || entry.modelData.urgent ? 10 : 6
                 height: width
-                radius: width / 2
+                radius: Theme.corner(width / 2)
                 color: entry.modelData.urgent ? Theme.error
                     : entry.occupied ? Theme.accent : Theme.textMuted
                 opacity: entry.active ? 0 : entry.occupied || entry.modelData.urgent ? 0.75 : 0.6
@@ -119,7 +119,7 @@ Item {
         x: Math.min(head, tail) + workspaces.gap / 2
         width: Math.abs(head - tail) + workspaces.lineLength
         height: workspaces.lineHeight
-        radius: height / 2
+        radius: Theme.corner(height / 2)
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.accent
         opacity: workspaces.focused ? 1 : 0.6       // the monitor in use is brighter

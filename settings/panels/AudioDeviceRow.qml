@@ -46,7 +46,7 @@ Item {
                 anchors.centerIn: parent
                 width: 10
                 height: 10
-                radius: 5
+                radius: Theme.corner(5)
                 color: Theme.accent
                 scale: row.selected ? 1 : 0
 

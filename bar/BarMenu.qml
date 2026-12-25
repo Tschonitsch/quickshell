@@ -32,6 +32,8 @@ PopupWindow {
         anchors.fill: parent
         radius: Theme.corner(20)
         color: Theme.surface
+        border.width: Theme.borderWidth
+        border.color: Theme.border
 
         Column {
             id: list
