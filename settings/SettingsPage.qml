@@ -11,4 +11,6 @@ QtObject {
     property Component content  // content; needs an implicitHeight
     // Parts of the page that can be opened directly by their title
     property list<string> sections
+    // Buttons for the parts of the page even when all of it is visible
+    property bool keepTabs: false
 }

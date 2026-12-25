@@ -81,6 +81,7 @@ Singleton {
             icon: "\uf028"
             keywords: "sound volume microphone speaker headphones mute lautstärke ton mikrofon kopfhörer lautsprecher programme stumm"
             group: "Hardware"
+            keepTabs: true
             content: Component { AudioPanel {} }
         },
 

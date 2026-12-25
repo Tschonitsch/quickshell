@@ -296,9 +296,10 @@ Rectangle {
             (child instanceof SettingsCard || child instanceof SettingsSection)
             && child.title !== "" && child.visible)
         : []
-    // Only useful if the page is too long to be visible at once.
+    // Mostly only useful if the page is too long to be visible at once.
     readonly property bool showTabs: !searching && sections.length > 1
-        && loader.height > height - heading.y - heading.height - padding * 2
+        && ((currentPage?.keepTabs ?? false)
+            || loader.height > height - heading.y - heading.height - padding * 2)
 
     // The clicked section stays selected until the user scrolls. Otherwise the
     // last ones could never be active, because the page ends before they reach

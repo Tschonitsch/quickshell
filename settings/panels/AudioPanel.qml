@@ -1,5 +1,5 @@
 // AudioPanel.qml
-// Two tabs: output and input devices (which one is used, volume and mute) and
+// Output and input devices (which one is used, volume and mute) and below them
 // the volume of every app that plays sound.
 
 import QtQuick
@@ -11,8 +11,7 @@ import qs.settings.panels
 
 Column {
     id: panel
-    spacing: 14
-    property int tab: 0
+    spacing: 24
 
     // ---------- Devices ----------
     // Streams are playing or recording apps, not devices.
@@ -31,28 +30,9 @@ Column {
         objects: [...panel.devices, ...panel.apps]
     }
 
-    // ---------- Tabs ----------
-    Row {
-        spacing: 6
-
-        Repeater {
-            model: ["Devices", "Applications"]
-
-            SettingsButton {
-                required property string modelData
-                required property int index
-                text: modelData
-                selected: panel.tab === index
-                onClicked: panel.tab = index
-            }
-        }
-    }
-
     // ---------- Devices ----------
-    Column {
-        visible: panel.tab === 0
-        width: parent.width
-        spacing: 12
+    SettingsSection {
+        title: "Devices"
 
         // ---------- Output ----------
         SettingsCard {
@@ -108,27 +88,30 @@ Column {
     }
 
     // ---------- Applications ----------
-    SettingsCard {
-        visible: panel.tab === 1
+    SettingsSection {
         title: "Applications"
 
-        Repeater {
-            model: ScriptModel {
-                values: panel.apps
+        SettingsCard {
+            title: "Playing sound"
+
+            Repeater {
+                model: ScriptModel {
+                    values: panel.apps
+                }
+
+                AudioAppRow {
+                    required property var modelData
+                    node: modelData
+                }
             }
 
-            AudioAppRow {
-                required property var modelData
-                node: modelData
+            Text {
+                visible: panel.apps.length === 0
+                text: "No app is playing sound"
+                color: Theme.textMuted
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.fontSizeNormal
             }
-        }
-
-        Text {
-            visible: panel.apps.length === 0
-            text: "No app is playing sound"
-            color: Theme.textMuted
-            font.family: Theme.fontMono
-            font.pixelSize: Theme.fontSizeNormal
         }
     }
 }
