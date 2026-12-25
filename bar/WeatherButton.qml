@@ -1,5 +1,6 @@
 // WeatherButton.qml
-// Current weather and temperature. Clicking opens the weather settings.
+// Current weather and temperature, the ring shows the chance of rain in this
+// hour. Clicking opens the weather settings.
 
 import QtQuick
 import qs
@@ -12,10 +13,11 @@ BarButton {
     readonly property var now: WeatherStore.weather?.current ?? null
 
     // Only a cloud until the first answer has arrived
-    text: now ? WeatherStore.icon(now.weather_code, now.is_day === 1) + " " + Math.round(now.temperature_2m) + "°"
-        : "\udb81\udd90"
-    pixelSize: Theme.fontSizeBar + (now ? 2 : 4)
-    color: now ? Theme.text : Theme.textMuted
+    ringed: true
+    text: now ? WeatherStore.icon(now.weather_code, now.is_day === 1) : "\udb81\udd90"
+    ringFraction: (WeatherStore.weather?.hourly?.precipitation_probability[0] ?? 0) / 100
+    value: now ? Math.round(now.temperature_2m) + "°" : ""
+    color: now ? Theme.accent : Theme.textMuted
     details: Component {
         WeatherPopout {
             onSettingsRequested: button.settingsRequested()

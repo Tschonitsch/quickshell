@@ -1,6 +1,6 @@
 // VolumeButton.qml
-// Volume of the default output, the panel shows the exact value. Scrolling changes it, left click opens the audio
-// settings.
+// Volume of the default output as a ring, the panel shows the exact value.
+// Scrolling changes it, left click opens the audio settings.
 
 import QtQuick
 import Quickshell.Services.Pipewire
@@ -17,18 +17,10 @@ BarButton {
     readonly property string icon: isBluetooth ? "\uf293"
         : ["\uf026", "\uf027", "\uf028"][Math.min(2, Math.floor(percent / 34))]
 
-    // Constant width, so the bar does not move while scrolling
-    textWidth: widest.width
-    textAlignment: Text.AlignHCenter
-    color: sink?.audio?.muted ? Theme.textMuted : Theme.text
+    ringed: true
+    ringFraction: percent / 100
+    color: sink?.audio?.muted ? Theme.textMuted : Theme.accent
     text: sink?.audio?.muted ? "\udb81\udf5f" : icon
-
-    TextMetrics {
-        id: widest
-        font.family: Theme.fontBar
-        font.pixelSize: volume.pixelSize
-        text: "\uf028"
-    }
 
     details: Component {
         VolumePopout { sink: volume.sink }

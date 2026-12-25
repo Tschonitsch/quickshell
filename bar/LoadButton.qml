@@ -13,38 +13,12 @@ BarButton {
     property string icon
     readonly property real fraction: load?.[kind] ?? -1
     readonly property int percent: Math.round(fraction * 100)
-    readonly property color ink: percent >= 90 ? Theme.error : Theme.accent
 
-    padding: 7
-    // Room for two digits, so the bar rarely moves
-    textWidth: ring.width + 6 + Math.max(digits.width, number.implicitWidth)
-
-    TextMetrics {
-        id: digits
-        font: number.font
-        text: "00"
-    }
-
-    LoadRing {
-        id: ring
-        x: button.padding
-        anchors.verticalCenter: parent.verticalCenter
-        icon: button.icon
-        fraction: button.fraction
-        color: button.ink
-    }
-
-    BarText {
-        id: number
-        anchors {
-            left: ring.right
-            leftMargin: 6
-            verticalCenter: parent.verticalCenter
-        }
-        text: button.fraction >= 0 ? button.percent : "–"
-        color: button.ink
-    }
-
+    ringed: true
+    text: icon
+    ringFraction: fraction
+    value: fraction >= 0 ? percent : "–"
+    color: percent >= 90 ? Theme.error : Theme.accent
     details: Component {
         LoadPopout {
             load: button.load

@@ -1,5 +1,5 @@
 // NetworkButton.qml
-// Kind of the active connection. Clicking opens the network settings.
+// Kind of the active connection, the ring shows the Wi-Fi signal. Clicking opens the network settings.
 
 import QtQuick
 import Quickshell.Networking
@@ -14,8 +14,10 @@ BarButton {
     readonly property var wifi: connected.find(device => device.type === DeviceType.Wifi) ?? null
     readonly property var network: wifi?.networks.values.find(entry => entry.connected) ?? null
 
+    ringed: true
+    ringFraction: wired ? 1 : network?.signalStrength ?? 0
     text: wired ? "\udb80\ude00" : wifi ? "\udb82\udd28" : "\udb82\udd2d"
-    color: wired || wifi ? Theme.text : Theme.textMuted
+    color: wired || wifi ? Theme.accent : Theme.textMuted
     details: Component {
         NetworkPopout {
             wired: button.wired

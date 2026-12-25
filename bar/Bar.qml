@@ -217,31 +217,6 @@ Scope {
                     anchors.rightMargin: root.sidePadding - 6
                     height: parent.height
 
-                    Repeater {
-                        model: [
-                            { kind: "cpu", icon: "\uf4bc" },
-                            { kind: "gpu", icon: "\udb82\udcae" },
-                            { kind: "memory", icon: "\uefc5" }
-                        ]
-
-                        LoadButton {
-                            required property var modelData
-                            // Without a known graphics card only two
-                            visible: kind !== "gpu" || !!loadLoader.item?.stats.gpuFolder
-                            height: root.barHeight
-                            load: loadLoader.item
-                            kind: modelData.kind
-                            icon: modelData.icon
-                            popouts: detailsPanel
-                            onClicked: {
-                                detailsPanel.close();
-                                root.pageRequested("System Info");
-                            }
-                        }
-                    }
-
-                    Item { width: 8; height: 1 }
-
                     WeatherButton {
                         height: parent.height
                         popouts: detailsPanel
@@ -257,29 +232,64 @@ Scope {
                         onClicked: root.pageRequested("Claude")
                     }
 
-                    VolumeButton {
+                    Item { width: 8; height: 1 }
+
+                    BarGroup {
                         height: parent.height
-                        popouts: detailsPanel
-                        onSettingsRequested: root.audioRequested()
+
+                        Repeater {
+                            model: [
+                                { kind: "cpu", icon: "\uf4bc" },
+                                { kind: "gpu", icon: "\udb82\udcae" },
+                                { kind: "memory", icon: "\uefc5" }
+                            ]
+
+                            LoadButton {
+                                required property var modelData
+                                // Without a known graphics card only two
+                                visible: kind !== "gpu" || !!loadLoader.item?.stats.gpuFolder
+                                height: root.barHeight
+                                load: loadLoader.item
+                                kind: modelData.kind
+                                icon: modelData.icon
+                                popouts: detailsPanel
+                                onClicked: {
+                                    detailsPanel.close();
+                                    root.pageRequested("System Info");
+                                }
+                            }
+                        }
                     }
 
-                    NetworkButton {
-                        height: parent.height
-                        popouts: detailsPanel
-                        onSettingsRequested: root.pageRequested("Network")
-                    }
+                    Item { width: 8; height: 1 }
 
-                    VpnButton {
+                    BarGroup {
                         height: parent.height
-                        popouts: detailsPanel
-                    }
 
-                    BluetoothButton {
-                        height: parent.height
-                        popouts: detailsPanel
-                        onSettingsRequested: {
-                            detailsPanel.close();
-                            root.bluetoothRequested();
+                        VolumeButton {
+                            height: parent.height
+                            popouts: detailsPanel
+                            onSettingsRequested: root.audioRequested()
+                        }
+
+                        NetworkButton {
+                            height: parent.height
+                            popouts: detailsPanel
+                            onSettingsRequested: root.pageRequested("Network")
+                        }
+
+                        VpnButton {
+                            height: parent.height
+                            popouts: detailsPanel
+                        }
+
+                        BluetoothButton {
+                            height: parent.height
+                            popouts: detailsPanel
+                            onSettingsRequested: {
+                                detailsPanel.close();
+                                root.bluetoothRequested();
+                            }
                         }
                     }
 
