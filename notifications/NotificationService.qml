@@ -6,7 +6,8 @@
 //   popupIds      -> those of them that are currently shown as popups
 //
 // When a popup expires, only its id leaves popupIds. The notification itself
-// stays in the center until it is dismissed.
+// stays in the center until it is dismissed. A click on a popup leaves a copy
+// there, because the original is gone after its action.
 
 pragma Singleton
 
@@ -23,7 +24,9 @@ Singleton {
     signal centerRequested()
 
     // ---------- State ----------
-    readonly property var notifications: server.trackedNotifications.values
+    readonly property var notifications: [...server.trackedNotifications.values, ...kept]
+        .sort((a, b) => (info[a.id]?.time ?? 0) - (info[b.id]?.time ?? 0))
+    property var kept: []           // KeptNotification objects
     readonly property var popupIds: JSON.parse(saved.popupIdsJson)
     // Id -> { time: arrival in ms, screen: monitor name }
     readonly property var info: JSON.parse(saved.infoJson)
@@ -35,6 +38,8 @@ Singleton {
         reloadableId: "notificationState"
         property string popupIdsJson: "[]"
         property string infoJson: "{}"
+        property string keptJson: "[]"
+        onLoaded: root.kept = JSON.parse(keptJson).map(record => root.createKept(record))
     }
 
     // ---------- Actions ----------
@@ -51,6 +56,64 @@ Singleton {
         root.hidePopup(notif.id);
         if (notif.transient)
             notif.expire();
+    }
+
+    // ---------- Clicked Popups ----------
+    Component {
+        id: keptNotification
+
+        KeptNotification {
+            id: entry
+            onDismissed: root.forget(entry)
+        }
+    }
+
+    function createKept(record) {
+        return keptNotification.createObject(root, { record: record });
+    }
+
+    function setKept(list) {
+        root.kept = list;
+        saved.keptJson = JSON.stringify(list.map(entry => entry.record));
+    }
+
+    function forget(entry) {
+        root.setKept(root.kept.filter(other => other !== entry));
+        if (entry.image.startsWith("file://" + root.pictureFolder))
+            Quickshell.execDetached(["rm", "-f", entry.image.slice(7)]);
+        entry.destroy();
+    }
+
+    // Pictures sent as data are gone with the original, so they are saved here.
+    readonly property string pictureFolder: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-notification-"
+
+    function picturePath(notif) {
+        return root.pictureFolder + notif.id + ".png";
+    }
+
+    // Runs the default action of a clicked popup. "picture" is the saved file, if any.
+    function openPopup(notif, picture) {
+        const action = [...notif.actions].find(entry => entry.identifier === "default");
+        root.hidePopup(notif.id);
+        // Without an action the original can simply stay.
+        if (!action)
+            return;
+        if (!notif.transient && !notif.resident) {
+            const image = notif.image;
+            root.setKept([...root.kept, root.createKept({
+                id: notif.id,
+                appName: notif.appName,
+                appIcon: notif.appIcon,
+                desktopEntry: notif.desktopEntry,
+                summary: notif.summary,
+                body: notif.body,
+                image: picture ? "file://" + picture
+                    : /^image:\/\/(?!icon\/)/.test(image) ? "" : image,
+                urgency: notif.urgency,
+                urls: [...(notif.hints["x-kde-urls"] ?? [])].map(String)
+            })]);
+        }
+        action.invoke();
     }
 
     // Removes the oldest popups beyond the limit for good. They do not come back

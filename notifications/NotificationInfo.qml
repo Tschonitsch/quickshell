@@ -7,6 +7,7 @@ pragma Singleton
 import QtCore
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import qs.launcher
 
 Singleton {
@@ -36,6 +37,14 @@ Singleton {
 
     function appName(notif) {
         return notif?.appName || app(notif)?.name || "Unknown";
+    }
+
+    // Brings a window of the app to the front, if there is one.
+    function focusApp(notif) {
+        const wanted = app(notif)?.id;
+        if (wanted)
+            ToplevelManager.toplevels.values
+                .find(window => DesktopEntries.heuristicLookup(window.appId)?.id === wanted)?.activate();
     }
 
     // ---------- File ----------

@@ -60,5 +60,7 @@ PanelWindow {
         popups: NotificationService.popupsOn(panel.modelData.name)
         defaultTimeout: Config.notifications.popupSeconds * 1000
         onExpired: notif => NotificationService.expirePopup(notif)
+        onOpened: (notif, card) => card.savePicture(NotificationService.picturePath(notif),
+            picture => NotificationService.openPopup(notif, picture))
     }
 }

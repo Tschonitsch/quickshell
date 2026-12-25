@@ -3,7 +3,8 @@
 // service: time text and expiry are handled from outside. "grouped" is the look
 // inside a NotificationGroup, which already shows the app.
 //
-//   Click on the card  -> default action of the app, then close
+//   Click on a popup   -> opened(), it moves to the center
+//   Click in the center -> default action of the app, then close
 //   Click on a button  -> that action, then close
 //   Click on the x     -> just close
 
@@ -24,6 +25,7 @@ Rectangle {
     property bool autoExpire: false     // true = emits expired() after its timeout
     property bool grouped: false
     signal expired()
+    signal opened()
     signal typingStarted()
 
     // ---------- Derived Values ----------
@@ -56,14 +58,25 @@ Rectangle {
     }
 
     // ---------- Actions ----------
-    function run(action) {
+    function run(action, fromCard = false) {
         const target = card.notif;
         if (!target)
             return;
         if (action)
             action.invoke();
+        // A copy has no action left, but its app can still be shown.
+        else if (target.kept && fromCard)
+            NotificationInfo.focusApp(target);
         if (!action || !target.resident)
             target.dismiss();
+    }
+
+    // Saves a picture that was sent as data, then calls done(path) or done("").
+    function savePicture(path, done) {
+        const sent = /^image:\/\/(?!icon\/)/.test(card.notif?.image ?? "");
+        if (!sent || pictureImage.status !== Image.Ready
+                || !pictureImage.grabToImage(result => done(result.saveToFile(path) ? path : "")))
+            done("");
     }
 
     function sendReply() {
@@ -86,7 +99,7 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: card.run(card.defaultAction)
+        onClicked: card.grouped ? card.run(card.defaultAction, true) : card.opened()
     }
 
     // ---------- App Icon ----------

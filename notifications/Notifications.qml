@@ -8,6 +8,7 @@
 //   NotificationGroup        all notifications of one app
 //   NotificationCard         look of a single notification
 //   NotificationButton       button on it
+//   KeptNotification         copy of a notification whose popup was clicked
 //   NotificationInfo         icon, app and file of a notification
 //   DndCard                  Do Not Disturb and when it ends
 //

@@ -14,6 +14,7 @@ Column {
     property var popups: []             // newest first
     property int defaultTimeout: 5000
     signal expired(var notif)
+    signal opened(var notif, var card)
 
     // ---------- Cards ----------
     // Everything on screen, including cards that are still sliding out.
@@ -66,6 +67,7 @@ Column {
                 autoExpire: !slot.leaving
                 defaultTimeout: stack.defaultTimeout
                 onExpired: stack.expired(slot.modelData)
+                onOpened: stack.opened(slot.modelData, card)
             }
 
             // Keeps the notification alive until its card has slid out.
