@@ -1,7 +1,7 @@
 // BarPopout.qml
 // Panel that grows out of the bar below the item under the mouse. Moving on to
-// the next item moves the panel there and swaps its content. At the right side
-// it joins the screen frame.
+// the next item moves the panel there and swaps its content. At both sides it
+// joins the screen frame.
 
 import QtQuick
 import qs
@@ -77,10 +77,11 @@ Item {
     // ---------- Geometry ----------
     readonly property real pageWidth: (loader.item?.width ?? 0) + 2 * padding
     // Too close to the frame for a gap of its own: continue into it.
-    readonly property bool atFrame: center + pageWidth / 2 > width - Theme.frameWidth - gap
-    readonly property real bodyWidth: pageWidth + (atFrame ? Theme.frameWidth : 0)
-    readonly property real bodyX: atFrame ? width - bodyWidth
-        : Math.max(Theme.frameWidth + gap, center - bodyWidth / 2)
+    readonly property bool atRight: center + pageWidth / 2 > width - Theme.frameWidth - gap
+    readonly property bool atLeft: !atRight && center - pageWidth / 2 < Theme.frameWidth + gap
+    readonly property real bodyWidth: pageWidth + (atLeft || atRight ? Theme.frameWidth : 0)
+    readonly property real bodyX: atRight ? width - bodyWidth
+        : atLeft ? 0 : center - bodyWidth / 2
 
     // ---------- Opening ----------
     // Covers the line of the bar, so the panel is open to it.
@@ -102,8 +103,8 @@ Item {
         visible: height > 0
         clip: true
         color: Theme.bg
-        bottomLeftRadius: Math.min(popout.corner, height / 2)
-        bottomRightRadius: popout.atFrame ? 0 : Math.min(popout.corner, height / 2)
+        bottomLeftRadius: popout.atLeft ? 0 : Math.min(popout.corner, height / 2)
+        bottomRightRadius: popout.atRight ? 0 : Math.min(popout.corner, height / 2)
 
         // The content is only removed after the panel has closed.
         onHeightChanged: {
@@ -137,7 +138,7 @@ Item {
         // ---------- Content ----------
         Loader {
             id: loader
-            x: popout.padding
+            x: popout.padding + (popout.atLeft ? Theme.frameWidth : 0)
             // Attached to the lower edge, so it slides out of the bar.
             y: body.height - height - popout.padding
             sourceComponent: popout.page
@@ -156,8 +157,9 @@ Item {
         // ---------- Line ----------
         // The sides that do not belong to it are outside and cut off.
         Rectangle {
+            x: popout.atLeft ? -10 : 0
             y: -10
-            width: parent.width + (popout.atFrame ? 10 : 0)
+            width: parent.width + (popout.atLeft || popout.atRight ? 10 : 0)
             height: parent.height + 10
             bottomLeftRadius: body.bottomLeftRadius
             bottomRightRadius: body.bottomRightRadius
@@ -168,11 +170,9 @@ Item {
 
         // No line on the frame at the side
         Rectangle {
-            visible: popout.atFrame
-            anchors {
-                right: parent.right
-                bottom: parent.bottom
-            }
+            visible: popout.atLeft || popout.atRight
+            x: popout.atLeft ? 0 : parent.width - width
+            anchors.bottom: parent.bottom
             width: Theme.frameWidth
             height: Theme.borderWidth
             color: Theme.bg
@@ -181,20 +181,27 @@ Item {
 
     // ---------- Transitions ----------
     BarFillet {
-        visible: body.visible
+        visible: body.visible && !popout.atLeft
         x: body.x
         size: Math.min(popout.curve, body.height / 2)
         onLeft: false
     }
 
     BarFillet {
-        visible: body.visible && !popout.atFrame
+        visible: body.visible && !popout.atRight
         x: body.x + body.width
         size: Math.min(popout.curve, body.height / 2)
     }
 
     BarFillet {
-        visible: body.visible && popout.atFrame
+        visible: body.visible && popout.atLeft
+        x: Theme.frameWidth
+        y: body.height
+        size: Theme.frameRadius
+    }
+
+    BarFillet {
+        visible: body.visible && popout.atRight
         x: popout.width - Theme.frameWidth
         y: body.height
         size: Theme.frameRadius
