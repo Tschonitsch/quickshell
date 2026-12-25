@@ -9,6 +9,9 @@ import Quickshell.Io
 Scope {
     id: root
 
+    property int interval: 1000         // ms between two readings
+    signal updated()
+
     // ---------- Values ----------
     property real cpuUsage: -1          // 0 to 1
     property real gpuUsage: -1          // 0 to 1
@@ -107,10 +110,11 @@ Scope {
         root.cpuTemperature = cpuHeat < 0 ? -1 : cpuHeat / 1000;
         const gpuHeat = gpuTemperatureView.number();
         root.gpuTemperature = gpuHeat < 0 ? -1 : gpuHeat / 1000;
+        root.updated();
     }
 
     Timer {
-        interval: 1000
+        interval: root.interval
         running: true
         repeat: true
         onTriggered: root.update()

@@ -3,7 +3,8 @@
 //   left    name of the active program; open windows and tray slide out next to
 //           it while the mouse is over it
 //   center  workspaces with the dashboard
-//   right   weather, Claude usage, volume, network, VPN, Bluetooth, battery
+//   right   load of processor, graphics card and memory; next to it weather,
+//           Claude usage, volume, network, VPN, Bluetooth, battery
 // Each part has its own background. The workspaces and the items on the right
 // open a panel while the mouse is over them.
 //
@@ -42,6 +43,15 @@ Scope {
         repeat: true
         triggeredOnStart: true
         onTriggered: WeatherStore.refresh(false)
+    }
+
+    // ---------- System Load ----------
+    // Only measured while the bar is there
+    LazyLoader {
+        id: loadLoader
+        active: Config.bar.enabled
+
+        SystemLoad {}
     }
 
     // ---------- One Bar per Monitor ----------
@@ -184,6 +194,39 @@ Scope {
                                     detailsPanel.close();
                                     root.pageRequested(page);
                                 }
+                            }
+                        }
+                    }
+                }
+
+                // ---------- System Load ----------
+                BarGroup {
+                    id: system
+                    opacity: slider.contentOpacity
+                    anchors.right: right.left
+                    anchors.rightMargin: 8
+                    leftPadding: 3
+                    rightPadding: 5
+
+                    Repeater {
+                        model: [
+                            { kind: "cpu", icon: "\uf4bc" },
+                            { kind: "gpu", icon: "\udb82\udcae" },
+                            { kind: "memory", icon: "\uefc5" }
+                        ]
+
+                        LoadButton {
+                            required property var modelData
+                            // Without a known graphics card only two
+                            visible: kind !== "gpu" || !!loadLoader.item?.stats.gpuFolder
+                            height: root.barHeight
+                            load: loadLoader.item
+                            kind: modelData.kind
+                            icon: modelData.icon
+                            popouts: detailsPanel
+                            onClicked: {
+                                detailsPanel.close();
+                                root.pageRequested("System Info");
                             }
                         }
                     }
