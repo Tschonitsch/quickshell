@@ -21,8 +21,8 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 - **Notifications:** popups, notification center and do not disturb
 - **Wallpaper switcher:** also creates the color scheme for the whole shell
 - **Settings window:** system info, processes, services, displays, appearance,
-  notifications, lock screen, audio, Bluetooth, network, keybinds, dashboard and
-  Claude usage
+  notifications, lock screen, audio, Bluetooth, batteries, network, keybinds,
+  dashboard and Claude usage
 
 ## Requirements
 

@@ -94,6 +94,15 @@ Singleton {
             content: Component { BluetoothPanel {} }
         },
 
+        // ---------- Battery ----------
+        SettingsPage {
+            title: "Battery"
+            icon: "\udb80\udc79"
+            keywords: "charge power akku batterie ladung ladestand laden maus tastatur mouse keyboard laptop"
+            group: "Hardware"
+            content: Component { BatteryPanel {} }
+        },
+
         // ---------- Network ----------
         SettingsPage {
             title: "Network"
