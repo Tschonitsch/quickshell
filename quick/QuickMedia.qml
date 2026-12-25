@@ -1,70 +1,159 @@
 // QuickMedia.qml
-// Current track with cover and playback buttons. A click shows its app.
+// Large player: cover, title, progress, buttons and the lyrics below, which get
+// the remaining height. A click on the cover shows the app that plays.
 
 import QtQuick
+import Quickshell.Widgets
 import qs
 import qs.bar.popouts
 import qs.settings.controls
 
-DashboardCard {
+Rectangle {
     id: card
-    required property var player        // MprisPlayer
+    property var player: null           // MprisPlayer
+    signal clicked()
+    readonly property int padding: 16
 
-    height: 64 + 2 * padding
+    radius: Theme.corner(20)
+    color: Theme.surface
+
+    PlayerPosition {
+        id: time
+        player: card.player
+    }
 
     // ---------- Cover ----------
-    Rectangle {
+    ClippingRectangle {
         id: cover
-        width: 64
-        height: 64
-        radius: Theme.corner(14)
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: card.padding
+        // Smaller when there is little height, so the lyrics still fit
+        width: Math.max(64, Math.min(card.width - 2 * card.padding, card.height - 330))
+        height: width
+        radius: Theme.corner(20)
         color: Theme.surfaceHi
-        clip: true
 
         SettingsText {
             visible: art.status !== Image.Ready
             anchors.centerIn: parent
             text: "\uf001"
             color: Theme.textMuted
+            opacity: 0.5
             font.family: Theme.fontIcon
-            font.pixelSize: 24
+            font.pixelSize: Math.round(cover.width / 4)
         }
 
         Image {
             id: art
             anchors.fill: parent
             source: card.player?.trackArtUrl ?? ""
-            sourceSize: Qt.size(128, 128)
+            sourceSize.width: 800
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
+            retainWhileLoading: true
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: card.player !== null
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: card.clicked()
         }
     }
 
     // ---------- Title ----------
     Column {
+        id: names
         anchors {
-            left: cover.right
-            leftMargin: 14
-            right: buttons.left
-            rightMargin: 10
-            verticalCenter: parent.verticalCenter
+            top: cover.bottom
+            topMargin: 14
+            left: parent.left
+            right: parent.right
+            leftMargin: card.padding
+            rightMargin: card.padding
         }
         spacing: 3
 
         SettingsText {
             width: parent.width
+            horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
-            text: card.player?.trackTitle || "Unknown title"
+            text: card.player ? card.player.trackTitle || "Unknown title" : "Nothing playing"
+            font.pixelSize: Theme.fontSizeXL
             font.weight: Font.Bold
         }
 
         SettingsText {
-            visible: text !== ""
             width: parent.width
+            horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
-            text: card.player?.trackArtist ?? ""
+            text: card.player?.trackArtist || " "       // keeps its height
+            color: Theme.textMuted
+        }
+    }
+
+    // ---------- Progress ----------
+    Item {
+        id: progress
+        anchors {
+            top: names.bottom
+            topMargin: 6
+            left: names.left
+            right: names.right
+        }
+        height: 26
+        opacity: time.length > 0 ? 1 : 0.4
+
+        SettingsText {
+            id: passed
+            anchors.verticalCenter: parent.verticalCenter
+            text: time.clock(time.position)
             color: Theme.textMuted
             font.pixelSize: Theme.fontSizeSmall
+        }
+
+        Rectangle {
+            id: track
+            anchors {
+                left: passed.right
+                right: total.left
+                leftMargin: 12
+                rightMargin: 12
+                verticalCenter: parent.verticalCenter
+            }
+            height: 6
+            radius: Theme.corner(3)
+            color: Theme.surfaceHi
+
+            Rectangle {
+                width: parent.width * time.level
+                height: parent.height
+                radius: parent.radius
+                color: Theme.accent
+            }
+        }
+
+        SettingsText {
+            id: total
+            anchors {
+                right: parent.right
+                verticalCenter: parent.verticalCenter
+            }
+            text: time.clock(time.length)
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontSizeSmall
+        }
+
+        MouseArea {
+            anchors {
+                left: track.left
+                right: track.right
+                top: parent.top
+                bottom: parent.bottom
+            }
+            enabled: time.length > 0 && (card.player?.canSeek ?? false)
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: event => time.seek(event.x / width * time.length)
         }
     }
 
@@ -72,18 +161,22 @@ DashboardCard {
     Row {
         id: buttons
         anchors {
-            right: parent.right
-            verticalCenter: parent.verticalCenter
+            top: progress.bottom
+            topMargin: 8
+            horizontalCenter: parent.horizontalCenter
         }
-        spacing: 6
+        spacing: 10
 
         SettingsButton {
+            anchors.verticalCenter: parent.verticalCenter
             text: "\uf048"
             enabled: card.player?.canGoPrevious ?? false
             onClicked: card.player.previous()
         }
 
         SettingsButton {
+            width: 72
+            height: 42
             selected: true
             text: card.player?.isPlaying ? "\uf04c" : "\uf04b"
             enabled: card.player?.canTogglePlaying ?? false
@@ -91,9 +184,27 @@ DashboardCard {
         }
 
         SettingsButton {
+            anchors.verticalCenter: parent.verticalCenter
             text: "\uf051"
             enabled: card.player?.canGoNext ?? false
             onClicked: card.player.next()
         }
+    }
+
+    // ---------- Lyrics ----------
+    DashboardLyrics {
+        visible: height >= 60
+        anchors {
+            top: buttons.bottom
+            topMargin: 8
+            bottom: parent.bottom
+            left: parent.left
+            right: parent.right
+        }
+        wrap: true
+        color: "transparent"
+        player: card.player
+        position: time.position
+        onSeekRequested: seconds => time.seek(seconds)
     }
 }

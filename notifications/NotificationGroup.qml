@@ -20,8 +20,8 @@ Rectangle {
     readonly property int padding: 12
     readonly property bool foldable: notifs.length > 1
 
-    implicitHeight: header.height + cards.height + padding * 2
-    radius: Theme.corner(24)
+    implicitHeight: header.height + cards.height + padding * 2 - 8
+    radius: Theme.corner(20)
     color: Theme.surface
 
     // ---------- Header ----------
@@ -33,7 +33,7 @@ Rectangle {
             right: parent.right
             margins: group.padding
         }
-        height: 32
+        height: 38
 
         MouseArea {
             anchors.fill: parent
@@ -42,15 +42,19 @@ Rectangle {
             onClicked: group.unfolded = !group.unfolded
         }
 
+        Rectangle {
+            id: badge
+            width: 38
+            height: 38
+            radius: Theme.corner(19)
+            color: Theme.surfaceHi
+        }
+
         IconImage {
             id: icon
-            anchors {
-                left: parent.left
-                leftMargin: 4
-                verticalCenter: parent.verticalCenter
-            }
-            width: 24
-            height: 24
+            anchors.centerIn: badge
+            width: 22
+            height: 22
             source: NotificationInfo.icon(group.notifs[0])
         }
 
@@ -66,8 +70,8 @@ Rectangle {
 
         SettingsText {
             anchors {
-                left: icon.right
-                leftMargin: 10
+                left: badge.right
+                leftMargin: 12
                 right: buttons.left
                 rightMargin: 8
                 verticalCenter: parent.verticalCenter
@@ -80,7 +84,10 @@ Rectangle {
 
         Row {
             id: buttons
-            anchors.right: parent.right
+            anchors {
+                right: parent.right
+                verticalCenter: parent.verticalCenter
+            }
             spacing: 6
 
             SettingsButton {
@@ -106,7 +113,9 @@ Rectangle {
         id: cards
         anchors {
             top: header.bottom
+            topMargin: -8
             left: parent.left
+            leftMargin: badge.width + 6         // below the name
             right: parent.right
         }
 

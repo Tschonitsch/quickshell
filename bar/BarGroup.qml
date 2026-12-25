@@ -2,7 +2,6 @@
 // Buttons of the bar that belong together, on a shared rounded background.
 
 import QtQuick
-import qs
 
 Item {
     id: group
@@ -10,12 +9,9 @@ Item {
 
     implicitWidth: row.width
 
-    Rectangle {
+    BarPill {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: 30
-        radius: Theme.corner(30)
-        color: Theme.surface
     }
 
     Row {

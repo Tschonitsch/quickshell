@@ -42,7 +42,7 @@ EdgeMenu {
             implicitHeight: root.panelHeight
             notifs: [...NotificationService.notifications].reverse()
             timeTextFor: id => NotificationService.relativeTime(id)
-            onClearRequested: NotificationService.clearAll()
+            isEarlier: id => NotificationService.isEarlier(id)
             onTypingStarted: root.typing = true
             onSettingsRequested: {
                 root.close();

@@ -48,126 +48,13 @@ Column {
     spacing: 14
 
     // ---------- Tabs ----------
-    // Icon above the name, all equally wide over the whole width
-    Item {
-        id: bar
-        readonly property real cellWidth: width / page.tabs.length
+    TabBar {
         width: parent.width
-        height: 58
-
-        Row {
-            id: labels
-
-            Repeater {
-                id: buttons
-                model: page.tabs
-
-                Item {
-                    id: button
-                    required property string modelData
-                    required property int index
-                    readonly property color ink: page.tab === index ? Theme.accent
-                        : mouse.containsMouse ? Theme.text : Theme.textMuted
-                    // Of the line below it
-                    readonly property real nameWidth: label.implicitWidth
-                    width: bar.cellWidth
-                    height: bar.height
-
-                    // ---------- Hover ----------
-                    Rectangle {
-                        anchors.centerIn: names
-                        width: names.width + 48
-                        height: names.height + 8
-                        radius: Theme.corner(16)
-                        color: Theme.surfaceHi
-                        opacity: mouse.containsMouse && page.tab !== button.index ? 0.6 : 0
-
-                        Behavior on opacity {
-                            NumberAnimation { duration: Theme.animMed }
-                        }
-                    }
-
-                    Column {
-                        id: names
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: 2
-                        spacing: 2
-
-                        BarText {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: page.icons[button.index]
-                            color: button.ink
-                            font.pixelSize: 20
-
-                            Behavior on color {
-                                ColorAnimation { duration: Theme.animMed }
-                            }
-                        }
-
-                        BarText {
-                            id: label
-                            text: button.modelData
-                            color: button.ink
-                            font.family: Theme.fontMono
-                            font.pixelSize: Theme.fontSizeNormal
-                            font.weight: Font.DemiBold
-
-                            Behavior on color {
-                                ColorAnimation { duration: Theme.animMed }
-                            }
-                        }
-                    }
-
-                    MouseArea {
-                        id: mouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: page.select(button.modelData)
-                    }
-                }
-            }
-        }
-
-        // ---------- Separator ----------
-        Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: 1
-            color: Theme.surfaceHi
-        }
-
-        // ---------- Selected Tab ----------
-        // Moves like the line of the workspaces: one end runs ahead and the
-        // other follows, so it stretches.
-        Rectangle {
-            readonly property Item target: buttons.count > page.tab ? buttons.itemAt(page.tab) : null
-            readonly property real start: target ? target.x + (target.width - target.nameWidth) / 2 - 4 : 0
-            property real head: start
-            property real tail: start
-            property real length: (target?.nameWidth ?? 0) + 8
-
-            x: Math.min(head, tail)
-            anchors.bottom: parent.bottom
-            width: Math.abs(head - tail) + length
-            height: 3
-            topLeftRadius: Theme.corner(3)
-            topRightRadius: Theme.corner(3)
-            color: Theme.accent
-
-            Behavior on head {
-                enabled: page.animated
-                NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
-            }
-            Behavior on tail {
-                enabled: page.animated
-                NumberAnimation { duration: 420; easing.type: Easing.OutCubic }
-            }
-            Behavior on length {
-                enabled: page.animated
-                NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
-            }
-        }
+        tabs: page.tabs
+        icons: page.icons
+        tab: page.tab
+        animated: page.animated
+        onSelected: name => page.select(name)
     }
 
     // ---------- Content ----------

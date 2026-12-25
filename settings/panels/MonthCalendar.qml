@@ -1,10 +1,11 @@
 // MonthCalendar.qml
-// The month at a glance, weeks start on Monday. Days with a note have a dot.
-// Used by the dashboard page and the quick menu.
+// The month at a glance, weeks start on Monday. Days with
+// appointments in calcurse have up to three dots. Used by the dashboard page and the quick menu.
 
 import QtQuick
 import Quickshell
 import qs
+import qs.calendar
 import qs.quick
 import qs.settings.controls
 import qs.settings.panels
@@ -36,11 +37,6 @@ Rectangle {
 
     function cell(index) {
         return new Date(first.getFullYear(), first.getMonth(), 1 - (first.getDay() + 6) % 7 + index, 12);
-    }
-
-    // Key of the notes, e.g. 2026-12-24
-    function dayKey(date) {
-        return Qt.formatDate(date, "yyyy-MM-dd");
     }
 
     WheelSteps {
@@ -140,18 +136,25 @@ Rectangle {
                         font.weight: day.isToday ? Font.Bold : Font.Normal
                     }
 
-                    // Has a note
-                    Rectangle {
-                        visible: CalendarNotes.notes[card.dayKey(day.date)] !== undefined
+                    // Appointments
+                    Row {
                         anchors {
                             horizontalCenter: parent.horizontalCenter
                             bottom: parent.bottom
                             bottomMargin: 3
                         }
-                        width: 4
-                        height: 4
-                        radius: 2
-                        color: day.isToday ? Theme.accentText : Theme.accent
+                        spacing: 2
+
+                        Repeater {
+                            model: Math.min(3, Calcurse.on(day.date).length)
+
+                            Rectangle {
+                                width: 4
+                                height: 4
+                                radius: 2
+                                color: day.isToday ? Theme.accentText : Theme.accent
+                            }
+                        }
                     }
 
                     MouseArea {

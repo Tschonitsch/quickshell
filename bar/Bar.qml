@@ -130,7 +130,7 @@ Scope {
                 }
 
                 // ---------- Left ----------
-                // The name stays next to the workspaces, the icons slide out
+                // The window stays next to the workspaces, the icons slide out
                 // behind it.
                 Item {
                     id: left

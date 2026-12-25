@@ -234,6 +234,11 @@ Singleton {
         return Qt.formatDate(new Date(arrived), "yyyy-MM-dd");
     }
 
+    // Older than an hour, for the second tab of the center
+    function isEarlier(id) {
+        return clock.date.getTime() - (root.info[id]?.time ?? 0) >= 3600000;
+    }
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -249,10 +254,20 @@ Singleton {
     }
 
     // ---------- Sound ----------
+    readonly property bool soundOn: Config.notifications.sound !== "" && !Config.notifications.soundMuted
+
+    // Whoever picks another sound wants to hear it.
+    Connections {
+        target: Config.notifications
+        function onSoundChanged() {
+            Config.notifications.soundMuted = false;
+        }
+    }
+
     function playSound() {
         const name = Config.notifications.sound;
         // Several notifications at once only make one sound.
-        if (name === "" || soundPause.running)
+        if (!root.soundOn || soundPause.running)
             return;
         soundPause.restart();
         Quickshell.execDetached(["pw-play", "--media-role=Notification",

@@ -17,9 +17,11 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 - **Lock screen** with clock, weather, music and load, also after some minutes
   without input
 - **Launcher:** starts apps; type `<` to search the settings pages instead
-- **Quick settings** with clipboard history, and sliders for volume and brightness
-- **Notifications:** popups, notification center in groups per app, replies and
-  do not disturb with an end time
+- **Quick settings** with sliders for volume and brightness and a media player with
+  lyrics; the second tab has the calendar, notes to check off and clipboard history
+- **Calendar and notes** from calcurse, with reminders
+- **Notifications:** popups, notification center with new and older ones in groups
+  per app, replies and do not disturb with an end time
 - **Wallpaper switcher:** also creates the color scheme for the whole shell
 - **Settings window:** system info, processes, services, displays, appearance,
   notifications, lock screen, audio, Bluetooth, batteries, network, keybinds,
@@ -29,19 +31,49 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 
 Made for my own Arch Linux setup, so some parts may need changes on yours.
 
-- Hyprland with a **Lua** config (keybinds, displays and window corners use it)
-- `quickshell`, `matugen`, `awww`, `python`, `networkmanager`, `upower`
-- JetBrainsMono Nerd Font and Font Awesome 7 Brands
+You need Hyprland with a **Lua** config, because keybinds, displays and window
+corners use it. All packages below are in the official Arch repositories.
 
-Optional:
+Needed:
 
-| Program | Used for |
+```bash
+sudo pacman -S --needed hyprland quickshell matugen awww imagemagick python calcurse \
+    networkmanager bluez upower pipewire-audio wireplumber libnotify wl-clipboard \
+    polkit hyprpolkitagent iproute2 iputils procps-ng ttf-jetbrains-mono-nerd
+```
+
+| Package | Used for |
 | --- | --- |
-| `ddcutil` or `brightnessctl` | screen brightness |
-| `fastfetch` | system info |
-| `mullvad` | VPN status |
+| `quickshell`, `hyprland` | the shell itself |
+| `awww`, `matugen`, `imagemagick` | wallpaper, its colors and the previews |
+| `python` | helper scripts |
+| `calcurse` | appointments and notes in all calendars |
+| `networkmanager`, `iproute2`, `iputils` | network |
+| `bluez` | Bluetooth |
+| `upower` | batteries |
+| `pipewire-audio`, `wireplumber` | volume and the sound of notifications |
+| `libnotify` | messages of the shell and reminders |
 | `wl-clipboard` | clipboard history |
-| `claude` | Claude usage |
+| `polkit`, `hyprpolkitagent` | asks for the password, e.g. for system services |
+| `procps-ng` | list of processes |
+| `ttf-jetbrains-mono-nerd` | text and icons |
+
+Optional, the rest works without them:
+
+| Package | Used for |
+| --- | --- |
+| `ddcutil` | brightness of external monitors |
+| `brightnessctl` | brightness of a laptop screen |
+| `fastfetch` | system info |
+| `mullvad-vpn` | VPN status and settings |
+| `kitty` | launcher: apps that run in a terminal |
+| `rmpc`, `mpc` | window and lyrics of the music player MPD |
+| `ffmpeg` | lyrics stored inside of music files |
+| `lua` | checks the display settings before they are saved |
+| [Claude Code](https://claude.com/claude-code) | Claude usage |
+
+The game mode button runs `~/.config/hypr/scripts/gamemode.sh`, which is part of
+my Hyprland config and not of this repository.
 
 ## Setup
 
@@ -75,6 +107,24 @@ Optional:
 
 4. Create the colors once with `matugen image <wallpaper>`, then start
    `quickshell`.
+5. Start these at login, in the Lua config of Hyprland:
+
+   ```lua
+   hl.exec_cmd("awww-daemon")
+   hl.exec_cmd("quickshell")
+   hl.exec_cmd("systemctl --user start hyprpolkitagent")
+   hl.exec_cmd("calcurse --daemon")
+   ```
+
+6. For a reminder 10 minutes before each appointment, put this into
+   `~/.config/calcurse/conf`:
+
+   ```
+   notification.notifyall=all
+   notification.warning=600
+   notification.command=python3 ~/.config/quickshell/calendar/calcurse.py remind
+   daemon.enable=yes
+   ```
 
 `colors.json` and `config.json` (personal settings) are created on your computer
 and are not part of this repository.

@@ -1,5 +1,5 @@
 // DndCard.qml
-// Do Not Disturb with an optional end: presets, or moved in steps of 15 minutes.
+// When Do Not Disturb ends: presets, or moved in steps of 15 minutes.
 
 import QtQuick
 import qs
@@ -13,7 +13,7 @@ Rectangle {
     readonly property int padding: 12
 
     implicitHeight: content.height + padding * 2
-    radius: Theme.corner(24)
+    radius: Theme.corner(20)
     color: Theme.surface
 
     Column {
@@ -31,34 +31,10 @@ Rectangle {
             width: parent.width
             height: 40
 
-            Rectangle {
-                id: bell
-                width: 40
-                height: 40
-                radius: Theme.corner(20)
-                color: card.on || bellMouse.containsMouse ? Theme.accent : Theme.surfaceHi
-
-                Text {
-                    anchors.centerIn: parent
-                    text: card.on ? "\uf1f6" : "\uf0f3"
-                    color: card.on || bellMouse.containsMouse ? Theme.accentText : Theme.text
-                    font.family: Theme.fontIcon
-                    font.pixelSize: Theme.fontSizeXL
-                }
-
-                MouseArea {
-                    id: bellMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: NotificationService.toggleDnd()
-                }
-            }
-
             Column {
                 anchors {
-                    left: bell.right
-                    leftMargin: 12
+                    left: parent.left
+                    leftMargin: 6
                     right: steps.left
                     rightMargin: 8
                     verticalCenter: parent.verticalCenter
@@ -76,14 +52,13 @@ Rectangle {
                     width: parent.width
                     elide: Text.ElideRight
                     text: NotificationService.dndText
-                    color: card.on ? Theme.accent : Theme.textMuted
+                    color: Theme.accent
                     font.pixelSize: Theme.fontSizeSmall
                 }
             }
 
             Row {
                 id: steps
-                visible: card.on
                 anchors {
                     right: parent.right
                     verticalCenter: parent.verticalCenter

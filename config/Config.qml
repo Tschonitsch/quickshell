@@ -55,6 +55,7 @@ Singleton {
                 property int popupSeconds: 5
                 // File in notifications/sounds, or empty for no sound
                 property string sound: "ocean/message-new-instant.oga"
+                property bool soundMuted: false         // keeps the choice
                 property int soundVolume: 5             // 1 to 10
                 property int maxPopups: 5
                 // Monitor name, or empty for the focused monitor
@@ -66,6 +67,8 @@ Singleton {
                 property bool enabled: false
                 // Tab of the dashboard that was open last
                 property string dashboardTab: "Media"
+                // The same for the quick menu
+                property string quickTab: "Controls"
             }
 
             // ---------- Wallpaper ----------

@@ -1,6 +1,6 @@
 // DashboardLyrics.qml
-// Three lines of the lyrics: the one being sung in the middle, the one before
-// above and the next one below. A click on a line jumps there.
+// Lyrics with the line being sung in the middle, by default with one line above
+// and one below. A click on a line jumps there.
 
 import QtQuick
 import qs
@@ -12,6 +12,7 @@ Rectangle {
     property var player: null           // MprisPlayer
     property real position: 0           // seconds
     signal seekRequested(real seconds)
+    property bool wrap: false           // long lines take several rows
     readonly property int lineHeight: 30
 
     // Index of the line being sung, -1 before the first one
@@ -43,7 +44,10 @@ Rectangle {
 
         // ---------- With Times ----------
         Column {
-            y: (1 - root.current) * root.lineHeight
+            readonly property Item target: lyrics.lines.length > 0 && lineItems.count > 0
+                ? lineItems.itemAt(Math.max(0, root.current)) : null
+            // Before the first line that one waits below the middle.
+            y: target ? (view.height - target.height) / 2 - target.y + (root.current < 0 ? root.lineHeight : 0) : 0
             width: parent.width
 
             Behavior on y {
@@ -51,6 +55,7 @@ Rectangle {
             }
 
             Repeater {
+                id: lineItems
                 model: lyrics.lines
 
                 SettingsText {
@@ -59,7 +64,8 @@ Rectangle {
                     required property int index
                     readonly property bool sung: index === root.current
                     width: view.width
-                    height: root.lineHeight
+                    height: root.wrap ? Math.max(root.lineHeight, implicitHeight + 8) : root.lineHeight
+                    wrapMode: root.wrap ? Text.Wrap : Text.NoWrap
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight

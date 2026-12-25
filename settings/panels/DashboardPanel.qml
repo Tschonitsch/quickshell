@@ -1,5 +1,5 @@
 // DashboardPanel.qml
-// Clock with globe and calendar on the left, weather and the note of the chosen
+// Clock with globe and calendar on the left, weather and the appointments of the chosen
 // day on the right. In a narrow window everything is in one column.
 
 import QtQuick
@@ -31,16 +31,16 @@ Item {
         MonthCalendar {
             id: calendar
             width: parent.width
-            radius: note.radius
+            radius: entries.radius
             selected: panel.day
             onDayClicked: day => {
                 panel.day = day;
-                note.focusEditor();
+                entries.focusInput();
             }
         }
     }
 
-    // ---------- Weather and Note ----------
+    // ---------- Weather and Appointments ----------
     Column {
         id: right
         x: panel.wide ? left.width + panel.gap : 0
@@ -53,8 +53,8 @@ Item {
             width: parent.width
         }
 
-        DayNote {
-            id: note
+        DayEntries {
+            id: entries
             width: parent.width
             // Ends together with the calendar
             height: panel.wide ? Math.max(130, left.height - weather.height - panel.gap) : 180
