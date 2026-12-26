@@ -2,6 +2,8 @@
 
 My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 
+### [Install](#with-the-installer) · [Screenshots](#screenshots) · [Features](#features) · [Requirements](#requirements) · [Keybinds](#keybinds) · [Your data](#your-data) · [Online services](#online-services) · [Credits](#credits)
+
 > [!IMPORTANT]
 > **This project was written by AI.** The code and this README were written by
 > Claude (Anthropic). I only gave the prompts and said what I wanted. Expect
