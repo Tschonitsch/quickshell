@@ -1,6 +1,9 @@
 // EntryRow.qml
-// One appointment or note. A note has a circle to check it off. The pencil
+// One appointment or note. A note is larger and has a circle to check it off.
+// It shows one line, a click on a longer one opens all of it.
+// The pencil
 // changes it, Enter saves and Esc does not. The cross removes it; a repeated appointment asks once more, as all of them go.
+// Under the mouse an open note of a TodoList shows a grip to drag it with.
 
 import QtQuick
 import qs
@@ -14,11 +17,19 @@ Item {
     property bool repeats: false
     property string draft: text         // what the pencil puts into the field
     property bool editing: false
+    property bool expanded: false       // all of a long note
+    property bool draggable: false      // shows the grip under the mouse
+    property bool dragging: false
+    property bool quiet: false          // no grip while another row is dragged
+    signal grabbed(real y)              // the pointer, in the parent of the row
+    signal moved(real y)
+    signal dropped()
+    signal canceled()
     signal edited(string text)
     signal toggled()
     signal removed()
 
-    implicitHeight: Math.max(30, content.implicitHeight + 10)
+    implicitHeight: checkable ? Math.max(44, content.implicitHeight + 16) : Math.max(30, content.implicitHeight + 10)
 
     function startEditing() {
         field.text = draft;
@@ -35,15 +46,25 @@ Item {
         }
     }
 
+    // Lifts the row that is being dragged off the others.
+    Rectangle {
+        visible: row.dragging
+        anchors.fill: parent
+        radius: Theme.corner(10)
+        color: Theme.surfaceHi
+        border.width: 2
+        border.color: Theme.accent
+    }
+
     // ---------- Circle ----------
     Rectangle {
         id: circle
         visible: row.checkable
-        x: 8
+        x: 24
         anchors.verticalCenter: parent.verticalCenter
-        width: 16
-        height: 16
-        radius: Theme.corner(8)
+        width: 20
+        height: 20
+        radius: Theme.corner(10)
         color: row.done ? Theme.accent : "transparent"
         border.width: 2
         border.color: Theme.accent
@@ -54,15 +75,71 @@ Item {
             text: "\uf00c"
             font.family: Theme.fontBar
             color: Theme.accentText
-            font.pixelSize: 9
+            font.pixelSize: 11
+        }
+    }
+
+    // Only the circle checks a note off.
+    MouseArea {
+        enabled: row.checkable && !row.editing
+        visible: enabled
+        anchors {
+            fill: circle
+            margins: -8
+        }
+        cursorShape: Qt.PointingHandCursor
+        onClicked: row.toggled()
+    }
+
+    // Beside the circle a click opens and closes a long note. Below the other
+    // areas, so they come first.
+    MouseArea {
+        z: -1
+        enabled: row.checkable && !row.editing && (row.expanded || content.truncated)
+        anchors.fill: parent
+        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onClicked: row.expanded = !row.expanded
+    }
+
+    // ---------- Grip ----------
+    Grid {
+        x: 9
+        anchors.verticalCenter: parent.verticalCenter
+        visible: row.draggable && !row.editing && (row.dragging || hover.hovered && !row.quiet)
+        columns: 2
+        spacing: 3
+
+        Repeater {
+            model: 6
+
+            Rectangle {
+                width: 2
+                height: 2
+                radius: 1
+                color: row.dragging || grip.containsMouse ? Theme.accent : Theme.textMuted
+            }
         }
     }
 
     MouseArea {
-        enabled: row.checkable && !row.editing
-        anchors.fill: parent
-        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: row.toggled()
+        id: grip
+        enabled: row.draggable && !row.editing
+        visible: enabled
+        width: 22
+        height: parent.height
+        hoverEnabled: true
+        preventStealing: true           // the list around it must not scroll
+        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+        function at(mouse) {
+            return mapToItem(row.parent, mouse.x, mouse.y).y;
+        }
+        onPressed: mouse => row.grabbed(at(mouse))
+        onPositionChanged: mouse => {
+            if (pressed)
+                row.moved(at(mouse));
+        }
+        onReleased: row.dropped()
+        onCanceled: row.canceled()
     }
 
     // ---------- Text ----------
@@ -82,7 +159,7 @@ Item {
         id: content
         anchors {
             left: parent.left
-            leftMargin: row.checkable ? 34 : time.visible ? time.x + time.width + 12 : 10
+            leftMargin: row.checkable ? 54 : time.visible ? time.x + time.width + 12 : 10
             right: pencil.left
             rightMargin: 10
             verticalCenter: parent.verticalCenter
@@ -90,12 +167,12 @@ Item {
         visible: !row.editing
         text: row.text
         textFormat: Text.PlainText
-        wrapMode: Text.Wrap
-        maximumLineCount: 3
+        wrapMode: !row.checkable || row.expanded ? Text.Wrap : Text.NoWrap
+        maximumLineCount: !row.checkable ? 3 : row.expanded ? 1000 : 1
         elide: Text.ElideRight
         color: row.done ? Theme.textMuted : Theme.text
         font.family: Theme.fontMono
-        font.pixelSize: Theme.fontSizeNormal
+        font.pixelSize: row.checkable ? Theme.fontSizeLarge : Theme.fontSizeNormal
         font.strikeout: row.done
     }
 
@@ -106,7 +183,7 @@ Item {
             fill: parent
             topMargin: 2
             bottomMargin: 2
-            leftMargin: row.checkable ? 28 : 4
+            leftMargin: row.checkable ? 48 : 4
             rightMargin: cross.width + 20
         }
         radius: Theme.corner(10)

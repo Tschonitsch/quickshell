@@ -39,8 +39,9 @@ The names, addresses, times of use and music in the pictures are made up.
   brightness and volume; a media player with lyrics and a choice between several
   players; lock, log out, restart and shut down
 - **Planner:** the week with its weather, the chosen day hour by hour, its
-  appointments, and notes to check off. Add, edit and remove them right there;
-  the `?` shows how to type a date and time
+  appointments, and notes to check off. Add, edit and remove them right there,
+  and drag the notes into order by the grip that shows under the mouse;
+  the `?` shows how to type a time and entries over several days
 
 ### Notifications
 

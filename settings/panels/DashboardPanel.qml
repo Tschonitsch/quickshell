@@ -1,6 +1,8 @@
 // DashboardPanel.qml
 // Clock with globe and calendar on the left, weather and the appointments of the chosen
 // day on the right. In a narrow window everything is in one column.
+// The card of the day has a fixed height with room for five notes and more, the
+// calendar, with this month and the next, fills the rest of the left column.
 
 import QtQuick
 import Quickshell
@@ -11,8 +13,6 @@ Item {
     id: panel
     readonly property int gap: 12
     readonly property bool wide: width >= 780
-    // Room below the heading of the window
-    readonly property int available: (Window.height || 846) - 92
     property date day: new Date()
 
     implicitHeight: wide ? Math.max(left.height, right.height) : right.y + right.height
@@ -24,13 +24,18 @@ Item {
         spacing: panel.gap
 
         ClockPanel {
+            id: clockCard
             width: parent.width
-            height: panel.wide ? Math.max(300, Math.min(width + 60, panel.available - calendar.height - panel.gap)) : 400
+            height: panel.wide ? Math.max(300, Math.min(width + 60, right.height - calendar.frameHeight - 6 * calendar.months * 28 - panel.gap))
+                : 400
         }
 
         MonthCalendar {
             id: calendar
             width: parent.width
+            months: 2
+            cellHeight: panel.wide ? Math.max(28, Math.min(48,
+                (right.height - clockCard.height - panel.gap - frameHeight) / (6 * months))) : 32
             radius: entries.radius
             selected: panel.day
             onDayClicked: day => {
@@ -56,8 +61,7 @@ Item {
         DayEntries {
             id: entries
             width: parent.width
-            // Ends together with the calendar
-            height: panel.wide ? Math.max(130, left.height - weather.height - panel.gap) : 180
+            height: 480
             day: panel.day
         }
     }

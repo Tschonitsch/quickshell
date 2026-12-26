@@ -113,17 +113,24 @@ Item {
                         }
                     }
 
-                    // A dot for days with appointments
+                    SpanLines {
+                        anchors.fill: parent
+                        date: cell.date
+                        marked: cell.selected ? width : 0
+                    }
+
+                    // A dot in the corner for appointments of this day alone
+                    readonly property var spanned: Calcurse.spans[Calcurse.key(date)] ?? []
                     Rectangle {
                         anchors {
-                            horizontalCenter: parent.horizontalCenter
-                            bottom: parent.bottom
-                            bottomMargin: 2
+                            top: parent.top
+                            right: parent.right
+                            margins: 6
                         }
-                        visible: Calcurse.on(cell.date).length > 0
-                        width: 4
-                        height: 4
-                        radius: 2
+                        visible: Calcurse.on(cell.date).some(entry => !cell.spanned.some(span => span.text === entry.text))
+                        width: 5
+                        height: 5
+                        radius: 2.5
                         color: cell.selected ? Theme.accentText : Theme.accent
                     }
 
@@ -291,19 +298,9 @@ Item {
                         font.weight: Font.Bold
                     }
 
-                    Repeater {
-                        model: Calcurse.todos
-
-                        EntryRow {
-                            required property var modelData
-                            width: notes.width
-                            checkable: true
-                            text: modelData.text
-                            done: modelData.done
-                            onToggled: Calcurse.toggleTodo(modelData.hash)
-                            onEdited: text => Calcurse.edit(modelData.hash, modelData.text, text)
-                            onRemoved: Calcurse.remove(modelData.hash)
-                        }
+                    TodoList {
+                        width: notes.width
+                        spacing: 2
                     }
 
                     SettingsText {
@@ -343,7 +340,8 @@ Item {
                     ["- Buy milk", "to check off: click its circle when done"],
                     ["9:30 Dentist", "at a time, takes one hour"],
                     ["9:30-10:15 Dentist", "with an end"],
-                    ["Holiday", "the whole day"]
+                    ["Holiday", "the whole day"],
+                    ["Holiday until 30.12.", "every day up to then, also with a time"]
                 ]
 
                 Row {

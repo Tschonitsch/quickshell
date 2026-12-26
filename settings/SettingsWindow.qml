@@ -16,7 +16,9 @@ Scope {
 
     // ---------- Options ----------
     // Initial size; the window can be resized freely above the minimum.
-    readonly property size initialSize: Qt.size(1330, 846)
+    // Tall enough for the whole dashboard, but never taller than a screen.
+    readonly property size initialSize: Qt.size(1330,
+        Math.min(1120, Math.min(...Quickshell.screens.map(screen => screen.height)) - 80))
     readonly property size smallestSize: Qt.size(860, 480)
 
     // ---------- Open and Close ----------

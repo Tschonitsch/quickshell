@@ -13,8 +13,41 @@ Singleton {
 
     // ---------- State ----------
     property var days: ({})             // "2026-12-24": [{ time, end, text, hash, repeats }]
-    property var todos: []              // [{ text, hash, done }], open ones first
+    property var todos: []              // [{ text, hash, done }], open ones first, by importance
     property string error
+
+    // Entries that stand on several days in a row, by day:
+    // { "2026-12-24": [{ text, lane, before, after }] }. An entry keeps its
+    // lane, so its line runs straight through the days.
+    readonly property var spans: {
+        const next = (day, step) => {
+            const [year, month, date] = day.split("-").map(Number);
+            return key(new Date(year, month - 1, date + step, 12));
+        };
+        const texts = day => new Set((days[day] ?? []).map(entry => entry.text));
+        const found = {};
+        for (const day of Object.keys(days).sort()) {
+            const earlier = texts(next(day, -1)), later = texts(next(day, 1));
+            const list = [...texts(day)].filter(text => earlier.has(text) || later.has(text))
+                .map(text => ({
+                    text: text,
+                    before: earlier.has(text),
+                    after: later.has(text),
+                    lane: (found[next(day, -1)] ?? []).find(span => span.text === text)?.lane ?? -1
+                }));
+            // Those that start here take the free lanes.
+            for (const span of list) {
+                if (span.lane >= 0)
+                    continue;
+                span.lane = 0;
+                while (list.some(other => other !== span && other.lane === span.lane))
+                    span.lane++;
+            }
+            if (list.length > 0)
+                found[day] = list;
+        }
+        return found;
+    }
 
     // Has been read by then
     onErrorChanged: forget.restart()
@@ -52,6 +85,13 @@ Singleton {
     }
 
     function toggleTodo(hash) { change(["toggle-todo", hash]); }
+    // The open notes in their new order. Shown at once, so nothing jumps back
+    // while calcurse.py is still writing.
+    function reorder(open) {
+        todos = [...open, ...todos.filter(todo => todo.done)];
+        change(["reorder", ...open.map(todo => todo.hash)]);
+    }
+
     function remove(hash) { change(["remove", hash]); }
     function edit(hash, old, text) { change(["edit", hash, old, text]); }
 

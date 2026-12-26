@@ -1,6 +1,6 @@
 // DayEntries.qml
 // Appointments of one day in calcurse and below them the notes to check off,
-// which belong to no day. The question mark shows what can be typed.
+// which belong to no day, under a heading of their own. The question mark shows what can be typed.
 
 import QtQuick
 import Quickshell
@@ -155,19 +155,45 @@ Rectangle {
                 }
             }
 
-            Repeater {
-                model: Calcurse.todos
+            // The notes belong to no day, so they get their own heading.
+            Item {
+                visible: Calcurse.todos.length > 0
+                width: rows.width
+                height: todoHeading.height + 22
 
-                EntryRow {
-                    required property var modelData
-                    width: rows.width
-                    checkable: true
-                    text: modelData.text
-                    done: modelData.done
-                    onToggled: Calcurse.toggleTodo(modelData.hash)
-                    onEdited: text => Calcurse.edit(modelData.hash, modelData.text, text)
-                    onRemoved: Calcurse.remove(modelData.hash)
+                Rectangle {
+                    y: 8
+                    x: 8
+                    width: parent.width - 16
+                    height: 1
+                    color: Theme.surfaceHi
                 }
+
+                SettingsText {
+                    id: todoHeading
+                    x: 8
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 2
+                    text: "To do"
+                    color: Theme.accent
+                    font.weight: Font.Bold
+                }
+
+                SettingsText {
+                    anchors {
+                        right: parent.right
+                        rightMargin: 8
+                        baseline: todoHeading.baseline
+                    }
+                    text: Calcurse.todos.filter(todo => !todo.done).length + " open"
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+            }
+
+            TodoList {
+                width: rows.width
+                spacing: 2
             }
         }
 
@@ -193,7 +219,8 @@ Rectangle {
                     ["- Buy milk", "to check off: click its circle when done"],
                     ["9:30 Dentist", "at a time, takes one hour"],
                     ["9:30-10:15 Dentist", "with an end"],
-                    ["Holiday", "the whole day"]
+                    ["Holiday", "the whole day"],
+                    ["Holiday until 30.12.", "every day up to then, also with a time"]
                 ]
 
                 Row {
