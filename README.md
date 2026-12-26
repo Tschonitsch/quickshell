@@ -9,28 +9,49 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 
 ## Features
 
-- **Bar:** workspaces, open windows, tray, clock, load of the computer, weather,
-  Claude usage, volume, network, VPN, Bluetooth and battery, with details on
-  hover
+### Bar
+
+- Workspaces, open windows, tray and clock
+- Load of processor, graphics card and memory, weather and Claude usage
+- One group with volume, network, VPN, Bluetooth and, on laptops, the battery
+- Details appear while the mouse is over an item. The battery panel also
+  switches the power plan: power saver, balanced or performance
 - **Dashboard** below the clock: how long the computer was on today and since its
   last start, how long you used each program, and your activity on GitHub
+
+### Left panel
+
+- **Controls:** tiles for game mode, do not disturb, dark mode, the bar, Wi-Fi,
+  Bluetooth, microphone, wallpaper, settings and night light; sliders for
+  brightness and volume; a media player with lyrics and a choice between several
+  players; lock, log out, restart and shut down
+- **Planner:** the week with its weather, the chosen day hour by hour, its
+  appointments, and notes to check off. Add, edit and remove them right there;
+  the `?` shows how to type a date and time
+
+### Notifications
+
+- Popups, replies, do not disturb with an end time
+- A center with new and older notifications, stacked per app. A click opens the
+  stack; only the strip with the x at the right edge removes a notification
+- Without notifications it shows how many arrived today, from which apps and
+  when
+
+### Everything else
+
 - **Lock screen** with clock, weather, music and load. It can also lock by itself
   after some minutes without input (off by default, see the settings). After too
   many wrong passwords it shows how long the system locks you out; the root
   password ends that earlier
 - **Launcher:** starts apps; type `<` to search the settings pages instead
-- **Quick settings** with sliders for volume and brightness and a media player with
-  lyrics and a choice between several players; the second tab has the calendar,
-  weather, appointments and notes to check off
 - **Calendar and notes** from calcurse, with reminders
-- **Night light** by hand or between two times of day, **power plans** on laptops
-  and all times in 24 or 12 hours
-- **Notifications:** popups, notification center with new and older ones in groups
-  per app, replies and do not disturb with an end time
+- **Night light** by hand or between two times of day, with adjustable strength
 - **Wallpaper switcher:** also creates the color scheme for the whole shell
-- **Settings window:** system info, processes, services, displays, appearance,
-  notifications, lock screen, audio, Bluetooth, batteries, network, keybinds,
-  dashboard and Claude usage
+- **Settings window:** system info, processes, services, displays, audio,
+  Bluetooth, batteries, network, appearance, night light, notifications, lock
+  screen, keybinds, dashboard and Claude usage
+- All times in 24 or 12 hours (Settings, Appearance, Clock)
+- Menus and windows only load while they are open
 
 ## Requirements
 
@@ -68,7 +89,7 @@ Optional, the rest works without them:
 | --- | --- |
 | `ddcutil` | brightness of external monitors |
 | `hyprsunset` | night light |
-| `power-profiles-daemon` | power plans in the battery panel |
+| `power-profiles-daemon` | power plans in the battery panel, its service has to run |
 | `brightnessctl` | brightness of a laptop screen |
 | `fastfetch` | system info |
 | `github-cli` | GitHub activity, after signing in with `gh auth login` |
@@ -78,6 +99,16 @@ Optional, the rest works without them:
 | `ffmpeg` | lyrics stored inside of music files |
 | `lua` | checks the display settings before they are saved |
 | [Claude Code](https://claude.com/claude-code) | Claude usage |
+
+All optional ones at once (leave out what you do not need):
+
+```bash
+sudo pacman -S --needed hyprsunset power-profiles-daemon ddcutil brightnessctl \
+    fastfetch github-cli kitty rmpc mpc ffmpeg lua
+sudo systemctl enable --now power-profiles-daemon
+```
+
+Mullvad and Claude Code are installed their own way.
 
 Some parts belong to [my Hyprland config](https://github.com/Tschonitsch/hypr) and
 not to this repository:
@@ -148,12 +179,17 @@ version before is kept next to it as a `.bak` file.
 
 A picture saved as `~/.face` is shown on the lock screen.
 
+The automatic lock can wait for videos. That means any program that keeps the
+screen awake, which some do without playing anything. If the screen never locks,
+turn "Wait for videos" off under Settings, Lock Screen.
+
 ## Your data
 
 `colors.json` and `config.json` (personal settings) are created on your computer
 and are not part of this repository. The screen time, your GitHub activity and the
 Claude limits are saved in `~/.local/state/quickshell`. The screen time is kept for
-7 days and never leaves your computer.
+7 days and never leaves your computer. Of notifications only the number per app
+and hour is kept, for today.
 
 ## Keybinds
 
@@ -170,6 +206,7 @@ Bind these commands in Hyprland:
 | `qs ipc call notifications dnd` | do not disturb |
 | `qs ipc call bar toggle` | show or hide the bar |
 | `qs ipc call nightlight toggle` | night light |
+| `qs ipc call battery demo` | a pretend battery, to see its panel without one |
 | `quickshell --no-duplicate --path ~/.config/quickshell/lock.qml` | lock the screen |
 
 ## Online services
