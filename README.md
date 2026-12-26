@@ -124,6 +124,22 @@ version before is kept next to it as a `.bak` file.
 
 ## Setup
 
+### With the installer
+
+```bash
+git clone https://github.com/Tschonitsch/quickshell.git
+bash quickshell/install.sh
+```
+
+It asks one by one whether to install this shell, the
+[Hyprland](https://github.com/Tschonitsch/hypr),
+[Matugen](https://github.com/Tschonitsch/matugen) and
+[Kitty](https://github.com/Tschonitsch/kitty) config and the packages. Configs you
+already have are moved to `~/.config/backup-<date>/`, nothing is deleted. The
+Hyprland config is made for one PC, so check monitors and keyboard afterwards.
+
+### By hand
+
 1. Clone this repository to `~/.config/quickshell`.
 2. Save this as `~/.config/matugen/templates/quickshell.json`:
 
