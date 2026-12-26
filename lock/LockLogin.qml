@@ -11,6 +11,11 @@ Item {
     required property var auth
     required property string face       // picture of the user, may not exist
 
+    // After too many wrong passwords: only the time left, or the root password
+    readonly property var lockout: auth.lockout
+    readonly property bool rootMode: auth.rootMode
+    readonly property bool waiting: lockout.active && !rootMode
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -53,13 +58,17 @@ Item {
         width: 170
         height: 170
         radius: Theme.corner(width / 2)
-        color: Theme.surface
+        color: login.rootMode ? Theme.accent : Theme.surface
+
+        Behavior on color {
+            ColorAnimation { duration: Theme.animMed }
+        }
 
         Text {
-            visible: picture.status !== Image.Ready
+            visible: login.rootMode || picture.status !== Image.Ready
             anchors.centerIn: parent
-            text: "\uf007"
-            color: Theme.accent
+            text: login.rootMode ? "\uf132" : "\uf007"
+            color: login.rootMode ? Theme.accentText : Theme.accent
             font.family: Theme.fontIcon
             font.pixelSize: 72
         }
@@ -67,6 +76,7 @@ Item {
         Image {
             id: picture
             anchors.fill: parent
+            visible: !login.rootMode
             source: login.face
             sourceSize: Qt.size(340, 340)
             fillMode: Image.PreserveAspectCrop
@@ -86,17 +96,45 @@ Item {
         height: 56
         radius: Theme.corner(height / 2)
         color: Theme.surface
-        border.width: login.auth.message ? 2 : 0
-        border.color: Theme.error
+        border.width: login.auth.message || login.lockout.active ? 2 : 0
+        border.color: login.auth.message || login.waiting ? Theme.error : Theme.accent
         opacity: login.auth.checking ? 0.6 : 1
 
         Text {
             anchors.centerIn: parent
             visible: input.text === ""
-            text: login.auth.checking ? "Checking" : "Password"
+            text: login.auth.checking ? "Checking" : login.waiting ? "Locked"
+                : login.rootMode ? "Root password" : "Password"
             color: Theme.textDim
             font.family: Theme.fontMono
             font.pixelSize: 16
+        }
+
+        Text {
+            visible: login.lockout.active
+            anchors {
+                left: parent.left
+                leftMargin: 22
+                verticalCenter: parent.verticalCenter
+            }
+            text: login.rootMode ? "\uf084" : "\uf023"
+            color: login.rootMode ? Theme.accent : Theme.error
+            font.family: Theme.fontIcon
+            font.pixelSize: 18
+        }
+
+        Text {
+            visible: login.waiting
+            anchors {
+                right: parent.right
+                rightMargin: 22
+                verticalCenter: parent.verticalCenter
+            }
+            text: login.lockout.timeLeft
+            color: Theme.error
+            font.family: Theme.fontMono
+            font.pixelSize: 16
+            font.weight: Font.Bold
         }
 
         TextInput {
@@ -108,7 +146,7 @@ Item {
             }
             focus: true
             clip: true
-            enabled: !login.auth.checking
+            enabled: !login.auth.checking && !login.waiting
             echoMode: TextInput.Password
             passwordCharacter: "\u25cf"
             passwordMaskDelay: 0
@@ -123,7 +161,12 @@ Item {
 
             onTextChanged: login.auth.password = text
             onAccepted: login.auth.submit()
-            Keys.onEscapePressed: clear()
+            Keys.onEscapePressed: {
+                if (text === "" && login.rootMode)
+                    login.auth.setRootMode(false);
+                else
+                    clear();
+            }
             // Disabled while checking, which takes the focus away.
             onEnabledChanged: {
                 if (enabled)
@@ -142,6 +185,7 @@ Item {
 
         // ---------- Submit ----------
         Rectangle {
+            visible: !login.waiting
             anchors {
                 right: parent.right
                 rightMargin: 8
@@ -182,7 +226,7 @@ Item {
             right: parent.right
             bottom: parent.bottom
         }
-        height: 46
+        height: button.visible ? 80 : 46
 
         Text {
             width: parent.width
@@ -190,10 +234,69 @@ Item {
             wrapMode: Text.Wrap
             maximumLineCount: 2
             elide: Text.ElideRight
-            text: login.auth.message || Quickshell.env("USER")
-            color: login.auth.message ? Theme.error : Theme.textDim
+            text: {
+                if (login.auth.message)
+                    return login.auth.message;
+                if (login.rootMode)
+                    return "Ends the lockout";
+                if (login.waiting)
+                    return login.lockout.rootAllowed ? login.lockout.failures + " wrong passwords"
+                        : "Too many wrong root passwords, please wait";
+                return login.auth.notice || Quickshell.env("USER");
+            }
+            color: login.auth.message || login.waiting ? Theme.error
+                : login.auth.notice && !login.rootMode ? Theme.accent : Theme.textDim
             font.family: Theme.fontMono
             font.pixelSize: 15
+        }
+
+        // ---------- Root Password ----------
+        Rectangle {
+            id: button
+            visible: login.lockout.rootAllowed
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+            }
+            width: label.width + 40
+            height: 42
+            radius: Theme.corner(height / 2)
+            color: hover.hovered ? Theme.surfaceHi : login.rootMode ? "transparent" : Theme.surface
+            opacity: login.auth.checking ? 0.6 : 1
+
+            Behavior on color {
+                ColorAnimation { duration: Theme.animMed }
+            }
+
+            Row {
+                id: label
+                anchors.centerIn: parent
+                spacing: 10
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: login.rootMode ? "\uf060" : "\uf084"
+                    color: login.rootMode ? Theme.textDim : Theme.accent
+                    font.family: Theme.fontIcon
+                    font.pixelSize: 15
+                }
+
+                Text {
+                    text: login.rootMode ? "Back" : "Use root password"
+                    color: login.rootMode ? Theme.textDim : Theme.text
+                    font.family: Theme.fontMono
+                    font.pixelSize: 15
+                }
+            }
+
+            TapHandler {
+                enabled: !login.auth.checking
+                onTapped: login.auth.setRootMode(!login.rootMode)
+            }
+            HoverHandler {
+                id: hover
+                cursorShape: Qt.PointingHandCursor
+            }
         }
     }
 }

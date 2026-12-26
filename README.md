@@ -15,7 +15,9 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 - **Dashboard** below the clock: how long the computer was on today and since its
   last start, how long you used each program, and your activity on GitHub
 - **Lock screen** with clock, weather, music and load. It can also lock by itself
-  after some minutes without input (off by default, see the settings)
+  after some minutes without input (off by default, see the settings). After too
+  many wrong passwords it shows how long the system locks you out; the root
+  password ends that earlier
 - **Launcher:** starts apps; type `<` to search the settings pages instead
 - **Quick settings** with sliders for volume and brightness and a media player with
   lyrics and a choice between several players; the second tab has the calendar,

@@ -12,7 +12,41 @@ Scope {
 
     property string password: ""
     property string message: ""        // why the last attempt failed
-    readonly property bool checking: pam.active
+    property string notice: ""         // good news, such as the end of a lockout
+    readonly property bool checking: pam.active || lockout.checking
+
+    // ---------- Lockout ----------
+    readonly property alias lockout: lockout
+    property bool rootMode: false      // the field takes the root password
+
+    LockOut {
+        id: lockout
+        onEnded: {
+            auth.rootMode = false;
+            auth.password = "";
+            auth.message = "";
+            auth.notice = "Lockout ended, enter your password";
+        }
+        onRefused: reason => auth.fail(reason)
+        onRootAllowedChanged: {
+            if (!rootAllowed) {
+                auth.rootMode = false;
+                auth.password = "";
+                auth.message = "";
+            }
+        }
+        onActiveChanged: {
+            auth.message = "";
+            if (active)
+                auth.notice = "";
+        }
+    }
+
+    function setRootMode(on) {
+        password = "";
+        message = "";
+        rootMode = on && lockout.rootAllowed;
+    }
 
     // ---------- Attempt ----------
     // PAM only starts with a password. An attempt without one would count as
@@ -21,6 +55,12 @@ Scope {
         if (password === "" || checking)
             return;
         message = "";
+        if (rootMode) {
+            lockout.submitRoot(password);
+            return;
+        }
+        if (lockout.active)
+            return;
         if (!pam.start())
             fail("Cannot check the password");
     }
@@ -31,8 +71,10 @@ Scope {
     }
 
     onPasswordChanged: {
-        if (password !== "")
+        if (password !== "") {
             message = "";
+            notice = "";
+        }
     }
 
     // ---------- PAM ----------
@@ -53,6 +95,7 @@ Scope {
                 auth.unlocked();
             } else {
                 auth.fail("Wrong password");
+                lockout.refresh();
             }
         }
 
