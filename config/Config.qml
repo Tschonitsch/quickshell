@@ -63,6 +63,15 @@ Singleton {
                 property int maxPopups: 5
                 // Monitor name, or empty for the focused monitor
                 property string monitor: ""
+                // Notifications that are never shown, one rule per entry. "app" is
+                // the name of the program. With "text" only those whose title or
+                // text starts with it, without it all of the program.
+                property var hidden: [
+                    // The bar already shows a running recording.
+                    { app: "HyprCapture", text: "recording" },
+                    { app: "HyprCapture", text: "Merging sound" },
+                    { app: "HyprCapture", text: "gpu-screen-recorder" }
+                ]
             }
 
             // ---------- Bar ----------

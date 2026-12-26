@@ -281,6 +281,20 @@ Singleton {
         interval: 300
     }
 
+    // ---------- Hidden ----------
+    // Rules from the settings, see config/Config.qml. Upper and lower case do not
+    // matter.
+    function isHidden(notif) {
+        const same = value => String(value ?? "").trim().toLowerCase();
+        const app = same(notif.appName);
+        return [...(Config.notifications.hidden ?? [])].some(rule => {
+            if (!same(rule?.app) || same(rule.app) !== app)
+                return false;
+            const text = same(rule.text);
+            return same(notif.summary).startsWith(text) || same(notif.body).startsWith(text);
+        });
+    }
+
     // ---------- Receiving ----------
     NotificationServer {
         id: server
@@ -294,6 +308,9 @@ Singleton {
         inlineReplySupported: true
 
         onNotification: notif => {
+            // Not tracked, so it is gone at once.
+            if (!notif.lastGeneration && root.isHidden(notif))
+                return;
             notif.tracked = true;
 
             // Carried over from before a reload: already known, do not pop up again.
