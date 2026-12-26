@@ -39,9 +39,12 @@ The names, addresses, times of use and music in the pictures are made up.
   brightness and volume; a media player with lyrics and a choice between several
   players; lock, log out, restart and shut down
 - **Planner:** the week with its weather, the chosen day hour by hour, its
-  appointments, and notes to check off. Add, edit and remove them right there,
-  and drag the notes into order by the grip that shows under the mouse;
+  appointments, and notes to check off. Add, edit and remove them right there;
   the `?` shows how to type a time and entries over several days
+- **Notes:** one line each, a click opens a longer one, the circle checks it off
+  and the grip under the mouse drags it where it belongs
+- **Days:** today is filled, the chosen day outlined. A line joins the days an
+  entry runs over, a dot marks a day with appointments of its own
 
 ### Notifications
 
@@ -60,7 +63,8 @@ The names, addresses, times of use and music in the pictures are made up.
   many wrong passwords it shows how long the system locks you out; the root
   password ends that earlier
 - **Launcher:** starts apps; type `<` to search the settings pages instead
-- **Calendar and notes** from calcurse, with reminders
+- **Calendar and notes** from calcurse, with reminders; the dashboard page shows
+  two months next to the weather, the appointments and the notes
 - **Night light** by hand or between two times of day, with adjustable strength
 - **Wallpaper switcher:** also creates the color scheme for the whole shell
 - **Settings window:** system info, processes, services, displays, audio,

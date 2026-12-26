@@ -142,9 +142,10 @@ Rectangle {
                             enabled: opacity > 0
 
                             Rectangle {
+                                id: highlight
                                 anchors.centerIn: parent
                                 width: Math.max(36, Math.min(parent.width - 4, parent.height - 4))
-                                height: Math.min(parent.height - 2, width)
+                                height: Math.min(parent.height, width)
                                 radius: Theme.corner(12)
                                 color: day.isToday ? Theme.accent : dayMouse.containsMouse ? Theme.hovered(Theme.surface) : "transparent"
                                 border.width: day.isSelected && !day.isToday ? 2 : 0
@@ -163,9 +164,9 @@ Rectangle {
                             SpanLines {
                                 anchors.fill: parent
                                 date: day.date
-                                // Dark inside today and inside the outline of the chosen day, whose
-                                // color the line would otherwise run into.
                                 marked: day.isToday || day.isSelected ? day.markSize : 0
+                                outline: day.isToday || day.isSelected ? highlight : null
+                                base: (day.height + Math.min(day.height, day.markSize)) / 2
                             }
 
                             // Appointments of this day alone are dots in the upper right
@@ -174,7 +175,7 @@ Rectangle {
                             readonly property real markSize: Math.max(36, Math.min(width - 4, height - 4))
                             Row {
                                 x: (day.width + day.markSize) / 2 - width - 3
-                                y: (day.height - Math.min(day.height - 2, day.markSize)) / 2 + 3
+                                y: (day.height - Math.min(day.height, day.markSize)) / 2 + 3
                                 spacing: 2
 
                                 Repeater {

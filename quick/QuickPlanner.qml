@@ -72,18 +72,32 @@ Item {
                     required property int index
                     readonly property date date: planner.week[index]
                     readonly property var sky: planner.forecast(date)
-                    readonly property bool selected: planner.chosen === index
+                    readonly property bool chosen: planner.chosen === index
                     readonly property bool isToday: date.getTime() === planner.today.getTime()
                     readonly property color ink: isToday ? Theme.accentText : Theme.text
                     width: days.width / 7
                     height: days.height
                     radius: Theme.corner(15)
-                    color: isToday ? Theme.accent : "transparent"
-                    border.width: selected && !isToday ? 2 : 0
-                    border.color: Theme.accent
+                    color: "transparent"
+                    readonly property bool on: isToday      // more light under the mouse
+
+                    // Today is filled, the chosen day outlined. A little smaller
+                    // than the cell, so the lines have room for their gap.
+                    Rectangle {
+                        id: frame
+                        anchors {
+                            fill: parent
+                            margins: 2
+                        }
+                        radius: cell.radius
+                        color: cell.isToday ? Theme.accent : "transparent"
+                        border.width: cell.chosen && !cell.isToday ? 2 : 0
+                        border.color: Theme.accent
+                    }
 
                     Column {
                         anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -2       // room for the lines
                         spacing: 2
 
                         SettingsText {
@@ -119,7 +133,9 @@ Item {
                     SpanLines {
                         anchors.fill: parent
                         date: cell.date
-                        marked: cell.isToday || cell.selected ? width : 0
+                        marked: cell.isToday || cell.chosen ? frame.width : 0
+                        outline: cell.isToday || cell.chosen ? frame : null
+                        base: height - 2
                     }
 
                     // A dot in the corner for appointments of this day alone
@@ -145,7 +161,7 @@ Item {
                 }
             }
 
-            HoverGlide {}
+            HoverGlide { inset: 2 }
         }
     }
 
