@@ -37,7 +37,7 @@ Singleton {
 
     // Called whenever the page is shown.
     function refresh() {
-        if (Date.now() - updated > 5 * 60000)
+        if (Date.now() - updated > 30000)
             reader.running = true;
     }
 
