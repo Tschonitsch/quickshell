@@ -18,7 +18,7 @@ needed=(hyprland quickshell matugen awww imagemagick python calcurse networkmana
     bluez upower pipewire-audio wireplumber libnotify polkit hyprpolkitagent iproute2
     iputils procps-ng ttf-jetbrains-mono-nerd git)
 optional=(hyprsunset power-profiles-daemon ddcutil brightnessctl fastfetch github-cli
-    kitty rmpc mpc ffmpeg lua)
+    kitty rmpc mpc ffmpeg lua hyprpicker wl-clipboard)
 
 # ---------- Look ----------
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then

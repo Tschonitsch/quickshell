@@ -1,11 +1,12 @@
 // Bar.qml
 // Status bar on every monitor, one piece from edge to edge:
-//   left    workspaces and name of the active program; open windows and tray
-//           slide out next to it while the mouse is over it
+//   left    workspaces, tools for screenshots and recordings, name of the active
+//           program; open windows and tray slide out next to it while the mouse
+//           is over it
 //   center  clock with the dashboard
 //   right   load of processor, graphics card and memory, weather, Claude usage,
 //           volume, network, VPN, Bluetooth, battery
-// The clock and the items on the right open a panel while the mouse is over them.
+// The clock, the tools and the items on the right open a panel while the mouse is over them.
 //
 //   qs ipc call bar toggle | open | close
 
@@ -145,6 +146,12 @@ Scope {
                         Workspaces {
                             height: parent.height
                             screen: bar.modelData
+                            popouts: detailsPanel
+                        }
+
+                        // Left of the drawer, so that it never moves.
+                        ToolsButton {
+                            height: parent.height
                             popouts: detailsPanel
                         }
 
