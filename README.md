@@ -2,22 +2,17 @@
 
 My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 
-### [Install](#with-the-installer) · [Screenshots](#screenshots) · [Features](#features) · [Requirements](#requirements) · [Keybinds](#keybinds) · [Your data](#your-data) · [Online services](#online-services) · [Credits](#credits)
+### [Install](#with-the-installer) · [Features](#features) · [Requirements](#requirements) · [Keybinds](#keybinds) · [Your data](#your-data) · [Online services](#online-services) · [Credits](#credits)
 
 > [!IMPORTANT]
 > **This project was written by AI.** The code and this README were written by
 > Claude (Anthropic). I only gave the prompts and said what I wanted. Expect
 > bugs, and read the code before you use it. No warranty of any kind.
 
-## Screenshots
-
-<p align="center">
-  <img src="screenshots/slideshow.gif" width="800" alt="Screenshots of the shell, one after another">
-</p>
-
-The names, addresses, times of use and music in the pictures are made up.
-
 ## Features
+
+The panels at the left, at the right and below the clock have two tabs each; Tab
+switches between them. Below the clock the mouse has to be over the panel for it.
 
 ### Bar
 
@@ -49,7 +44,7 @@ The names, addresses, times of use and music in the pictures are made up.
 ### Notifications
 
 - Popups, replies, do not disturb with an end time
-- A center with new and older notifications, stacked per app. A click opens the
+- A center with notifications, stacked per app, and the clipboard. A click opens the
   stack; only the strip with the x at the right edge removes a notification
 - Without notifications it shows how many arrived today, from which apps and
   when
@@ -65,9 +60,11 @@ The names, addresses, times of use and music in the pictures are made up.
 - **Launcher:** starts apps; type `<` to search the settings pages instead
 - **Calendar and notes** from calcurse, with reminders; the dashboard page shows
   two months next to the weather, the appointments and the notes
+- **Battery warnings** for a laptop and connected devices: at a chosen percentage a
+  notification, another power profile or less brightness
 - **Night light** by hand or between two times of day, with adjustable strength
 - **Wallpaper switcher:** also creates the color scheme for the whole shell
-- **Settings window:** system info, processes, services, displays, audio,
+- **Settings window:** system info, processes, services, displays, audio, screen time,
   Bluetooth, batteries, network, appearance, night light, notifications, lock
   screen, keybinds, dashboard and Claude usage
 - All times in 24 or 12 hours (Settings, Appearance, Clock)
@@ -84,7 +81,7 @@ Needed:
 
 ```bash
 sudo pacman -S --needed hyprland quickshell matugen awww imagemagick python calcurse \
-    networkmanager bluez upower pipewire-audio wireplumber libnotify \
+    networkmanager bluez bluez-utils upower pipewire-audio wireplumber libnotify \
     polkit hyprpolkitagent iproute2 iputils procps-ng ttf-jetbrains-mono-nerd
 ```
 
@@ -95,7 +92,7 @@ sudo pacman -S --needed hyprland quickshell matugen awww imagemagick python calc
 | `python` | helper scripts |
 | `calcurse` | appointments and notes in all calendars |
 | `networkmanager`, `iproute2`, `iputils` | network |
-| `bluez` | Bluetooth |
+| `bluez`, `bluez-utils` | Bluetooth |
 | `upower` | batteries |
 | `pipewire-audio`, `wireplumber` | volume and the sound of notifications |
 | `libnotify` | messages of the shell and reminders |
@@ -110,7 +107,7 @@ Optional, the rest works without them:
 | `ddcutil` | brightness of external monitors |
 | `hyprsunset` | night light |
 | [HyprCapture](https://github.com/gfhdhytghd/HyprCapture) | screenshots and recordings from the bar |
-| `hyprpicker`, `wl-clipboard` | color picker in the bar, it is hidden without `hyprpicker` |
+| `hyprpicker`, `wl-clipboard` | color picker in the bar (hidden without `hyprpicker`), clipboard in the notification center |
 | `power-profiles-daemon` | power plans in the battery panel, its service has to run |
 | `brightnessctl` | brightness of a laptop screen |
 | `fastfetch` | system info |
@@ -247,7 +244,7 @@ already.
 and are not part of this repository. The screen time, your GitHub activity and the
 Claude limits are saved in `~/.local/state/quickshell`. The screen time is kept for
 7 days and never leaves your computer. Of notifications only the number per app
-and hour is kept, for today.
+and hour is kept, for 7 days.
 
 ## Keybinds
 
