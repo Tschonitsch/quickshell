@@ -26,6 +26,9 @@ The names, addresses, times of use and music in the pictures are made up.
 - One group with volume, network, VPN, Bluetooth and, on laptops, the battery
 - Details appear while the mouse is over an item. The battery panel also
   switches the power plan: power saver, balanced or performance
+- **Tools** next to the workspaces: a screenshot or a recording of an area, a
+  window or the whole screen, and a color picker. While something is recorded the
+  bar shows the time, a click on it stops the recording
 - **Dashboard** below the clock: how long the computer was on today and since its
   last start, how long you used each program, and your activity on GitHub
 
@@ -46,6 +49,8 @@ The names, addresses, times of use and music in the pictures are made up.
   stack; only the strip with the x at the right edge removes a notification
 - Without notifications it shows how many arrived today, from which apps and
   when
+- Rules hide notifications of a program that you never want to see, see
+  [Hide notifications](#hide-notifications)
 
 ### Everything else
 
@@ -99,6 +104,8 @@ Optional, the rest works without them:
 | --- | --- |
 | `ddcutil` | brightness of external monitors |
 | `hyprsunset` | night light |
+| [HyprCapture](https://github.com/gfhdhytghd/HyprCapture) | screenshots and recordings from the bar |
+| `hyprpicker`, `wl-clipboard` | color picker in the bar, it is hidden without `hyprpicker` |
 | `power-profiles-daemon` | power plans in the battery panel, its service has to run |
 | `brightnessctl` | brightness of a laptop screen |
 | `fastfetch` | system info |
@@ -114,11 +121,14 @@ All optional ones at once (leave out what you do not need):
 
 ```bash
 sudo pacman -S --needed hyprsunset power-profiles-daemon ddcutil brightnessctl \
-    fastfetch github-cli kitty rmpc mpc ffmpeg lua
+    fastfetch github-cli kitty rmpc mpc ffmpeg lua hyprpicker wl-clipboard
 sudo systemctl enable --now power-profiles-daemon
 ```
 
-Mullvad and Claude Code are installed their own way.
+Mullvad and Claude Code are installed their own way. HyprCapture is a plugin of
+Hyprland, its page describes how to add it. It leaves sound logs next to the
+videos; after a recording the shell moves them to the trash. If the sound could
+not be added to a video, its files stay.
 
 Some parts belong to [my Hyprland config](https://github.com/Tschonitsch/hypr) and
 not to this repository:
@@ -208,6 +218,23 @@ A picture saved as `~/.face` is shown on the lock screen.
 The automatic lock can wait for videos. That means any program that keeps the
 screen awake, which some do without playing anything. If the screen never locks,
 turn "Wait for videos" off under Settings, Lock Screen.
+
+### Hide notifications
+
+The rules are in `config.json`, under `notifications`. Changes apply as soon as the
+file is saved:
+
+```json
+"hidden": [
+    { "app": "HyprCapture", "text": "recording" },
+    { "app": "Some program" }
+]
+```
+
+`app` is the name of the program. With `text` only notifications whose title or
+text starts with it are hidden, without it all of the program. At first there are
+rules for the messages of HyprCapture about a recording, because the bar shows it
+already.
 
 ## Your data
 
