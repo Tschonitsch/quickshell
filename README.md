@@ -12,10 +12,7 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 ## Screenshots
 
 <p align="center">
-  <a href="gallery/panel.md"><img src="screenshots/slideshow.gif" width="800" alt="Screenshots of the shell, one per second"></a>
-</p>
-<p align="center">
-  <a href="gallery/panel.md"><b>Click through all screenshots ▶</b></a>
+  <img src="screenshots/slideshow.gif" width="800" alt="Screenshots of the shell, one per second">
 </p>
 
 The names, addresses, times of use and music in the pictures are made up.
