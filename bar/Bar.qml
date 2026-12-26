@@ -299,6 +299,10 @@ Scope {
                         BatteryText {
                             height: parent.height
                             popouts: detailsPanel
+                            onSettingsRequested: {
+                                detailsPanel.close();
+                                root.pageRequested("Battery");
+                            }
                         }
                     }
                 }

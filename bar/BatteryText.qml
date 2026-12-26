@@ -1,5 +1,6 @@
 // BatteryText.qml
-// Charge of a laptop battery. Hidden on computers without one.
+// Charge of a laptop battery. Hidden on computers without one. Clicking opens
+// the battery settings.
 
 import QtQuick
 import Quickshell.Services.UPower
@@ -8,6 +9,7 @@ import qs.bar.popouts
 
 BarButton {
     id: button
+    signal settingsRequested()
     readonly property var battery: PowerPlans.demo ? PowerPlans.demoBattery : UPower.displayDevice
     readonly property bool draining: PowerPlans.demo || UPower.onBattery
     readonly property int percent: Math.round((battery?.percentage ?? 0) * 100)
@@ -29,4 +31,6 @@ BarButton {
         }
     }
     color: draining && percent <= 15 ? Theme.error : Theme.accent
+
+    onClicked: settingsRequested()
 }
