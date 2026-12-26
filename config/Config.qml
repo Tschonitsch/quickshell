@@ -26,7 +26,9 @@ Singleton {
         blockLoading: true
         watchChanges: true
         onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        // Once for all changes made together: written one by one, reloading the
+        // first write can undo the second change.
+        onAdapterUpdated: Qt.callLater(writeAdapter)
         // First start: create the file with the default values.
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
