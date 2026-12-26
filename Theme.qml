@@ -46,6 +46,9 @@ Singleton {
     readonly property int barHeight:  32
     readonly property int radius:     6
     readonly property int radiusSmall: 4
+    // The panels of the workspaces and the tools, so moving from one to the
+    // other does not change the width.
+    readonly property int leftPanelWidth: 420
     readonly property int frameWidth: 10     // frame around the screen
     readonly property int frameRadius: Math.round(corner(20)) // its inner corners
     readonly property int borderWidth: 1     // line around it, 0 for none

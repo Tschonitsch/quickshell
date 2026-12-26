@@ -7,61 +7,69 @@ import qs
 import qs.hypr
 import qs.settings.controls
 
-Row {
+Item {
     id: page
     signal done()       // a tool was chosen
 
-    spacing: 6
+    // As wide as the preview of a workspace, with the tools in the middle.
+    implicitWidth: Math.max(Theme.leftPanelWidth, row.implicitWidth)
+    implicitHeight: row.implicitHeight
     Component.onCompleted: ScreenCapture.lookForPicker()
 
-    HoverGlide {}
+    Row {
+        id: row
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: 6
 
-    // ---------- Photo or Video ----------
-    ToolButton {
-        icon: "\uf030"
-        label: "Photo"
-        selected: !ScreenCapture.video
-        onClicked: ScreenCapture.video = false
-    }
+        HoverGlide {}
 
-    ToolButton {
-        icon: "\uf03d"
-        label: "Video"
-        selected: ScreenCapture.video
-        onClicked: ScreenCapture.video = true
-    }
-
-    Divider {}
-
-    // ---------- What ----------
-    Repeater {
-        model: [
-            { mode: "region", icon: "\uf125" },
-            { mode: "window", icon: "\uf2d0" },
-            { mode: "fullscreen", icon: "\uf108" }
-        ]
+        // ---------- Photo or Video ----------
+        ToolButton {
+            icon: "\uf030"
+            label: "Photo"
+            selected: !ScreenCapture.video
+            onClicked: ScreenCapture.video = false
+        }
 
         ToolButton {
-            required property var modelData
-            icon: modelData.icon
-            onClicked: {
-                page.done();
-                ScreenCapture.take(modelData.mode);
+            icon: "\uf03d"
+            label: "Video"
+            selected: ScreenCapture.video
+            onClicked: ScreenCapture.video = true
+        }
+
+        Divider {}
+
+        // ---------- What ----------
+        Repeater {
+            model: [
+                { mode: "region", icon: "\uf125" },
+                { mode: "window", icon: "\uf2d0" },
+                { mode: "fullscreen", icon: "\uf108" }
+            ]
+
+            ToolButton {
+                required property var modelData
+                icon: modelData.icon
+                onClicked: {
+                    page.done();
+                    ScreenCapture.take(modelData.mode);
+                }
             }
         }
-    }
 
-    // ---------- Color ----------
-    Divider {
-        visible: ScreenCapture.canPick
-    }
+        // ---------- Color ----------
+        Divider {
+            visible: ScreenCapture.canPick
+        }
 
-    ToolButton {
-        visible: ScreenCapture.canPick
-        icon: "\uf1fb"
-        onClicked: {
-            page.done();
-            ScreenCapture.pick();
+        ToolButton {
+            visible: ScreenCapture.canPick
+            icon: "\uf1fb"
+            onClicked: {
+                page.done();
+                ScreenCapture.pick();
+            }
         }
     }
 

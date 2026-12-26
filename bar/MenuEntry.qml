@@ -1,5 +1,5 @@
 // MenuEntry.qml
-// One line in a menu of the bar, see BarMenu.qml.
+// One line in a menu of the bar, see popouts/WindowsPopout.qml.
 
 import QtQuick
 import qs

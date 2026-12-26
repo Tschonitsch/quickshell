@@ -39,6 +39,7 @@ BarButton {
         visible: tools.recording
         anchors.centerIn: parent
         width: row.width + 24
+        color: Theme.surfaceHi
 
         Row {
             id: row

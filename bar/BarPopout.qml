@@ -25,6 +25,7 @@ Item {
     property bool sourceHovered: false
     property bool open: false
     property real center: 0
+    property bool offFrame: false               // keeps the gap on the left
     property bool settled: false                // has reached its full height
     readonly property alias area: body          // accepts the mouse
     // The mouse is over a page with tabs, which Tab switches.
@@ -51,6 +52,7 @@ Item {
 
     function show(item, component) {
         center = item.mapToItem(popout, item.width / 2, 0).x;
+        offFrame = !!item.panelOffFrame;
         page = component;
         open = true;
     }
@@ -87,10 +89,11 @@ Item {
     readonly property real pageWidth: (loader.item?.width ?? 0) + 2 * padding
     // Too close to the frame for a gap of its own: continue into it.
     readonly property bool atRight: center + pageWidth / 2 > width - Theme.frameWidth - gap
-    readonly property bool atLeft: !atRight && center - pageWidth / 2 < Theme.frameWidth + gap
+    readonly property bool atLeft: !offFrame && !atRight
+        && center - pageWidth / 2 < Theme.frameWidth + gap
     readonly property real bodyWidth: pageWidth + (atLeft || atRight ? Theme.frameWidth : 0)
     readonly property real bodyX: atRight ? width - bodyWidth
-        : atLeft ? 0 : center - bodyWidth / 2
+        : atLeft ? 0 : Math.max(Theme.frameWidth + gap, center - bodyWidth / 2)
 
     // ---------- Opening ----------
     // Covers the line of the bar, so the panel is open to it.

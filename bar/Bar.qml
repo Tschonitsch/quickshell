@@ -1,12 +1,12 @@
 // Bar.qml
 // Status bar on every monitor, one piece from edge to edge:
-//   left    workspaces, tools for screenshots and recordings, name of the active
-//           program; open windows and tray slide out next to it while the mouse
-//           is over it
+//   left    workspaces and tools for screenshots and recordings, name of the
+//           active program with the list of open windows and the tray below
 //   center  clock with the dashboard
 //   right   load of processor, graphics card and memory, weather, Claude usage,
 //           volume, network, VPN, Bluetooth, battery
-// The clock, the tools and the items on the right open a panel while the mouse is over them.
+// Workspaces, tools, program name, clock and the items on the right open a panel
+// while the mouse is over them.
 //
 //   qs ipc call bar toggle | open | close
 
@@ -130,8 +130,6 @@ Scope {
                 }
 
                 // ---------- Left ----------
-                // The window stays next to the workspaces, the icons slide out
-                // behind it.
                 Item {
                     id: left
                     opacity: slider.contentOpacity
@@ -146,53 +144,44 @@ Scope {
                         height: parent.height
                         spacing: root.spacing
 
-                        Workspaces {
+                        // Workspaces and tools share one background. Left of
+                        // the name, so that the tools never move.
+                        BarGroup {
                             height: parent.height
-                            screen: bar.modelData
-                            popouts: detailsPanel
-                        }
 
-                        // Left of the drawer, so that it never moves.
-                        ToolsButton {
-                            height: parent.height
-                            popouts: detailsPanel
-                        }
+                            Item { width: 6; height: 1 }
 
-                        BarDrawer {
-                            id: appDrawer
-                            keepOpen: tray.menuOpen || taskbar.menuOpen
-                            head: ActiveWindow {
-                                height: root.barHeight
-                                screen: bar.modelData
-                            }
-
-                            Item { width: 14; height: 1 }
-
-                            Taskbar {
-                                id: taskbar
+                            Workspaces {
                                 height: parent.height
                                 screen: bar.modelData
+                                popouts: detailsPanel
                             }
 
-                            // Line between windows and tray, only when there are both
                             Item {
-                                visible: taskbar.width > 0 && tray.width > 0
-                                width: 25
+                                width: 9
                                 height: parent.height
 
                                 Rectangle {
                                     anchors.centerIn: parent
                                     width: 1
-                                    height: 14
+                                    height: 16
                                     color: Theme.textMuted
                                     opacity: 0.5
                                 }
                             }
 
-                            Tray {
-                                id: tray
+                            ToolsButton {
                                 height: parent.height
+                                popouts: detailsPanel
                             }
+
+                            Item { width: 4; height: 1 }
+                        }
+
+                        ActiveWindow {
+                            height: parent.height
+                            screen: bar.modelData
+                            popouts: detailsPanel
                         }
                     }
                 }

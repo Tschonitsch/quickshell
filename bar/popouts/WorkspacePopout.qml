@@ -17,7 +17,7 @@ Column {
     property var workspace: null        // HyprlandWorkspace
     required property ShellScreen screen
     signal clicked()
-    width: 420
+    width: Theme.leftPanelWidth
     spacing: 10
 
     readonly property real factor: width / screen.width

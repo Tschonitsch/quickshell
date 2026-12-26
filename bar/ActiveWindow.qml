@@ -1,17 +1,23 @@
 // ActiveWindow.qml
 // Icon and name of the program that was used last on the visible workspace of a
-// monitor.
+// monitor. While the mouse is over it, the panel below lists all windows and
+// the tray.
 
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs
+import qs.bar.popouts
 import qs.launcher
 
 Item {
     id: label
     required property ShellScreen screen
+    property var popouts: null          // BarPopout that shows the list
+    readonly property Component details: panel
+    // The name is far enough from the side, so the list does not join the frame.
+    readonly property bool panelOffFrame: true
     readonly property var windows: (Hyprland.monitorFor(screen)?.activeWorkspace?.toplevels.values ?? [])
         .map(window => window.wayland).filter(window => window)
     // The other monitor keeps its title while this one is used.
@@ -42,6 +48,26 @@ Item {
         && DesktopEntries.heuristicLookup(appId)?.icon || appId
 
     width: row.width + 28
+
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursor
+        onHoveredChanged: {
+            if (hovered)
+                label.popouts?.enter(label, panel);
+            else
+                label.popouts?.leave(label);
+        }
+    }
+
+    Component {
+        id: panel
+
+        WindowsPopout {
+            screen: label.screen
+            current: label.window
+            onDone: label.popouts.close()
+        }
+    }
 
     BarPill {
         anchors.verticalCenter: parent.verticalCenter

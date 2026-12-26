@@ -16,7 +16,7 @@ switches between them. Below the clock the mouse has to be over the panel for it
 
 ### Bar
 
-- Workspaces, open windows, tray and clock
+- Workspaces and clock; open windows and tray in a list below the program name
 - Load of processor, graphics card and memory, weather and Claude usage
 - One group with volume, network, VPN, Bluetooth and, on laptops, the battery
 - Details appear while the mouse is over an item. The battery panel also

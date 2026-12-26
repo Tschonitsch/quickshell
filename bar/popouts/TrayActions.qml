@@ -1,33 +1,26 @@
-// TrayMenu.qml
-// Menu of a tray icon in the style of the other popups. Submenus replace the
-// content and get a "Back" entry.
+// TrayActions.qml
+// Menu of a tray icon, as the program offers it. Submenus replace the content
+// and get a "Back" entry.
 
 import QtQuick
 import Quickshell
+import qs.bar
 
-BarMenu {
-    id: popup
-    property var path: []       // opened menus, the last one is shown
-
-    function openFor(item, menu) {
-        path = [menu];
-        openAt(item);
-    }
-
-    onVisibleChanged: {
-        if (!visible)
-            path = [];
-    }
+Column {
+    id: menu
+    required property var handle        // menu of the tray item
+    property var path: [handle]         // opened menus, the last one is shown
+    signal done()       // an entry was chosen
 
     QsMenuOpener {
         id: opener
-        menu: popup.path[popup.path.length - 1] ?? null
+        menu: menu.path[menu.path.length - 1] ?? null
     }
 
     MenuEntry {
-        visible: popup.path.length > 1
+        visible: menu.path.length > 1
         label: "\uf104  Back"
-        onClicked: popup.path = popup.path.slice(0, -1)
+        onClicked: menu.path = menu.path.slice(0, -1)
     }
 
     Repeater {
@@ -52,10 +45,10 @@ BarMenu {
                     : row.modelData.checkState === Qt.Checked ? "\uf00c" : ""
                 onClicked: {
                     if (row.modelData.hasChildren) {
-                        popup.path = [...popup.path, row.modelData];
+                        menu.path = [...menu.path, row.modelData];
                     } else {
                         row.modelData.triggered();
-                        popup.close();
+                        menu.done();
                     }
                 }
             }
