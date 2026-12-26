@@ -73,11 +73,14 @@ Item {
                     readonly property date date: planner.week[index]
                     readonly property var sky: planner.forecast(date)
                     readonly property bool selected: planner.chosen === index
-                    readonly property color ink: selected ? Theme.accentText : Theme.text
+                    readonly property bool isToday: date.getTime() === planner.today.getTime()
+                    readonly property color ink: isToday ? Theme.accentText : Theme.text
                     width: days.width / 7
                     height: days.height
                     radius: Theme.corner(15)
-                    color: selected ? Theme.accent : "transparent"
+                    color: isToday ? Theme.accent : "transparent"
+                    border.width: selected && !isToday ? 2 : 0
+                    border.color: Theme.accent
 
                     Column {
                         anchors.centerIn: parent
@@ -100,7 +103,7 @@ Item {
                         SettingsText {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: cell.sky ? WeatherStore.icon(cell.sky.code, true) : " "
-                            color: cell.selected ? Theme.accentText : Theme.accent
+                            color: cell.isToday ? Theme.accentText : Theme.accent
                             font.pixelSize: 20
                             font.family: Theme.fontIcon
                         }
@@ -116,7 +119,7 @@ Item {
                     SpanLines {
                         anchors.fill: parent
                         date: cell.date
-                        marked: cell.selected ? width : 0
+                        marked: cell.isToday || cell.selected ? width : 0
                     }
 
                     // A dot in the corner for appointments of this day alone
@@ -131,7 +134,7 @@ Item {
                         width: 5
                         height: 5
                         radius: 2.5
-                        color: cell.selected ? Theme.accentText : Theme.accent
+                        color: cell.isToday ? Theme.accentText : Theme.accent
                     }
 
                     MouseArea {

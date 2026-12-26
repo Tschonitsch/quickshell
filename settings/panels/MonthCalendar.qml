@@ -20,12 +20,13 @@ Rectangle {
     signal dayClicked(date day)
     readonly property int padding: 14
     property int months: 1
-    property real cellHeight: 30            // the dashboard fits it to its height
+    property int cellHeight: 30            // the dashboard fits it to its height
     // All but the weeks
     readonly property int frameHeight: months * (32 + 6 + 20) + (months - 1) * 6 + 2 * padding - 4
     readonly property var names: Qt.locale("en_US")
 
-    height: content.height + 2 * padding - 4
+    implicitHeight: content.height + 2 * padding - 4
+    height: implicitHeight
     radius: Theme.corner(20)
     color: Theme.surface
 
@@ -162,7 +163,9 @@ Rectangle {
                             SpanLines {
                                 anchors.fill: parent
                                 date: day.date
-                                marked: day.isToday ? Math.max(36, Math.min(day.width - 4, day.height - 4)) : 0
+                                // Dark inside today and inside the outline of the chosen day, whose
+                                // color the line would otherwise run into.
+                                marked: day.isToday || day.isSelected ? day.markSize : 0
                             }
 
                             // Appointments of this day alone are dots in the upper right

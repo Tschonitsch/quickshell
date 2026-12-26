@@ -26,7 +26,8 @@ Item {
         ClockPanel {
             id: clockCard
             width: parent.width
-            height: panel.wide ? Math.max(300, Math.min(width + 60, right.height - calendar.frameHeight - 6 * calendar.months * 28 - panel.gap))
+            height: panel.wide ? Math.floor(Math.max(300, Math.min(width + 60,
+                right.height - calendar.frameHeight - 6 * calendar.months * 28 - panel.gap)))
                 : 400
         }
 
@@ -34,8 +35,11 @@ Item {
             id: calendar
             width: parent.width
             months: 2
-            cellHeight: panel.wide ? Math.max(28, Math.min(48,
-                (right.height - clockCard.height - panel.gap - frameHeight) / (6 * months))) : 32
+            // Whole pixels, or the lines of the entries blur and seem to jump.
+            // What is left over goes below the last week.
+            readonly property real room: right.height - clockCard.height - panel.gap
+            cellHeight: panel.wide ? Math.max(28, Math.min(48, Math.floor((room - frameHeight) / (6 * months)))) : 32
+            height: panel.wide ? Math.max(room, frameHeight + 6 * months * cellHeight) : implicitHeight
             radius: entries.radius
             selected: panel.day
             onDayClicked: day => {

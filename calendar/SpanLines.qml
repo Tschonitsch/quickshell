@@ -36,16 +36,14 @@ Item {
             bottomRightRadius: topRightRadius
             color: modelData.lane === 0 ? Theme.accent : Theme.textMuted
 
-            // Stays visible on the accent background of the day.
+            // Stays visible on the accent background of the day. A little inside
+            // it, so the dark part has ends of its own and clears its corners.
             Rectangle {
-                x: Math.max(0, (lines.width - lines.marked) / 2 - line.x)
-                width: Math.max(0, Math.min(line.width, (lines.width + lines.marked) / 2 - line.x) - x)
+                readonly property real edge: (lines.width - lines.marked) / 2 + Theme.corner(6)
+                x: Math.max(0, edge - line.x)
+                width: Math.max(0, Math.min(line.width, lines.width - edge - line.x) - x)
                 height: parent.height
-                // Round where the line itself ends.
-                topLeftRadius: x === 0 ? line.topLeftRadius : 0
-                bottomLeftRadius: topLeftRadius
-                topRightRadius: x + width === line.width ? line.topRightRadius : 0
-                bottomRightRadius: topRightRadius
+                radius: Theme.corner(height / 2)
                 visible: lines.marked > 0
                 color: Theme.accentText
             }
