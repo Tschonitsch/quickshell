@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # install.sh
 # Installs this Quickshell config and, if wanted, the Hyprland, Matugen and Kitty
-# config that go with it. Every part is asked for on its own. Nothing is deleted:
-# what is already there is moved to ~/.config/backup-<date>/ first.
+# config that go with it. Every part is asked for on its own, and nothing happens
+# before the summary is confirmed. Nothing is deleted: what is already there is
+# moved to ~/.config/backup-<date>/ first.
 
 set -euo pipefail
 
@@ -19,12 +20,68 @@ needed=(hyprland quickshell matugen awww imagemagick python calcurse networkmana
 optional=(hyprsunset power-profiles-daemon ddcutil brightnessctl fastfetch github-cli
     kitty rmpc mpc ffmpeg lua)
 
+# ---------- Look ----------
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+    bold=$'\e[1m' dim=$'\e[2m' off=$'\e[0m'
+    accent=$'\e[36m' good=$'\e[32m' warn=$'\e[33m'
+else
+    bold="" dim="" off="" accent="" good="" warn=""
+fi
+
+line() {
+    printf '%s──────────────────────────────────────────────────────%s\n' "$dim" "$off"
+}
+
+header() {
+    if [[ -t 1 ]]; then clear; fi
+    printf '\n  %s%s▍ Quickshell Setup%s\n' "$bold" "$accent" "$off"
+    line
+}
+
+# Title and grey explanation of a question
+question() {
+    printf '  %s%s%s\n  %s%s%s\n\n' "$bold" "$1" "$off" "$dim" "$2" "$off"
+}
+
+note() {
+    printf '    %s%s%s\n' "$dim" "$1" "$off"
+}
+
+success() {
+    printf '  %s✓%s %s\n' "$good" "$off" "$1"
+}
+
+problem() {
+    printf '  %s✗ %s%s\n' "$warn" "$1" "$off"
+}
+
+# Runs a command and turns a spinner until it is finished.
+spin() {
+    local label="$1" pid frames="⠋⠙⠹⠸⠼⠴⠦⠧" i=0 result=0
+    shift
+    if [[ ! -t 1 ]]; then
+        "$@"
+        return
+    fi
+    "$@" &
+    pid=$!
+    while kill -0 "$pid" 2> /dev/null; do
+        printf '\r  %s%s%s %s' "$accent" "${frames:i++%8:1}" "$off" "$label"
+        sleep 0.08
+    done
+    wait "$pid" || result=$?
+    printf '\r\e[K'
+    return "$result"
+}
+
 # ---------- Questions ----------
-# Only "y" or "yes" means yes; just Enter keeps everything as it is.
+# Yes or no with one key. Just Enter means no.
 ask() {
-    local answer=""
-    read -r -p "$1 [y/N] " answer || true
-    [[ "$answer" =~ ^([yY]|[yY][eE][sS]|[jJ]|[jJ][aA])$ ]]
+    local key=""
+    printf '  %s %s[y/N]%s ' "$1" "$dim" "$off"
+    read -r -n 1 key || true
+    [[ -t 0 && -z "$key" ]] || printf '\n'
+    [[ "$key" == [yYjJ] ]]
 }
 
 # ---------- Backup ----------
@@ -34,7 +91,7 @@ keep() {
     [[ -e "$config/$name" || -L "$config/$name" ]] || return 0
     mkdir -p "$backup"
     mv "$config/$name" "$backup/$name"
-    echo "    Old $name moved to $backup/$name"
+    note "Old $name moved to the backup"
 }
 
 # ---------- Install ----------
@@ -43,14 +100,14 @@ keep() {
 install_part() {
     local name="$1" source="$2" temp
     if [[ -d "$config/$name" && "$(cd "$config/$name" && pwd -P)" == "$here" ]]; then
-        echo "    $name is the folder this script runs from, left as it is."
+        note "$name is the folder this script runs from, left as it is"
         done_parts+=("$name")
         return
     fi
     temp="$(mktemp -d "$config/.install-XXXXXX")"
-    if ! git clone --quiet "$source" "$temp/$name"; then
-        echo "    Could not download $name, nothing changed."
-        rm -rf "$temp"
+    if ! spin "Downloading $name" git clone --quiet "$source" "$temp/$name"; then
+        problem "Could not download $name, nothing changed"
+        rm -rf "${temp:?}"
         failed_parts+=("$name")
         return
     fi
@@ -61,7 +118,7 @@ install_part() {
     keep "$name"
     mv "$temp/$name" "$config/$name"
     rmdir "$temp"
-    echo "    $name installed."
+    success "$name"
     done_parts+=("$name")
 }
 
@@ -75,13 +132,13 @@ installed() {
 add_template() {
     local file="$config/matugen/config.toml"
     if [[ -f "$file" ]] && grep -q '^\[templates\.quickshell\]' "$file"; then
-        echo "    Your Matugen config already has it."
+        note "Your Matugen config already has the color template"
         return
     fi
     if [[ -e "$config/matugen" ]]; then
         mkdir -p "$backup"
         cp -a "$config/matugen" "$backup/matugen"
-        echo "    Copy of your Matugen config: $backup/matugen"
+        note "Copy of your Matugen config is in the backup"
     fi
     mkdir -p "$config/matugen/templates"
     cat > "$config/matugen/templates/quickshell.json" <<'EOF'
@@ -107,7 +164,7 @@ EOF
 input_path = "$config/matugen/templates/quickshell.json"
 output_path = "$config/quickshell/colors.json"
 EOF
-    echo "    Template added."
+    success "Color template"
 }
 
 # ---------- Start ----------
@@ -119,82 +176,146 @@ if ! command -v git > /dev/null; then
     echo "git is needed: sudo pacman -S git" >&2
     exit 1
 fi
+
+# ---------- Parts ----------
+ids=(quickshell hypr matugen kitty)
+titles=("Quickshell" "Hyprland" "Matugen" "Kitty")
+texts=("The shell: bar, panels, lock screen, settings"
+    "Made for the author's PC: check monitors and keyboard after"
+    "Colors from the wallpaper, also for other programs"
+    "Terminal config")
+chosen=(0 0 0 0)
+template=0 packages=0 extras=0 service=0
+
+count=${#ids[@]}
+for i in "${!ids[@]}"; do
+    header
+    printf '\n  '
+    for j in "${!ids[@]}"; do
+        if (( j < i )); then printf '%s●%s ' "$good" "$off"
+        elif (( j == i )); then printf '%s●%s ' "$accent" "$off"
+        else printf '%s○%s ' "$dim" "$off"; fi
+    done
+    printf ' %s%d of %d%s\n\n' "$dim" $((i + 1)) "$count" "$off"
+    question "${titles[i]}" "${texts[i]}"
+    if [[ -e "$config/${ids[i]}" ]]; then
+        printf '  %s! You have one already. It is moved to a backup.%s\n\n' "$warn" "$off"
+    fi
+    if ask "Install it?"; then
+        chosen[i]=1
+    fi
+done
+
+if (( chosen[0] && ! chosen[2] )); then
+    header
+    printf '\n'
+    question "Colors" "Without this template the colors of the shell never change"
+    if ask "Add it to your Matugen config?"; then template=1; fi
+fi
+
+if command -v pacman > /dev/null; then
+    header
+    printf '\n'
+    question "Packages" "With pacman, asks for your password"
+    if ask "Install the needed packages?"; then packages=1; fi
+    if ask "Also the optional ones (night light, power plans, brightness, ...)?"; then
+        extras=1
+        if ask "Turn on the service for the power plans?"; then service=1; fi
+    fi
+fi
+
+# ---------- Summary ----------
+# row <chosen> <title> <text if chosen> <text if not>
+row() {
+    if (( $1 )); then
+        printf '  %s✓%s %-15s %s%s%s\n' "$good" "$off" "$2" "$dim" "$3" "$off"
+    else
+        printf '  %s· %-15s %s%s\n' "$dim" "$2" "$4" "$off"
+    fi
+}
+
+header
+printf '\n  %sThis will happen%s\n\n' "$bold" "$off"
+for i in "${!ids[@]}"; do
+    info="new"
+    if [[ -e "$config/${ids[i]}" ]]; then info="old one goes to the backup"; fi
+    row "${chosen[i]}" "${titles[i]}" "$info" "left as it is"
+done
+if (( template )); then row 1 "Color template" "added to your Matugen config" ""; fi
+row "$packages" "Packages" "needed ones" "none"
+if (( extras )); then row 1 "Optional" "with pacman" ""; fi
+if (( service )); then row 1 "Power plans" "service turned on" ""; fi
+printf '\n'
+line
+
+if (( chosen[0] + chosen[1] + chosen[2] + chosen[3] + template + packages + extras == 0 )); then
+    printf '\n  Nothing chosen.\n\n'
+    exit 0
+fi
+if ! ask "Start now?"; then
+    printf '\n  Cancelled, nothing was changed.\n\n'
+    exit 0
+fi
+printf '\n'
+
+# ---------- Work ----------
 mkdir -p "$config"
-
-echo "Each part is asked for on its own. Existing configs are moved to"
-echo "$backup, nothing is deleted."
-echo
-
-if ask "Install the Quickshell config (the shell itself)?"; then
+if (( chosen[0] )); then
     if [[ -f "$here/shell.qml" && -d "$here/.git" ]]; then
         install_part quickshell "$here"
     else
         install_part quickshell "$github/quickshell.git"
     fi
 fi
-
-echo
-echo "The Hyprland config is made for the author's PC: monitors, keyboard layout"
-echo "and keybinds may not fit yours. Look at monitors.lua and hardware/ after."
-if ask "Install the Hyprland config?"; then
-    install_part hypr "$github/hypr.git"
+for i in 1 2 3; do
+    if (( chosen[i] )); then
+        install_part "${ids[i]}" "$github/${ids[i]}.git"
+    fi
+done
+# Not if the download of the shell failed.
+if (( template )) && installed quickshell; then
+    add_template
 fi
 
-echo
-echo "The Matugen config also colors other programs (Discord, Neovim, Steam and"
-echo "more) and writes into their folders."
-if ask "Install the Matugen config?"; then
-    install_part matugen "$github/matugen.git"
-fi
-
-echo
-if ask "Install the Kitty config?"; then
-    install_part kitty "$github/kitty.git"
-fi
-
-if installed quickshell && ! installed matugen; then
-    echo
-    if ask "Add the color template of the shell to your Matugen config? Without it the colors never change."; then
-        add_template
+if (( packages )); then
+    printf '\n  %sNeeded packages%s\n' "$bold" "$off"
+    if ! sudo pacman -S --needed "${needed[@]}"; then
+        problem "Packages were not installed"
+        failed_parts+=(packages)
     fi
 fi
-
-# ---------- Packages ----------
-if command -v pacman > /dev/null; then
-    echo
-    if ask "Install the needed packages with pacman? (asks for your password)"; then
-        sudo pacman -S --needed "${needed[@]}" || echo "Packages were not installed."
-    fi
-    echo
-    if ask "Also the optional ones (night light, power plans, brightness, ...)?"; then
-        if sudo pacman -S --needed "${optional[@]}"; then
-            if ask "Turn on the service for the power plans?"; then
-                sudo systemctl enable --now power-profiles-daemon || echo "Service not started."
-            fi
-        else
-            echo "Packages were not installed."
-        fi
+if (( extras )); then
+    printf '\n  %sOptional packages%s\n' "$bold" "$off"
+    if ! sudo pacman -S --needed "${optional[@]}"; then
+        problem "Packages were not installed"
+        failed_parts+=(optional-packages)
+    elif (( service )) && ! sudo systemctl enable --now power-profiles-daemon; then
+        problem "Service not started"
+        failed_parts+=(service)
     fi
 fi
 
 # ---------- Result ----------
-echo
-echo "Installed: ${done_parts[*]-nothing}"
+printf '\n'
+line
 if [[ ${#failed_parts[@]} -gt 0 ]]; then
-    echo "Failed: ${failed_parts[*]}"
+    printf '\n  %s%sFinished with problems:%s %s\n' "$bold" "$warn" "$off" "${failed_parts[*]}"
+else
+    printf '\n  %s%sDone.%s\n' "$bold" "$good" "$off"
 fi
 if [[ -d "$backup" ]]; then
-    echo "Your old configs are in $backup"
+    printf '  %sYour old configs are in %s%s\n' "$dim" "$backup" "$off"
 fi
 if installed quickshell; then
-    cat <<'EOF'
+    cat <<EOF
 
-Next steps:
-  1. Put pictures into ~/Pictures/Wallpapers
-  2. matugen image <picture>       creates the colors
-  3. quickshell                    starts the shell
-  4. qs ipc call bar open          shows the bar
-The setup of reminders and keybinds is described in the README.
+  ${bold}Next steps${off}
+    1. Put pictures into ~/Pictures/Wallpapers
+    2. matugen image <picture>       creates the colors
+    3. quickshell                    starts the shell
+    4. qs ipc call bar open          shows the bar
+  The setup of reminders and keybinds is described in the README.
 EOF
 fi
+printf '\n'
 [[ ${#failed_parts[@]} -eq 0 ]]
