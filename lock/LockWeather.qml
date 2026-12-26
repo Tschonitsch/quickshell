@@ -6,6 +6,7 @@ import qs
 import qs.lock
 import qs.settings.controls
 import qs.settings.panels
+import qs.config
 
 LockTile {
     id: tile
@@ -72,7 +73,7 @@ LockTile {
 
                 SettingsText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: hour.hours.time[hour.modelData]?.slice(11, 13) ?? ""
+                    text: hour.hours.time[hour.modelData] ? TimeText.hour(hour.hours.time[hour.modelData].slice(11, 13)) : ""
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSizeSmall
                 }

@@ -99,7 +99,7 @@ Rectangle {
             }
 
             SettingsButton {
-                text: "Until 7:00"
+                text: "Until " + TimeText.of(7, 0)
                 onClicked: NotificationService.dndUntilMorning()
             }
 

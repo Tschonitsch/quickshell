@@ -23,6 +23,8 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
   lyrics and a choice between several players; the second tab has the calendar,
   weather, appointments and notes to check off
 - **Calendar and notes** from calcurse, with reminders
+- **Night light** by hand or between two times of day, **power plans** on laptops
+  and all times in 24 or 12 hours
 - **Notifications:** popups, notification center with new and older ones in groups
   per app, replies and do not disturb with an end time
 - **Wallpaper switcher:** also creates the color scheme for the whole shell
@@ -41,7 +43,7 @@ Needed:
 
 ```bash
 sudo pacman -S --needed hyprland quickshell matugen awww imagemagick python calcurse \
-    networkmanager bluez upower pipewire-audio wireplumber libnotify wl-clipboard \
+    networkmanager bluez upower pipewire-audio wireplumber libnotify \
     polkit hyprpolkitagent iproute2 iputils procps-ng ttf-jetbrains-mono-nerd
 ```
 
@@ -56,7 +58,6 @@ sudo pacman -S --needed hyprland quickshell matugen awww imagemagick python calc
 | `upower` | batteries |
 | `pipewire-audio`, `wireplumber` | volume and the sound of notifications |
 | `libnotify` | messages of the shell and reminders |
-| `wl-clipboard` | clipboard history |
 | `polkit`, `hyprpolkitagent` | asks for the password, e.g. for system services |
 | `procps-ng` | list of processes |
 | `ttf-jetbrains-mono-nerd` | text and icons |
@@ -66,6 +67,8 @@ Optional, the rest works without them:
 | Package | Used for |
 | --- | --- |
 | `ddcutil` | brightness of external monitors |
+| `hyprsunset` | night light |
+| `power-profiles-daemon` | power plans in the battery panel |
 | `brightnessctl` | brightness of a laptop screen |
 | `fastfetch` | system info |
 | `github-cli` | GitHub activity, after signing in with `gh auth login` |
@@ -166,6 +169,7 @@ Bind these commands in Hyprland:
 | `qs ipc call settings page Keybinds` | settings window on this page |
 | `qs ipc call notifications dnd` | do not disturb |
 | `qs ipc call bar toggle` | show or hide the bar |
+| `qs ipc call nightlight toggle` | night light |
 | `quickshell --no-duplicate --path ~/.config/quickshell/lock.qml` | lock the screen |
 
 ## Online services

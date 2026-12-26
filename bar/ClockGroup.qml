@@ -6,6 +6,7 @@
 import QtQuick
 import Quickshell
 import qs
+import qs.config
 
 BarButton {
     id: group
@@ -31,7 +32,7 @@ BarButton {
         id: time
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -3        // room for the handle
-        text: Qt.formatDateTime(clock.date, "HH:mm")
+        text: TimeText.time(clock.date)
         color: Theme.text
         renderType: Text.NativeRendering
         font.pixelSize: Theme.fontSizeNormal + 3

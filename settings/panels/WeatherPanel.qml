@@ -7,6 +7,7 @@ import Quickshell
 import qs
 import qs.settings.controls
 import qs.settings.panels
+import qs.config
 
 Column {
     id: panel
@@ -241,8 +242,8 @@ Column {
 
                 SettingsText {
                     anchors.right: parent.right
-                    text: panel.weather ? "Sun " + panel.weather.daily.sunrise[panel.day].slice(11)
-                        + " – " + panel.weather.daily.sunset[panel.day].slice(11) : ""
+                    text: panel.weather ? "Sun " + TimeText.fromText(panel.weather.daily.sunrise[panel.day].slice(11))
+                        + " – " + TimeText.fromText(panel.weather.daily.sunset[panel.day].slice(11)) : ""
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSizeSmall
                 }
@@ -373,7 +374,7 @@ Column {
             SettingsText {
                 leftPadding: 12
                 topPadding: 6
-                text: "Open-Meteo.com · updated " + Qt.formatDateTime(WeatherStore.updated, "HH:mm")
+                text: "Open-Meteo.com · updated " + TimeText.time(WeatherStore.updated)
                     + (WeatherStore.automatic ? " · place from your IP address" : "")
                 color: Theme.textMuted
                 font.pixelSize: 10

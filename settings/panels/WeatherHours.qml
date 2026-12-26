@@ -5,6 +5,7 @@ import QtQuick
 import qs
 import qs.settings.controls
 import qs.settings.panels
+import qs.config
 
 Item {
     id: chart
@@ -81,7 +82,7 @@ Item {
                 visible: hour.labeled
                 y: 4
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: String(hour.index).padStart(2, "0")
+                text: TimeText.hour(hour.index)
                 color: hour.isNow ? Theme.accent : Theme.textMuted
                 font.pixelSize: 10
             }

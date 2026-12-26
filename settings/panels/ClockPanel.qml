@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs
 import qs.settings.panels
+import qs.config
 
 Item {
     id: panel
@@ -90,7 +91,7 @@ Item {
         const known = offsets[city.zone] !== undefined;
         const ahead = known ? offsets[city.zone] + now.getTimezoneOffset() : 0;
         const there = new Date(now.getTime() + ahead * 60000);
-        const time = known ? Qt.formatDateTime(there, "HH:mm") : "--:--";
+        const time = known ? TimeText.time(there) : "--:--";
         return {
             name: city.name, lat: city.lat, lon: city.lon,
             label: city.name + " " + time
@@ -129,7 +130,7 @@ Item {
             y: 14
 
             Text {
-                text: Qt.formatDateTime(seconds.date, "HH:mm:ss")
+                text: TimeText.withSeconds(seconds.date)
                 color: Theme.accent
                 font.family: Theme.fontMono
                 font.pixelSize: 34

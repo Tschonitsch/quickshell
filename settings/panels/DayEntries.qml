@@ -7,6 +7,7 @@ import Quickshell
 import qs
 import qs.calendar
 import qs.settings.controls
+import qs.config
 
 Rectangle {
     id: card
@@ -143,7 +144,8 @@ Rectangle {
                 EntryRow {
                     required property var modelData
                     width: rows.width
-                    label: modelData.time !== "" ? modelData.time + (modelData.end !== "" ? "–" + modelData.end : "") : "All day"
+                    label: modelData.time !== "" ? TimeText.fromText(modelData.time)
+                        + (modelData.end !== "" ? "–" + TimeText.fromText(modelData.end) : "") : "All day"
                     text: modelData.text
                     repeats: modelData.repeats
                     draft: modelData.repeats || modelData.time === "" ? modelData.text : modelData.time

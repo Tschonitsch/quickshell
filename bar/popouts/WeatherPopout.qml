@@ -7,6 +7,7 @@ import qs
 import qs.bar.popouts
 import qs.settings.controls
 import qs.settings.panels
+import qs.config
 
 Column {
     id: page
@@ -64,7 +65,7 @@ Column {
             id: place
             width: parent.width - 100
             elide: Text.ElideRight
-            text: (WeatherStore.place?.name ?? "") + " · " + Qt.formatDateTime(WeatherStore.updated, "HH:mm")
+            text: (WeatherStore.place?.name ?? "") + " · " + TimeText.time(WeatherStore.updated)
         }
 
         SettingsText {
@@ -133,7 +134,7 @@ Column {
                     label: "Rain",
                     value: (page.weather.hourly.precipitation_probability[page.peak] ?? 0) + "%",
                     note: (page.weather.hourly.precipitation_probability[page.peak] ?? 0) > 0
-                        ? "at " + page.weather.hourly.time[page.peak].slice(11) : "next 24 hours"
+                        ? "at " + TimeText.fromText(page.weather.hourly.time[page.peak].slice(11)) : "next 24 hours"
                 },
                 {
                     icon: "\udb81\udd9d",
@@ -144,8 +145,8 @@ Column {
                 {
                     icon: "\uf185",
                     label: "Sun",
-                    value: page.weather.daily.sunset[0].slice(11),
-                    note: "up " + page.weather.daily.sunrise[0].slice(11)
+                    value: TimeText.fromText(page.weather.daily.sunset[0].slice(11)),
+                    note: "up " + TimeText.fromText(page.weather.daily.sunrise[0].slice(11))
                 }
             ] : []
 
@@ -219,7 +220,7 @@ Column {
 
                         Label {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: hour.index === 0 ? "Now" : hour.hourly.time[hour.index].slice(11, 13)
+                            text: hour.index === 0 ? "Now" : TimeText.hour(hour.hourly.time[hour.index].slice(11, 13))
                             color: hour.index === 0 ? Theme.text : Theme.textMuted
                         }
 

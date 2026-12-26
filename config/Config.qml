@@ -18,6 +18,7 @@ Singleton {
     readonly property alias weather: adapter.weather
     readonly property alias appearance: adapter.appearance
     readonly property alias lock: adapter.lock
+    readonly property alias nightLight: adapter.nightLight
 
     FileView {
         id: file
@@ -45,6 +46,8 @@ Singleton {
                 property int fontSize: 13
                 // "square", "small", "medium" or "round"
                 property string corners: "round"
+                // Times as 2:05 PM instead of 14:05
+                property bool hour12: false
             }
 
             // ---------- Notifications ----------
@@ -88,6 +91,19 @@ Singleton {
                 property int minutes: 0
                 // Not while a program keeps the screen awake
                 property bool waitForVideos: true
+            }
+
+            // ---------- Night Light ----------
+            property JsonObject nightLight: JsonObject {
+                property bool scheduled: false
+                // Minutes since midnight
+                property int from: 1260             // 21:00
+                property int to: 420                // 07:00
+                property int strength: 55           // 0 to 100
+                // Set by the button: -1 follows the times, 0 off, 1 on. It holds
+                // until the times would switch anyway.
+                property int forced: -1
+                property bool forcedInTimes: false
             }
 
             // ---------- Weather ----------

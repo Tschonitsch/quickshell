@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs
 import qs.settings.controls
+import qs.config
 
 Item {
     id: graph
@@ -133,7 +134,7 @@ Item {
                     text: {
                         const ago = (graph.slots.length - 1 - mouse.slot) / (graph.slots.length - 1);
                         const time = new Date(Date.now() - ago * graph.days * 86400000);
-                        return time.toLocaleString(Qt.locale("en_US"), "ddd HH:mm") + " · " + Math.round(mouse.value ?? 0) + "%";
+                        return time.toLocaleDateString(Qt.locale("en_US"), "ddd") + " " + TimeText.time(time) + " · " + Math.round(mouse.value ?? 0) + "%";
                     }
                     font.pixelSize: Theme.fontSizeSmall
                 }

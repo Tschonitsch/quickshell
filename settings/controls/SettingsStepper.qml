@@ -22,7 +22,7 @@ Row {
     }
 
     Text {
-        width: 52
+        width: Math.max(52, implicitWidth)
         height: 32
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

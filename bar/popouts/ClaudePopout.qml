@@ -6,6 +6,7 @@ import qs
 import qs.settings.panels
 import qs.bar
 import qs.bar.popouts
+import qs.config
 
 PopoutPage {
     id: page
@@ -46,7 +47,7 @@ PopoutPage {
 
             BarText {
                 visible: limit.modelData.resets !== ""
-                text: "Resets " + limit.modelData.resets
+                text: "Resets " + TimeText.inside(limit.modelData.resets)
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSizeSmall
             }
@@ -55,6 +56,6 @@ PopoutPage {
 
     PopoutRow {
         label: ClaudeUsage.error !== "" ? "Could not refresh" : "Updated"
-        value: Qt.formatTime(ClaudeUsage.updated, "HH:mm")
+        value: TimeText.time(ClaudeUsage.updated)
     }
 }

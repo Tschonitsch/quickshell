@@ -288,11 +288,11 @@ Scope {
                                 root.bluetoothRequested();
                             }
                         }
-                    }
 
-                    BatteryText {
-                        height: parent.height
-                        popouts: detailsPanel
+                        BatteryText {
+                            height: parent.height
+                            popouts: detailsPanel
+                        }
                     }
                 }
 

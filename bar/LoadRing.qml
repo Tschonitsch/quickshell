@@ -16,8 +16,9 @@ Item {
     property real iconOffset: 0         // from the middle, positive is down
     readonly property real radius: (width - thickness) / 2
 
-    // Glides to the new value
-    property real shown: Math.max(0, Math.min(1, fraction))
+    // Glides to the new value. In steps of 2 %, which the eye does not tell apart:
+    // the load changes all the time and each change would draw the bar anew.
+    property real shown: Math.round(Math.max(0, Math.min(1, fraction)) * 50) / 50
     Behavior on shown {
         NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
     }

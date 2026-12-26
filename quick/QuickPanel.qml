@@ -29,7 +29,7 @@ Item {
 
     readonly property int padding: 16
     readonly property int gap: 10
-    readonly property real tileWidth: (width - 2 * padding - 2 * gap) / 3
+    readonly property real tileWidth: Math.floor((width - 2 * padding - 2 * gap) / 3)     // whole, so three fit
     implicitWidth: 420
 
     // ---------- Microphone ----------
@@ -116,8 +116,8 @@ Item {
                     onPageRequested: page => panel.pageRequested(page)
                 }
 
-                Grid {
-                    columns: 3
+                Flow {
+                    width: parent.width
                     spacing: panel.gap
 
                     // ---------- Game Mode ----------
@@ -203,6 +203,16 @@ Item {
                         icon: "\uf013"
                         label: "Settings"
                         onClicked: panel.settingsRequested()
+                    }
+
+                    // ---------- Night Light ----------
+                    // Over the whole width, so no tile stands alone in its row.
+                    QuickTile {
+                        width: parent.width
+                        icon: "\uf0eb"
+                        label: NightLight.error !== "" ? "Night light failed" : "Night light"
+                        on: NightLight.active
+                        onClicked: NightLight.toggle()
                     }
 
                     HoverGlide {}

@@ -6,6 +6,7 @@ import Quickshell
 import qs
 import qs.settings.controls
 import qs.settings.panels
+import qs.config
 
 Item {
     id: header
@@ -44,7 +45,7 @@ Item {
         x: 4
 
         SettingsText {
-            text: Qt.formatDateTime(clock.date, "HH:mm")
+            text: TimeText.time(clock.date)
             color: Theme.accent
             font.pixelSize: 44
             font.weight: Font.Bold

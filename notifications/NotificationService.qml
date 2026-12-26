@@ -167,7 +167,7 @@ Singleton {
             return "On, no limit";
         const end = new Date(dndUntil);
         return (end.toDateString() === clock.date.toDateString() ? "Until " : "Until tomorrow, ")
-            + Qt.formatTime(end, "HH:mm");
+            + TimeText.time(end);
     }
 
     function setDnd(on, until = 0) {

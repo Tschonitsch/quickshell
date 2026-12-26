@@ -216,6 +216,19 @@ def remove(hash_):
 
 
 # ---------- Remind ----------
+def clock(text):
+    """"14:05" in the time format of the shell, see config.json."""
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "..", "config.json")) as file:
+            half = json.load(file)["appearance"]["hour12"]
+    except (OSError, ValueError, KeyError):
+        half = False
+    if not half:
+        return text
+    hours, minutes = map(int, text.split(":"))
+    return f"{hours % 12 or 12}:{minutes:02} {'AM' if hours < 12 else 'PM'}"
+
+
 def remind():
     now = datetime.datetime.now()
     form = SEP.join(["%(start:%Y-%m-%d %H:%M)", "%(end:%H:%M)", "%m"]) + "\n"
@@ -235,7 +248,8 @@ def remind():
             break
         minutes = max(1, round((start - now).total_seconds() / 60))
         subprocess.run(["notify-send", "-a", "Calendar", "-i", "x-office-calendar", "--", text,
-                        f"In {minutes} minute{'s' * (minutes != 1)}, {start:%H:%M}–{end}"], timeout=10)
+                        f"In {minutes} minute{'s' * (minutes != 1)}, {clock(start.strftime('%H:%M'))}–{clock(end)}"],
+                       timeout=10)
 
 
 if __name__ == "__main__":

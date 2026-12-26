@@ -45,6 +45,10 @@ ShellRoot {
     // The same, it counts from the start.
     readonly property var screenTime: ScreenTime
 
+    // ---------- Night Light ----------
+    // The same, its times count from the start.
+    readonly property var nightLight: NightLight
+
     // ---------- Window Corners ----------
     WindowCorners {}
 

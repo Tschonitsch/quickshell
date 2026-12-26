@@ -13,6 +13,7 @@ import qs.bar
 import qs.bar.popouts
 import qs.launcher
 import qs.settings.controls
+import qs.config
 
 Item {
     id: page
@@ -72,7 +73,7 @@ Item {
     function moment(time) {
         const date = new Date(time);
         const today = date.toDateString() === new Date().toDateString();
-        return Qt.formatDateTime(date, today ? "HH:mm" : "d MMM, HH:mm");
+        return (today ? "" : Qt.formatDateTime(date, "d MMM") + ", ") + TimeText.time(date);
     }
 
     function since(id) {

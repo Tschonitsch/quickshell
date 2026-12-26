@@ -66,6 +66,15 @@ Singleton {
             content: Component { AppearancePanel {} }
         },
 
+        // ---------- Night Light ----------
+        SettingsPage {
+            title: "Night Light"
+            icon: "\uf0eb"
+            keywords: "blue light filter warm colors temperature schedule eyes nachtlicht blaufilter nachtmodus augen uhrzeit stärke"
+            group: "Desktop"
+            content: Component { NightLightPanel {} }
+        },
+
         // ---------- Notifications ----------
         SettingsPage {
             title: "Notifications"

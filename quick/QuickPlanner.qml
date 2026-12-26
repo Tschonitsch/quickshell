@@ -8,6 +8,7 @@ import qs
 import qs.calendar
 import qs.settings.controls
 import qs.settings.panels
+import qs.config
 
 Item {
     id: planner
@@ -250,7 +251,8 @@ Item {
                             required property var modelData
                             width: appointments.width
                             label: modelData.time !== ""
-                                ? modelData.time + (modelData.end !== "" ? "–" + modelData.end : "") : "All day"
+                                ? TimeText.fromText(modelData.time)
+                                    + (modelData.end !== "" ? "–" + TimeText.fromText(modelData.end) : "") : "All day"
                             text: modelData.text
                             repeats: modelData.repeats
                             draft: modelData.repeats || modelData.time === "" ? modelData.text : modelData.time

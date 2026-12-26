@@ -51,6 +51,22 @@ Column {
         }
     }
 
+    // ---------- Clock ----------
+    SettingsCard {
+        title: "Clock"
+
+        SettingsRow {
+            label: "Time format"
+            description: "For every clock and time shown in the shell."
+
+            SettingsChoice {
+                options: [{ label: "24 hours", value: false }, { label: "12 hours", value: true }]
+                value: Config.appearance.hour12
+                onSelected: value => Config.appearance.hour12 = value
+            }
+        }
+    }
+
     // ---------- Game Mode ----------
     SettingsCard {
         title: "Game Mode"

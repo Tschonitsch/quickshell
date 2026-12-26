@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import qs
+import qs.config
 
 Item {
     id: login
@@ -32,7 +33,7 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(clock.date, "HH:mm")
+            text: TimeText.time(clock.date)
             color: Theme.accent
             font.family: Theme.fontMono
             font.pixelSize: 116

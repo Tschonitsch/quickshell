@@ -3,15 +3,21 @@
 
 import QtQuick
 import Quickshell.Services.UPower
+import qs
+import qs.bar
 import qs.bar.popouts
+import qs.quick
+import qs.settings.controls
 import qs.settings.panels
 
 PopoutPage {
     id: page
     property var battery: null
+    readonly property bool draining: PowerPlans.demo || UPower.onBattery
+    Component.onCompleted: PowerPlans.refresh()
 
     // ---------- Values from UPower ----------
-    readonly property real seconds: UPower.onBattery
+    readonly property real seconds: page.draining
         ? battery?.timeToEmpty ?? 0 : battery?.timeToFull ?? 0
     readonly property real power: Math.abs(battery?.changeRate ?? 0)
     readonly property real capacity: battery?.energyCapacity ?? 0
@@ -24,7 +30,41 @@ PopoutPage {
         supply: UPower.devices.values.find(device => device.isLaptopBattery)?.nativePath ?? ""
     }
 
-    title: "Battery"
+    title: PowerPlans.demo ? "Battery (demo)" : "Battery"
+
+    // ---------- Power Plan ----------
+    BarText {
+        text: "Power plan"
+        color: Theme.textMuted
+    }
+
+    Row {
+        id: tiles
+        visible: PowerPlans.usable
+        spacing: 8
+
+        Repeater {
+            model: PowerPlans.list
+
+            QuickTile {
+                required property var modelData
+                width: (page.width - (PowerPlans.list.length - 1) * tiles.spacing) / PowerPlans.list.length
+                icon: modelData.icon
+                label: modelData.name
+                on: PowerPlans.current === modelData.profile
+                onClicked: PowerPlans.set(modelData.profile)
+            }
+        }
+
+        HoverGlide {}
+    }
+
+    BarText {
+        visible: !PowerPlans.usable
+        width: parent.width
+        text: "Needs power-profiles-daemon"
+        color: Theme.textMuted
+    }
 
     // ---------- Charge ----------
     PopoutRow {
@@ -41,14 +81,14 @@ PopoutPage {
 
     PopoutRow {
         icon: "\udb80\udd50"
-        label: UPower.onBattery ? "Remaining" : "Full in"
+        label: page.draining ? "Remaining" : "Full in"
         value: page.seconds > 0 ? BatteryInfo.duration(page.seconds) : ""
     }
 
     // ---------- Power ----------
     PopoutRow {
         icon: "\udb80\ude41"
-        label: UPower.onBattery ? "Power draw" : "Charge rate"
+        label: page.draining ? "Power draw" : "Charge rate"
         value: page.power >= 0.05 ? page.power.toFixed(1) + " W" : ""
     }
 

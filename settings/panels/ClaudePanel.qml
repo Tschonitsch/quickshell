@@ -7,6 +7,7 @@ import Quickshell.Io
 import qs
 import qs.settings.controls
 import qs.settings.panels
+import qs.config
 
 Column {
     id: panel
@@ -110,7 +111,7 @@ Column {
 
                 SettingsText {
                     visible: limit.modelData.resets !== ""
-                    text: "Resets " + limit.modelData.resets
+                    text: "Resets " + TimeText.inside(limit.modelData.resets)
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSizeSmall
                 }
@@ -124,7 +125,7 @@ Column {
             SettingsText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: ClaudeUsage.error || (panel.limits.length > 0
-                    ? "Updated " + Qt.formatDateTime(ClaudeUsage.updated, "HH:mm") : "Loading…")
+                    ? "Updated " + TimeText.time(ClaudeUsage.updated) : "Loading…")
                 color: ClaudeUsage.error ? Theme.error : Theme.textMuted
                 font.pixelSize: Theme.fontSizeSmall
             }
