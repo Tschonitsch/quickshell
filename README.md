@@ -7,6 +7,17 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 > Claude (Anthropic). I only gave the prompts and said what I wanted. Expect
 > bugs, and read the code before you use it. No warranty of any kind.
 
+## Screenshots
+
+<p align="center">
+  <a href="gallery/panel.md"><img src="screenshots/panel.png" height="520" alt="Left panel"></a>
+</p>
+<p align="center">
+  <a href="gallery/panel.md"><b>Click through all screenshots ▶</b></a>
+</p>
+
+The names, addresses, times of use and music in the pictures are made up.
+
 ## Features
 
 ### Bar
