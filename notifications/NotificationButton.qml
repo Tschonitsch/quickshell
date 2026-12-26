@@ -13,7 +13,7 @@ Rectangle {
     width: Math.min(label.implicitWidth + 28, maxWidth)
     height: 32
     radius: Theme.corner(height / 2)
-    color: mouse.containsMouse ? Theme.accent : Theme.surfaceHi
+    color: mouse.containsMouse ? Theme.hovered(Theme.surfaceHi) : Theme.surfaceHi
 
     Behavior on color {
         ColorAnimation { duration: Theme.animMed }
@@ -31,7 +31,7 @@ Rectangle {
         text: button.text
         textFormat: Text.PlainText
         elide: Text.ElideRight
-        color: mouse.containsMouse ? Theme.accentText : Theme.text
+        color: Theme.text
         font.family: Theme.fontMono
         font.pixelSize: Theme.fontSizeSmall
         font.weight: Font.DemiBold

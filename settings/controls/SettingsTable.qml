@@ -121,7 +121,7 @@ Item {
             width: list.width
             height: table.rowHeight
             radius: Theme.corner(height / 2)
-            color: selected || mouse.containsMouse ? Theme.surfaceHi : "transparent"
+            color: selected ? Theme.surfaceHi : mouse.containsMouse ? Theme.hovered(Theme.surface) : "transparent"
             border.width: selected ? 1 : 0
             border.color: Theme.accent
 

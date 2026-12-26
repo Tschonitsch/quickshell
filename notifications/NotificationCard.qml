@@ -4,9 +4,10 @@
 // inside a NotificationGroup, which already shows the app.
 //
 //   Click on a popup   -> opened(), it moves to the center
-//   Click in the center -> default action of the app, then close
+//   Click in the center -> show the app, the notification stays
 //   Click on a button  -> that action, then close
 //   Click on the x     -> just close
+// In the center the x is a strip at the right edge, which widens under the mouse.
 
 import QtQuick
 import Quickshell
@@ -24,6 +25,8 @@ Rectangle {
     property int defaultTimeout: 5000   // ms, if the app does not set one
     property bool autoExpire: false     // true = emits expired() after its timeout
     property bool grouped: false
+    property bool opensGroup: false     // a click emits opened() instead
+    property bool ownStrip: true        // false if the group around it has the strip
     signal expired()
     signal opened()
     signal typingStarted()
@@ -58,15 +61,12 @@ Rectangle {
     }
 
     // ---------- Actions ----------
-    function run(action, fromCard = false) {
+    function run(action) {
         const target = card.notif;
         if (!target)
             return;
         if (action)
             action.invoke();
-        // A copy has no action left, but its app can still be shown.
-        else if (target.kept && fromCard)
-            NotificationInfo.focusApp(target);
         if (!action || !target.resident)
             target.dismiss();
     }
@@ -99,7 +99,14 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: card.grouped ? card.run(card.defaultAction, true) : card.opened()
+        // Only the x removes. The default action of the app is not invoked, since
+        // that would close the notification as well.
+        onClicked: {
+            if (!card.grouped || card.opensGroup)
+                card.opened();
+            else if (card.notif)
+                NotificationInfo.focusApp(card.notif);
+        }
     }
 
     // ---------- App Icon ----------
@@ -145,6 +152,7 @@ Rectangle {
             right: parent.right
             margins: card.padding
             leftMargin: card.grouped ? 16 : 12
+            rightMargin: !card.grouped ? card.padding : card.opensGroup ? 12 : 52    // room for the strip
         }
         spacing: 4
 
@@ -156,7 +164,7 @@ Rectangle {
             Text {
                 anchors {
                     left: parent.left
-                    right: closeButton.left
+                    right: card.grouped ? parent.right : closeButton.left
                     rightMargin: 8
                     verticalCenter: parent.verticalCenter
                 }
@@ -172,6 +180,7 @@ Rectangle {
             // ---------- Close Button ----------
             Rectangle {
                 id: closeButton
+                visible: !card.grouped
                 anchors {
                     right: parent.right
                     rightMargin: -4
@@ -180,7 +189,7 @@ Rectangle {
                 width: 24
                 height: 24
                 radius: Theme.corner(12)
-                color: closeMouse.containsMouse ? Theme.accent : Theme.surfaceHi
+                color: closeMouse.containsMouse ? Theme.hovered(Theme.surfaceHi) : Theme.surfaceHi
                 opacity: hover.hovered ? 1 : 0
 
                 Behavior on opacity {
@@ -193,7 +202,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: "\uf00d"
-                    color: closeMouse.containsMouse ? Theme.accentText : Theme.text
+                    color: Theme.text
                     font.family: Theme.fontIcon
                     font.pixelSize: Theme.fontSizeSmall
                 }
@@ -374,5 +383,19 @@ Rectangle {
                 onClicked: card.sendReply()
             }
         }
+    }
+
+    // ---------- Remove Strip ----------
+    // Last, so it is above the area that opens the notification.
+    RemoveStrip {
+        visible: card.grouped && !card.opensGroup && card.ownStrip
+        anchors {
+            top: parent.top
+            bottom: parent.bottom
+            right: parent.right
+        }
+        wide: hover.hovered
+        corner: card.radius
+        onClicked: card.run(null)
     }
 }

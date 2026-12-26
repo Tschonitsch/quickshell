@@ -1,7 +1,8 @@
 // QuickPanel.qml
 // Content of the quick menu in two tabs. The first has time and weather,
 // switches, sliders, the media player, which gets the remaining height, and the
-// power buttons, the second calendar, notes and clipboard, see QuickPlanner.qml.
+// power buttons, the second the week
+// with weather, appointments and notes, see QuickPlanner.qml.
 // Add a setting: another QuickTile in the grid.
 
 import QtQuick
@@ -9,6 +10,7 @@ import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import qs
+import qs.settings.controls
 import qs.bar
 import qs.bar.popouts
 import qs.config
@@ -47,7 +49,7 @@ Item {
     TabBar {
         id: tabBar
         x: panel.padding
-        y: panel.padding - 6
+        y: panel.padding
         width: parent.width - 2 * panel.padding
         tabs: panel.tabs
         icons: ["\uf1de", "\uf073"]     // sliders, calendar
@@ -95,7 +97,6 @@ Item {
     Component {
         id: planner
         QuickPlanner {
-            onCloseRequested: panel.closeRequested()
             onDashboardRequested: panel.pageRequested("Dashboard")
         }
     }
@@ -203,6 +204,8 @@ Item {
                         label: "Settings"
                         onClicked: panel.settingsRequested()
                     }
+
+                    HoverGlide {}
                 }
 
                 // ---------- Sliders ----------

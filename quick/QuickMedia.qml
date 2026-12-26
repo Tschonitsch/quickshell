@@ -208,6 +208,7 @@ Rectangle {
         spacing: 10
 
         SettingsButton {
+            glides: true
             anchors.verticalCenter: parent.verticalCenter
             text: "\uf048"
             enabled: card.player?.canGoPrevious ?? false
@@ -215,6 +216,7 @@ Rectangle {
         }
 
         SettingsButton {
+            glides: true
             width: 72
             height: 42
             selected: true
@@ -224,11 +226,14 @@ Rectangle {
         }
 
         SettingsButton {
+            glides: true
             anchors.verticalCenter: parent.verticalCenter
             text: "\uf051"
             enabled: card.player?.canGoNext ?? false
             onClicked: card.player.next()
         }
+
+        HoverGlide {}
     }
 
     // ---------- Lyrics ----------

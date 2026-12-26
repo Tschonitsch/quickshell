@@ -53,6 +53,7 @@ Singleton {
 
     function toggleTodo(hash) { change(["toggle-todo", hash]); }
     function remove(hash) { change(["remove", hash]); }
+    function edit(hash, old, text) { change(["edit", hash, old, text]); }
 
     // ---------- Change ----------
     // One after the other, all of them write the same files.

@@ -22,6 +22,22 @@ Item {
     // Asks the service at most every 15 minutes, see WeatherStore.qml.
     Component.onCompleted: WeatherStore.refresh()
 
+    // ---------- Under the Mouse ----------
+    Repeater {
+        model: [{ item: time, over: timeHover.hovered }, { item: sky, over: skyHover.hovered }]
+
+        Rectangle {
+            required property var modelData
+            x: modelData.item.x - 8
+            y: modelData.item.y - 2
+            width: modelData.item.width + 16
+            height: modelData.item.height + 4
+            radius: Theme.corner(16)
+            color: Theme.surface
+            visible: modelData.over
+        }
+    }
+
     // ---------- Time ----------
     Column {
         id: time
@@ -43,12 +59,14 @@ Item {
             onTapped: header.pageRequested("Calendar")
         }
         HoverHandler {
+            id: timeHover
             cursorShape: Qt.PointingHandCursor
         }
     }
 
     // ---------- Weather ----------
     Column {
+        id: sky
         visible: header.weather !== null
         anchors {
             right: parent.right
@@ -88,6 +106,7 @@ Item {
             onTapped: header.pageRequested("Weather")
         }
         HoverHandler {
+            id: skyHover
             cursorShape: Qt.PointingHandCursor
         }
     }

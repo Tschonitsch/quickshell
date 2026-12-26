@@ -53,7 +53,7 @@ Column {
                 width: list.width
                 height: 34
                 radius: Theme.corner(12)
-                color: current ? Theme.accent : mouse.containsMouse ? Theme.surface : "transparent"
+                color: current ? Theme.accent : mouse.containsMouse ? Theme.hovered(Theme.surfaceHi) : "transparent"
 
                 SettingsText {
                     anchors.verticalCenter: parent.verticalCenter

@@ -265,6 +265,8 @@ Rectangle {
                                         onClicked: view.showPage(modelData)
                                     }
                                 }
+
+                                HoverGlide {}
                             }
                         }
                     }

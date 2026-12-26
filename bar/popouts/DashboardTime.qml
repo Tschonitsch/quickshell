@@ -46,11 +46,11 @@ Item {
     readonly property real total: parts.reduce((sum, entry) => sum + entry.seconds, 0)
     readonly property real longest: Math.max(1, ...parts.map(entry => entry.seconds))
 
-    // The accent color, then others that are as bright and go well with it
+    // Only colors of the theme: the accent color, then step by step closer to the
+    // background. Smaller steps on light themes, so the text stays readable.
     function ink(index) {
-        const light = Theme.accent.hslLightness;
-        return [Theme.accent, Qt.hsla(0.69, 0.3, light * 0.75, 1), Qt.hsla(0.46, 0.35, light * 0.72, 1),
-            Qt.hsla(0.08, 0.5, light * 0.8, 1), Theme.textMuted][index];
+        const step = Theme.bg.hslLightness < 0.5 ? 0.12 : 0.09;
+        return Qt.tint(Theme.accent, Qt.alpha(Theme.bg, index * step));
     }
 
     // "2h 04m", at first "42s"

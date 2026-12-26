@@ -15,7 +15,8 @@ Rectangle {
 
     height: 60
     radius: Theme.corner(20)
-    color: on ? Theme.accent : mouse.containsMouse ? Theme.surfaceHi : Theme.surface
+    readonly property color base: on ? Theme.accent : Theme.surface
+    color: base
     opacity: enabled ? 1 : 0.5
 
     Behavior on color {

@@ -122,7 +122,7 @@ Rectangle {
                         width: 36
                         height: parent.height - 2
                         radius: Theme.corner(12)
-                        color: day.isToday ? Theme.accent : dayMouse.containsMouse ? Theme.surfaceHi : "transparent"
+                        color: day.isToday ? Theme.accent : dayMouse.containsMouse ? Theme.hovered(Theme.surface) : "transparent"
                         border.width: day.isSelected && !day.isToday ? 2 : 0
                         border.color: Theme.accent
                     }

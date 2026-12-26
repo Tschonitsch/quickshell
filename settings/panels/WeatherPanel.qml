@@ -291,7 +291,7 @@ Column {
                     width: dayList.width
                     height: 30
                     radius: Theme.corner(14)
-                    color: chosen ? Theme.accent : dayMouse.containsMouse ? Theme.surfaceHi : "transparent"
+                    color: chosen ? Theme.accent : dayMouse.containsMouse ? Theme.hovered(Theme.surface) : "transparent"
 
                     SettingsText {
                         x: 12

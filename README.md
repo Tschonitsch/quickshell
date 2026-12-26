@@ -21,7 +21,7 @@ My desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).
 - **Launcher:** starts apps; type `<` to search the settings pages instead
 - **Quick settings** with sliders for volume and brightness and a media player with
   lyrics and a choice between several players; the second tab has the calendar,
-  notes to check off and clipboard history
+  weather, appointments and notes to check off
 - **Calendar and notes** from calcurse, with reminders
 - **Notifications:** popups, notification center with new and older ones in groups
   per app, replies and do not disturb with an end time
@@ -150,7 +150,7 @@ A picture saved as `~/.face` is shown on the lock screen.
 `colors.json` and `config.json` (personal settings) are created on your computer
 and are not part of this repository. The screen time, your GitHub activity and the
 Claude limits are saved in `~/.local/state/quickshell`. The screen time is kept for
-60 days and never leaves your computer.
+7 days and never leaves your computer.
 
 ## Keybinds
 

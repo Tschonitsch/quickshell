@@ -14,7 +14,7 @@ Rectangle {
 
     height: 40
     radius: Theme.corner(height / 2)
-    color: selected ? Theme.accent : mouse.containsMouse ? Theme.surfaceHi : "transparent"
+    color: selected ? Theme.accent : "transparent"
 
     Behavior on color {
         ColorAnimation { duration: Theme.animMed }

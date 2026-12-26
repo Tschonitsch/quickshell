@@ -51,7 +51,7 @@ Item {
     TabBar {
         id: tabBar
         x: view.padding
-        y: view.padding - 6
+        y: view.padding
         width: parent.width - 2 * view.padding
         tabs: ["Inbox", "Earlier"]
         icons: ["\uf0f3", "\uf1da"]       // bell, history
@@ -78,6 +78,7 @@ Item {
 
         // ---------- Number ----------
         Item {
+            visible: view.shown.length > 0
             width: parent.width
             height: number.height
 
@@ -160,6 +161,8 @@ Item {
                         notif.dismiss();
                 }
             }
+
+            HoverGlide {}
         }
 
         // ---------- Do Not Disturb ----------
@@ -221,23 +224,11 @@ Item {
     }
 
     // ---------- Nothing ----------
-    Column {
-        anchors.centerIn: list
+    NotificationQuiet {
+        anchors.fill: list
         visible: view.shown.length === 0
-        spacing: 12
-
-        SettingsText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: "\uf0f3"
-            color: Theme.surfaceHi
-            font.family: Theme.fontIcon
-            font.pixelSize: 64
-        }
-
-        SettingsText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: view.tab === 0 ? "Nothing new" : "Nothing older than an hour"
-            color: Theme.textMuted
-        }
+        subtitle: view.tab === 1 ? "Nothing older than an hour"
+            : NotificationStats.total === 0 ? "No messages yet today"
+            : NotificationStats.total + (NotificationStats.total === 1 ? " message today" : " messages today")
     }
 }

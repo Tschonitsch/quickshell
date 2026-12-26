@@ -9,8 +9,10 @@ import qs.settings.panels
 Item {
     id: chart
     property var week: null             // all hours of the week, see WeatherStore.qml
-    property int day: 0                 // 0 is today
-    property int currentHour: -1        // on the first day, earlier ones are dimmed
+    property int day: 0                 // counted from the first day of "week"
+    property int today: 0
+    property int every: 1               // where it is narrow, only every so many hours are labeled
+    property int currentHour: -1        // today, earlier ones are dimmed
     readonly property int first: day * 24
     readonly property real step: width / 24
     readonly property var temperatures: week?.temperature_2m.slice(first, first + 24) ?? []
@@ -60,11 +62,12 @@ Item {
             id: hour
             required property int index
             readonly property int at: chart.first + index
-            readonly property bool isNow: chart.day === 0 && index === chart.currentHour
+            readonly property bool isNow: chart.day === chart.today && index === chart.currentHour
+            readonly property bool labeled: index % chart.every === 0
             x: index * chart.step
             width: chart.step
             height: chart.height
-            opacity: chart.day === 0 && index < chart.currentHour ? 0.45 : 1
+            opacity: chart.day < chart.today || chart.day === chart.today && index < chart.currentHour ? 0.45 : 1
 
             Rectangle {
                 visible: hour.isNow
@@ -75,6 +78,7 @@ Item {
             }
 
             SettingsText {
+                visible: hour.labeled
                 y: 4
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: String(hour.index).padStart(2, "0")
@@ -83,6 +87,7 @@ Item {
             }
 
             SettingsText {
+                visible: hour.labeled
                 y: 17
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: WeatherStore.icon(chart.week.weather_code[hour.at], chart.week.is_day[hour.at] === 1)
@@ -92,6 +97,7 @@ Item {
             }
 
             SettingsText {
+                visible: hour.labeled
                 y: chart.pointY(chart.temperatures[hour.index]) - 17
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Math.round(chart.temperatures[hour.index]) + "°"

@@ -18,7 +18,7 @@ Singleton {
     // ---------- State ----------
     property var days: ({})             // "2026-12-25" -> { appId: { name, seconds } }
     property var openSince: ({})        // appId -> start of its process in ms
-    readonly property int keptDays: 60
+    readonly property int keptDays: 7     // today and the six days before
 
     readonly property var window: ToplevelManager.activeToplevel
     readonly property string appId: window?.appId ?? ""
@@ -94,7 +94,8 @@ Singleton {
             const day = Object.assign({}, days[key]);
             day[countedId] = { name: countedName, seconds: (day[countedId]?.seconds ?? 0) + seconds };
             const all = Object.assign({}, days, { [key]: day });
-            for (const old of Object.keys(all).sort().slice(0, -keptDays))
+            const oldest = dayKey(new Date(new Date(now).setDate(new Date(now).getDate() - keptDays + 1)));
+            for (const old of Object.keys(all).filter(other => other < oldest))
                 delete all[old];
             days = all;
             file.setText(JSON.stringify(all) + "\n");

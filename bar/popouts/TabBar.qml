@@ -4,6 +4,7 @@
 
 import QtQuick
 import qs
+import qs.settings.controls
 import qs.bar
 
 Item {
@@ -35,24 +36,10 @@ Item {
                 width: bar.cellWidth
                 height: bar.height
 
-                // ---------- Hover ----------
-                Rectangle {
-                    anchors.centerIn: names
-                    width: names.width + 48
-                    height: names.height + 8
-                    radius: Theme.corner(16)
-                    color: Theme.surfaceHi
-                    opacity: mouse.containsMouse && bar.tab !== button.index ? 0.6 : 0
-
-                    Behavior on opacity {
-                        NumberAnimation { duration: Theme.animMed }
-                    }
-                }
-
                 Column {
                     id: names
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: 2
+                    y: 8                // room above it inside the hover light
                     spacing: 2
 
                     BarText {
@@ -88,6 +75,11 @@ Item {
                     onClicked: bar.selected(button.modelData)
                 }
             }
+        }
+
+        HoverGlide {
+            inset: 4
+            round: Theme.corner(16)
         }
     }
 

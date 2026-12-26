@@ -1,5 +1,6 @@
 // SettingsButton.qml
 // Pill button. "selected" keeps it highlighted, e.g. inside SettingsChoice.
+// Under the mouse it gets a little lighter.
 
 import QtQuick
 import qs
@@ -8,14 +9,16 @@ Rectangle {
     id: button
     property string text
     property bool selected: false
+    property bool glides: false         // a HoverGlide shows the mouse instead
     property string fontFamily: Theme.fontMono
     signal clicked()
-    readonly property bool lit: enabled && (selected || mouse.containsMouse)
+    readonly property bool lit: enabled && selected
+    readonly property color base: lit ? Theme.accent : Theme.surfaceHi
 
     width: Math.max(label.implicitWidth + 28, height)
     height: 32
     radius: Theme.corner(height / 2)
-    color: lit ? Theme.accent : Theme.surfaceHi
+    color: enabled && !glides && mouse.containsMouse ? Theme.hovered(base) : base
     opacity: enabled ? 1 : 0.4
 
     Behavior on color {

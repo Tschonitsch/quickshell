@@ -37,6 +37,11 @@ Singleton {
     readonly property color error:        Colors.error
     readonly property color errorBright:  Colors.errorBright
 
+    // Under the mouse every button gets a little lighter (darker on light themes).
+    function hovered(color) {
+        return Qt.tint(color, Qt.alpha(text, 0.26));
+    }
+
     // ---- Geometry ----
     readonly property int barHeight:  32
     readonly property int radius:     6

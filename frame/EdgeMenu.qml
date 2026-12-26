@@ -83,6 +83,56 @@ Scope {
         interval: menu.reopenPause
     }
 
+    // ---------- Close on Outside Click ----------
+    // A transparent window over every monitor, with a hole where the menu is.
+    // A focus grab of Hyprland would do the same, but with it the mouse gets
+    // lost in the menu and nothing lights up under it.
+    Variants {
+        model: menu.active && menu.keyboard ? Quickshell.screens : []
+
+        PanelWindow {
+            id: outside
+            required property var modelData
+            readonly property var page: loader.item
+            readonly property bool here: modelData === menu.targetScreen && !!page
+
+            screen: modelData
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "quickshell-" + menu.name + "-outside"
+            WlrLayershell.layer: menu.layer
+
+            mask: Region {
+                width: outside.width
+                height: outside.height
+
+                Region {
+                    readonly property real across: outside.here ? outside.page.implicitWidth : 0
+                    readonly property real down: outside.here ? outside.page.implicitHeight : 0
+                    intersection: Intersection.Subtract
+                    x: menu.edge === "left" ? 0 : menu.edge === "right" ? outside.width - across
+                        : (outside.width - across) / 2
+                    y: menu.edge === "bottom" ? outside.height - down
+                        : menu.topMargin >= 0 ? menu.topMargin : (outside.height - down) / 2
+                    width: across
+                    height: down
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onPressed: menu.close()
+            }
+        }
+    }
+
     // ---------- Window ----------
     LazyLoader {
         id: loader
@@ -126,6 +176,23 @@ Scope {
                 contentHeight: pageLoader.implicitHeight
                 onClosed: menu.unload()
 
+                // ---------- Close on Leave ----------
+                // Inside the panel: an item on top of it would keep the mouse
+                // from the buttons, which then do not light up.
+                HoverHandler {
+                    id: hover
+                    parent: surface      // the whole panel, up to the screen edge
+                    readonly property bool leaving: menu.closeOnLeave && !hovered
+
+                    function check() {
+                        if (leaving)
+                            leaveTimer.restart();
+                        else
+                            leaveTimer.stop();
+                    }
+                    onLeavingChanged: check()
+                }
+
                 Loader {
                     id: pageLoader
                     anchors.fill: parent
@@ -140,48 +207,10 @@ Scope {
                 onActivated: menu.close()
             }
 
-            // ---------- Close on Leave ----------
-            Item {
-                anchors.fill: parent
-
-                HoverHandler {
-                    id: hover
-                    readonly property bool leaving: menu.closeOnLeave && !hovered
-
-                    function check() {
-                        if (leaving)
-                            leaveTimer.restart();
-                        else
-                            leaveTimer.stop();
-                    }
-                    onLeavingChanged: check()
-                }
-            }
-
             Timer {
                 id: leaveTimer
                 interval: menu.leaveDelay
                 onTriggered: menu.close()
-            }
-
-            // ---------- Close on Outside Click ----------
-            // Starts a moment later: taking over the keyboard moves the focus,
-            // which would end the grab and close the menu right away.
-            // Also when it is opened again while it is closing.
-            Timer {
-                id: grabDelay
-                property bool done: false
-                readonly property bool wanted: menu.keyboard && menu.active
-                interval: 150
-                running: wanted
-                onWantedChanged: done = false
-                onTriggered: done = true
-            }
-
-            HyprlandFocusGrab {
-                windows: [window]
-                active: grabDelay.done && grabDelay.wanted
-                onCleared: menu.close()
             }
         }
     }

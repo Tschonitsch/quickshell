@@ -16,6 +16,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Services.Notifications
 import qs.config
+import qs.notifications
 
 Singleton {
     id: root
@@ -298,6 +299,10 @@ Singleton {
             // Carried over from before a reload: already known, do not pop up again.
             if (notif.lastGeneration)
                 return;
+
+            // Transient ones only confirm something, they are no messages.
+            if (!notif.transient)
+                NotificationStats.record(notif);
 
             // Store arrival data and drop entries of dismissed notifications.
             const info = {};

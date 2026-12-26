@@ -6,6 +6,7 @@
 import QtQuick
 import Quickshell
 import qs
+import qs.settings.controls
 import qs.hypr
 import qs.quick
 
@@ -77,5 +78,7 @@ Item {
                 }
             }
         }
+
+        HoverGlide {}
     }
 }

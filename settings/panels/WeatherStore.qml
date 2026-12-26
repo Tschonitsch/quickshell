@@ -21,7 +21,9 @@ Singleton {
     readonly property bool automatic: !Config.weather.place?.name
     property var place: null            // { name, latitude, longitude }
     // Answer of open-meteo.com. "hourly" are the next 24 hours, "week" all hours
-    // of the seven days, beginning today at midnight.
+    // of the seven days, beginning today at midnight. "all" are the daily values
+    // including the past days of the week, "daily" begins today. "allHours"
+    // goes with "all".
     property var weather: null
     property date updated: new Date(0)
     property bool loading: false
@@ -105,14 +107,23 @@ Singleton {
                 + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m"
                 + "&hourly=temperature_2m,weather_code,precipitation_probability,is_day"
                 + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
-                + "&timezone=auto&forecast_days=7",
+                + "&timezone=auto&forecast_days=7&past_days=6",
                 answer => {
                     if (current !== run)
                         return;
                     if (!answer.current || !answer.hourly || !answer.daily)
                         return fail("The weather service sent an unexpected answer");
                     place = found;
-                    answer.week = answer.hourly;
+                    // The past days are only for "all".
+                    const today = Math.max(0, answer.daily.time.indexOf(answer.current.time.slice(0, 10)));
+                    answer.all = answer.daily;
+                    answer.daily = {};
+                    for (const name in answer.all)
+                        answer.daily[name] = answer.all[name].slice(today);
+                    answer.allHours = answer.hourly;
+                    answer.week = {};
+                    for (const name in answer.hourly)
+                        answer.week[name] = answer.hourly[name].slice(today * 24);
                     answer.hourly = nextHours(answer.week, answer.current.time);
                     weather = answer;
                     updated = new Date();

@@ -1,51 +1,416 @@
 // QuickPlanner.qml
-// Second tab of the quick menu: calendar, the appointments of the chosen day
-// with the notes, the clipboard and a button for the dashboard.
+// Second tab of the quick menu: this week with its weather, the appointments of
+// the chosen day, the notes to check off and a button for the dashboard.
 
 import QtQuick
-import qs.quick
+import Quickshell
+import qs
+import qs.calendar
 import qs.settings.controls
 import qs.settings.panels
 
 Item {
     id: planner
-    signal closeRequested()
     signal dashboardRequested()
     readonly property int gap: 14
-    property date day: new Date()
+    readonly property var names: Qt.locale("en_US")
 
-    MonthCalendar {
-        id: calendar
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+
+    // ---------- Week ----------
+    // Always at noon, so daylight saving never moves a date to another day.
+    readonly property date today: new Date(clock.date.getFullYear(), clock.date.getMonth(), clock.date.getDate(), 12)
+    readonly property var week: {
+        const monday = today.getDate() - (today.getDay() + 6) % 7;
+        return [0, 1, 2, 3, 4, 5, 6].map(index => new Date(today.getFullYear(), today.getMonth(), monday + index, 12));
+    }
+    property int chosen: (new Date().getDay() + 6) % 7     // 0 is Monday
+    readonly property date day: week[chosen]
+    readonly property var entries: Calcurse.on(day)
+    property bool help: false            // how to type, opened with the question mark
+
+    // ---------- Weather ----------
+    readonly property var weather: WeatherStore.weather
+
+    Component.onCompleted: WeatherStore.refresh(false)
+
+    // Forecast of a day, null if there is none
+    function forecast(date) {
+        const days = weather?.all;
+        const index = days ? days.time.indexOf(Calcurse.key(date)) : -1;
+        return index < 0 ? null : {
+            code: days.weather_code[index],
+            high: Math.round(days.temperature_2m_max[index]) + "°",
+            low: Math.round(days.temperature_2m_min[index]) + "°"
+        };
+    }
+
+    // ---------- Days ----------
+    Rectangle {
+        radius: Theme.corner(20)
+        color: Theme.surface
+        id: strip
         width: parent.width
-        wheel: true
-        selected: planner.day
-        onDayClicked: day => {
-            planner.day = day;
-            entries.focusInput();
+        height: 104
+
+        Row {
+            id: days
+            anchors {
+                fill: parent
+                margins: 6
+            }
+
+            Repeater {
+                model: 7
+
+                Rectangle {
+                    id: cell
+                    required property int index
+                    readonly property date date: planner.week[index]
+                    readonly property var sky: planner.forecast(date)
+                    readonly property bool selected: planner.chosen === index
+                    readonly property color ink: selected ? Theme.accentText : Theme.text
+                    width: days.width / 7
+                    height: days.height
+                    radius: Theme.corner(15)
+                    color: selected ? Theme.accent : "transparent"
+
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 2
+
+                        SettingsText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: planner.names.dayName(cell.date.getDay(), Locale.ShortFormat)
+                            color: cell.ink
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+
+                        SettingsText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: cell.date.getDate()
+                            color: cell.ink
+                            font.weight: Font.Bold
+                        }
+
+                        SettingsText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: cell.sky ? WeatherStore.icon(cell.sky.code, true) : " "
+                            color: cell.selected ? Theme.accentText : Theme.accent
+                            font.pixelSize: 20
+                            font.family: Theme.fontIcon
+                        }
+
+                        SettingsText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: cell.sky?.high ?? "–"
+                            color: cell.ink
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+                    }
+
+                    // A dot for days with appointments
+                    Rectangle {
+                        anchors {
+                            horizontalCenter: parent.horizontalCenter
+                            bottom: parent.bottom
+                            bottomMargin: 2
+                        }
+                        visible: Calcurse.on(cell.date).length > 0
+                        width: 4
+                        height: 4
+                        radius: 2
+                        color: cell.selected ? Theme.accentText : Theme.accent
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: planner.chosen = cell.index
+                    }
+                }
+            }
+
+            HoverGlide {}
         }
     }
 
-    DayEntries {
-        id: entries
+    // ---------- Chosen Day and Notes ----------
+    Flickable {
         anchors {
-            top: calendar.bottom
+            top: strip.bottom
             topMargin: planner.gap
-        }
-        width: parent.width
-        height: Math.round((dashboard.y - y - 2 * planner.gap) * 0.55)
-        radius: calendar.radius
-        day: planner.day
-    }
-
-    QuickClipboard {
-        anchors {
-            top: entries.bottom
-            topMargin: planner.gap
-            bottom: dashboard.top
+            bottom: guide.visible ? guide.top : input.top
             bottomMargin: planner.gap
         }
         width: parent.width
-        onCopied: planner.closeRequested()
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        contentHeight: content.height
+
+        Column {
+            id: content
+            width: parent.width
+            spacing: planner.gap
+
+            Rectangle {
+                radius: Theme.corner(20)
+                color: Theme.surface
+                width: parent.width
+                height: appointments.height + 24
+
+                Column {
+                    id: appointments
+                    x: 12
+                    y: 12
+                    width: parent.width - 24
+                    spacing: 6
+
+                    Item {
+                        id: head
+                        readonly property var sky: planner.forecast(planner.day)
+                        readonly property bool now: planner.day.getTime() === planner.today.getTime()
+                            && !!planner.weather
+                        readonly property int code: now ? planner.weather.current.weather_code : sky?.code ?? 0
+                        width: parent.width
+                        height: 52
+
+                        SettingsText {
+                            id: symbol
+                            x: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: head.sky !== null
+                            text: head.sky ? WeatherStore.icon(head.code,
+                                !head.now || planner.weather.current.is_day === 1) : ""
+                            font.pixelSize: 40
+                            font.family: Theme.fontIcon
+                            color: Theme.accent
+                        }
+
+                        SettingsText {
+                            id: degrees
+                            anchors {
+                                left: symbol.visible ? symbol.right : parent.left
+                                leftMargin: symbol.visible ? 12 : 6
+                                verticalCenter: parent.verticalCenter
+                            }
+                            visible: head.sky !== null
+                            text: head.now ? Math.round(planner.weather.current.temperature_2m) + "°"
+                                : head.sky?.high ?? ""
+                            color: Theme.accent
+                            font.pixelSize: 30
+                            font.weight: Font.Bold
+                        }
+
+                        Column {
+                            anchors {
+                                left: degrees.visible ? degrees.right : parent.left
+                                leftMargin: degrees.visible ? 14 : 6
+                                right: parent.right
+                                verticalCenter: parent.verticalCenter
+                            }
+
+                            SettingsText {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                text: planner.names.toString(planner.day, "dddd, d MMMM")
+                                font.weight: Font.Bold
+                            }
+
+                            SettingsText {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                text: head.sky ? WeatherStore.describe(head.code) + " · ↑ " + head.sky.high
+                                        + " ↓ " + head.sky.low
+                                    : WeatherStore.error || "No weather for this day"
+                                color: Theme.textMuted
+                                font.pixelSize: Theme.fontSizeSmall
+                            }
+                        }
+                    }
+
+                    // The hours of the day, as on the weather page of the dashboard
+                    WeatherHours {
+                        visible: head.sky !== null
+                        width: parent.width
+                        every: 2
+                        week: planner.weather?.allHours ?? null
+                        day: planner.weather?.all.time.indexOf(Calcurse.key(planner.day)) ?? 0
+                        today: planner.weather?.all.time.indexOf(Calcurse.key(planner.today)) ?? 0
+                        currentHour: planner.weather ? Number(planner.weather.current.time.slice(11, 13)) : -1
+                    }
+
+                    Repeater {
+                        model: planner.entries
+
+                        EntryRow {
+                            required property var modelData
+                            width: appointments.width
+                            label: modelData.time !== ""
+                                ? modelData.time + (modelData.end !== "" ? "–" + modelData.end : "") : "All day"
+                            text: modelData.text
+                            repeats: modelData.repeats
+                            draft: modelData.repeats || modelData.time === "" ? modelData.text : modelData.time
+                                + (modelData.end !== "" ? "-" + modelData.end : "") + " " + modelData.text
+                            onEdited: text => Calcurse.edit(modelData.hash, modelData.text, text)
+                            onRemoved: Calcurse.remove(modelData.hash)
+                        }
+                    }
+
+                    SettingsText {
+                        visible: planner.entries.length === 0
+                        x: 10
+                        text: "No appointments"
+                        color: Theme.textMuted
+                    }
+                }
+            }
+
+            Rectangle {
+                radius: Theme.corner(20)
+                color: Theme.surface
+                width: parent.width
+                height: notes.height + 24
+
+                Column {
+                    id: notes
+                    x: 12
+                    y: 12
+                    width: parent.width - 24
+                    spacing: 2
+
+                    SettingsText {
+                        x: 8
+                        text: "To do"
+                        color: Theme.accent
+                        font.weight: Font.Bold
+                    }
+
+                    Repeater {
+                        model: Calcurse.todos
+
+                        EntryRow {
+                            required property var modelData
+                            width: notes.width
+                            checkable: true
+                            text: modelData.text
+                            done: modelData.done
+                            onToggled: Calcurse.toggleTodo(modelData.hash)
+                            onEdited: text => Calcurse.edit(modelData.hash, modelData.text, text)
+                            onRemoved: Calcurse.remove(modelData.hash)
+                        }
+                    }
+
+                    SettingsText {
+                        visible: Calcurse.todos.length === 0
+                        x: 8
+                        text: "Nothing to do"
+                        color: Theme.textMuted
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------- Help ----------
+    // The same examples as in the card of the dashboard, see DayEntries.qml
+    Rectangle {
+        id: guide
+        visible: planner.help
+        anchors {
+            bottom: input.top
+            bottomMargin: planner.gap
+        }
+        width: parent.width
+        height: examples.height + 24
+        radius: Theme.corner(20)
+        color: Theme.surface
+
+        Column {
+            id: examples
+            x: 20
+            y: 12
+            width: parent.width - 40
+            spacing: 8
+
+            Repeater {
+                model: [
+                    ["- Buy milk", "to check off: click its circle when done"],
+                    ["9:30 Dentist", "at a time, takes one hour"],
+                    ["9:30-10:15 Dentist", "with an end"],
+                    ["Holiday", "the whole day"]
+                ]
+
+                Row {
+                    id: example
+                    required property var modelData
+                    spacing: 12
+
+                    SettingsText {
+                        width: 150
+                        text: example.modelData[0]
+                        color: Theme.accent
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+
+                    SettingsText {
+                        width: examples.width - 162
+                        wrapMode: Text.Wrap
+                        text: example.modelData[1]
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------- New ----------
+    // An appointment goes to the chosen day, "- text" becomes a note.
+    EntryInput {
+        id: input
+        anchors {
+            bottom: dashboard.top
+            bottomMargin: planner.gap
+        }
+        width: parent.width - helpButton.width - 8
+        placeholder: "Add something, ? shows how"
+        onAdded: text => {
+            planner.help = false;
+            Calcurse.addTyped(planner.day, text);
+        }
+    }
+
+    // Colored only while the help is open.
+    Rectangle {
+        id: helpButton
+        anchors {
+            right: parent.right
+            verticalCenter: input.verticalCenter
+        }
+        width: input.height
+        height: input.height
+        radius: Theme.corner(height / 2)
+        readonly property color base: planner.help ? Theme.accent : Theme.surfaceHi
+        color: helpMouse.containsMouse ? Theme.hovered(base) : base
+
+        SettingsText {
+            anchors.centerIn: parent
+            text: "?"
+            color: planner.help ? Theme.accentText : Theme.text
+            font.weight: Font.DemiBold
+        }
+
+        MouseArea {
+            id: helpMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: planner.help = !planner.help
+        }
     }
 
     // ---------- Dashboard ----------

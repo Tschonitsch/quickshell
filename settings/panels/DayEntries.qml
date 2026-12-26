@@ -146,6 +146,9 @@ Rectangle {
                     label: modelData.time !== "" ? modelData.time + (modelData.end !== "" ? "–" + modelData.end : "") : "All day"
                     text: modelData.text
                     repeats: modelData.repeats
+                    draft: modelData.repeats || modelData.time === "" ? modelData.text : modelData.time
+                        + (modelData.end !== "" ? "-" + modelData.end : "") + " " + modelData.text
+                    onEdited: text => Calcurse.edit(modelData.hash, modelData.text, text)
                     onRemoved: Calcurse.remove(modelData.hash)
                 }
             }
@@ -160,6 +163,7 @@ Rectangle {
                     text: modelData.text
                     done: modelData.done
                     onToggled: Calcurse.toggleTodo(modelData.hash)
+                    onEdited: text => Calcurse.edit(modelData.hash, modelData.text, text)
                     onRemoved: Calcurse.remove(modelData.hash)
                 }
             }

@@ -5,6 +5,7 @@
   add DAY TEXT             "9:30 Dentist", "9:30-10:15 Dentist" or "Holiday"
   add-todo TEXT
   toggle-todo HASH
+  edit HASH OLD NEW        new text, for a single appointment also a new time
   remove HASH              appointment, event or note; a repeated one as a whole
   remind                   notification for the next appointment, run by the
                            daemon of calcurse (notification.command)
@@ -122,19 +123,28 @@ def tell_daemon():
         pass        # not running
 
 
+def timed(day, text):
+    """Start, end and text of "9:30 Dentist", None if it begins with no time."""
+    match = re.match(r"\s*(\d{1,2}):(\d\d)(?:\s*[-–]\s*(\d{1,2}):(\d\d))?\s+(\S.*)", text)
+    if not match:
+        return None
+    hour, minute, end_hour, end_minute, text = match.groups()
+    if max(int(hour), int(end_hour or 0)) > 23 or max(int(minute), int(end_minute or 0)) > 59:
+        raise ValueError("There is no such time")
+    start = datetime.datetime.combine(day, datetime.time(int(hour), int(minute)))
+    end = start + datetime.timedelta(hours=1)
+    if end_hour:
+        end = datetime.datetime.combine(day, datetime.time(int(end_hour), int(end_minute)))
+        if end <= start:
+            end += datetime.timedelta(days=1)
+    return start, end, text
+
+
 def add(day, text):
     day = datetime.date.fromisoformat(day)
-    match = re.match(r"\s*(\d{1,2}):(\d\d)(?:\s*[-–]\s*(\d{1,2}):(\d\d))?\s+(\S.*)", text)
-    if match:
-        hour, minute, end_hour, end_minute, text = match.groups()
-        if max(int(hour), int(end_hour or 0)) > 23 or max(int(minute), int(end_minute or 0)) > 59:
-            raise ValueError("There is no such time")
-        start = datetime.datetime.combine(day, datetime.time(int(hour), int(minute)))
-        end = start + datetime.timedelta(hours=1)
-        if end_hour:
-            end = datetime.datetime.combine(day, datetime.time(int(end_hour), int(end_minute)))
-            if end <= start:
-                end += datetime.timedelta(days=1)
+    found = timed(day, text)
+    if found:
+        start, end, text = found
         line = f"{start:%m/%d/%Y @ %H:%M} -> {end:%m/%d/%Y @ %H:%M}|{clean(text)}"
     else:
         line = f"{day:%m/%d/%Y} [1] {clean(text)}"
@@ -161,6 +171,43 @@ def toggle_todo(hash_):
         return lines
 
     rewrite("todo", change)
+
+
+def edit(hash_, old, new):
+    """Changes the line in place, so repetition and attached note stay."""
+    for name, kind in (("todo", "todo"), ("apts", "cal")):
+        wanted = calcurse("--read-only", "-G", "--filter-type", kind,
+                          "--filter-hash", hash_).split("\n")[0]
+        if wanted:
+            break
+    if not wanted or not wanted.endswith(old):
+        raise RuntimeError("Entry not found")
+    head = wanted[:len(wanted) - len(old)]
+
+    # Only a single one can get another time.
+    date = re.match(r"(\d\d/\d\d/\d{4}) (@ (\d\d:\d\d) -> \S+ @ (\d\d:\d\d)|\[\d+\])", head)
+    found = None
+    if name == "apts" and date and "{" not in head:
+        day = datetime.datetime.strptime(date[1], "%m/%d/%Y").date()
+        found = timed(day, new)
+    if found:
+        start, end, new = found
+        # Unchanged times keep the old ones, which may span several days.
+        if (f"{start:%H:%M}", f"{end:%H:%M}") != (date[3], date[4]):
+            rest = head[date.end():]
+            if not date[3]:
+                rest = rest.strip() + " |" if rest.strip() else "|"
+            head = f"{start:%m/%d/%Y @ %H:%M} -> {end:%m/%d/%Y @ %H:%M}{rest}"
+    if not clean(new):
+        return
+
+    def change(lines):
+        if wanted not in lines:
+            raise RuntimeError("Entry not found")
+        lines[lines.index(wanted)] = head + clean(new)
+        return lines
+
+    rewrite(name, change)
 
 
 def remove(hash_):
@@ -194,6 +241,7 @@ def remind():
 if __name__ == "__main__":
     try:
         {"list": show, "add": add, "add-todo": add_todo, "toggle-todo": toggle_todo,
+         "edit": edit,
          "remove": remove, "remind": remind}[sys.argv[1]](*sys.argv[2:])
     except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as problem:
         sys.exit(str(problem))
