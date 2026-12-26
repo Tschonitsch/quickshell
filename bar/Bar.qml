@@ -75,6 +75,9 @@ Scope {
             color: "transparent"
             WlrLayershell.namespace: "quickshell-bar"
             WlrLayershell.layer: WlrLayer.Top
+            // Only while the mouse is over a panel that reacts to keys
+            WlrLayershell.keyboardFocus: detailsPanel.wantsKeys
+                ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             // ---------- Slide In and Out ----------
             // Hyprland's own layer animation is off for this namespace, see
@@ -221,25 +224,41 @@ Scope {
                     anchors.rightMargin: root.sidePadding - 6
                     height: parent.height
 
-                    WeatherButton {
+                    // Without the rings the weather gets a background, and Claude
+                    // shares the one of the load.
+                    BarGroup {
                         height: parent.height
-                        popouts: detailsPanel
-                        onSettingsRequested: {
-                            detailsPanel.close();
-                            root.pageRequested("Weather");
+                        backed: !Config.bar.rings
+
+                        WeatherButton {
+                            height: parent.height
+                            popouts: detailsPanel
+                            onSettingsRequested: {
+                                detailsPanel.close();
+                                root.pageRequested("Weather");
+                            }
                         }
                     }
 
-                    ClaudeButton {
-                        height: parent.height
-                        popouts: detailsPanel
-                        onClicked: root.pageRequested("Claude")
-                    }
-
-                    Item { width: 8; height: 1 }
+                    Item { width: Config.bar.rings ? 0 : 8; height: 1 }
 
                     BarGroup {
                         height: parent.height
+                        skip: Config.bar.rings && claude.visible ? claude.width + gap.width : 0
+
+                        ClaudeButton {
+                            id: claude
+                            height: parent.height
+                            popouts: detailsPanel
+                            onClicked: root.pageRequested("Claude")
+                        }
+
+                        Item {
+                            id: gap
+                            visible: Config.bar.rings && claude.visible
+                            width: 8
+                            height: 1
+                        }
 
                         Repeater {
                             model: [

@@ -20,20 +20,12 @@ EdgeMenu {
     signal pageRequested(string page)     // title of a settings page
     signal wallpaperRequested()
 
-    // ---------- Height ----------
-    // From below the bar to the frame at the bottom. The gap leaves room for the
-    // curves of the frame and of the menu itself.
-    readonly property int gap: 40
-    readonly property int upper: (Config.bar.enabled ? 42 : Theme.frameWidth) + gap
-    readonly property int panelHeight:
-        (targetScreen?.height ?? 1080) - upper - gap - Theme.frameWidth
-
     // Finds the monitors before the first opening, which takes a moment.
     readonly property var brightness: BrightnessService
 
     name: "quick"
     edge: "left"
-    topMargin: upper - Theme.frameRadius       // its own curve is part of the window
+    belowBar: true
     layer: WlrLayer.Top
 
     content: Component {

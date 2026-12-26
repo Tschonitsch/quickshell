@@ -5,6 +5,7 @@
 
 import QtQuick
 import qs
+import qs.config
 
 Item {
     id: button
@@ -45,6 +46,9 @@ Item {
         fraction: button.ringFraction
         color: label.color
         opacity: label.opacity
+        bare: !Config.bar.rings
+        implicitWidth: bare ? 18 : 24
+        iconSize: bare ? Theme.fontSizeBar + 3 : 12
     }
 
     TextMetrics {

@@ -112,4 +112,9 @@ SettingsCard {
         slots: card.history?.slots ?? []
         color: card.ink
     }
+
+    // ---------- Warnings ----------
+    BatteryRules {
+        device: card.laptop ? "laptop" : BatteryGuard.keyOf(card.device)
+    }
 }

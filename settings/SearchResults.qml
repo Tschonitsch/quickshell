@@ -28,6 +28,7 @@ ListView {
         required property int index
         readonly property bool selected: ListView.isCurrentItem
         readonly property var page: SettingsRegistry.pages[modelData.page]
+        readonly property var leaf: SettingsRegistry.leavesOf(page)[modelData.part]
 
         width: list.width
         height: 58
@@ -40,7 +41,7 @@ ListView {
             width: 24
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignHCenter
-            text: result.page.icon
+            text: result.leaf.icon
             color: Theme.accent
             font.family: Theme.fontIcon
             font.pixelSize: Theme.fontSizeXL
@@ -65,7 +66,9 @@ ListView {
             SettingsText {
                 width: parent.width
                 elide: Text.ElideRight
-                text: [[result.page.group, result.page.title, result.modelData.section]
+                text: [[result.page.group, result.page.title,
+                        result.leaf.title !== result.page.title ? result.leaf.title : "",
+                        result.modelData.section]
                         .filter(part => part !== "").join(" › "), result.modelData.description]
                     .filter(part => part !== "").join(" · ")
                 color: Theme.textMuted

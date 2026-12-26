@@ -8,11 +8,12 @@ Rectangle {
     id: entry
     property string title
     property string icon
+    property string subtitle
     property bool selected: false
     signal clicked()
     readonly property color ink: selected ? Theme.accentText : Theme.text
 
-    height: 40
+    height: 48
     radius: Theme.corner(height / 2)
     color: selected ? Theme.accent : "transparent"
 
@@ -39,13 +40,28 @@ Rectangle {
             font.pixelSize: Theme.fontSizeLarge
         }
 
-        Text {
+        Column {
             anchors.verticalCenter: parent.verticalCenter
-            text: entry.title
-            color: entry.ink
-            font.family: Theme.fontMono
-            font.pixelSize: Theme.fontSizeNormal
-            font.weight: Font.DemiBold
+            width: entry.width - 64
+            spacing: 1
+
+            Text {
+                text: entry.title
+                color: entry.ink
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.fontSizeNormal
+                font.weight: Font.DemiBold
+            }
+
+            Text {
+                visible: text !== ""
+                width: parent.width
+                elide: Text.ElideRight
+                text: entry.subtitle
+                color: entry.selected ? Theme.accentText : Theme.textMuted
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.fontSizeSmall - 1
+            }
         }
     }
 

@@ -27,6 +27,8 @@ Item {
     property real center: 0
     property bool settled: false                // has reached its full height
     readonly property alias area: body          // accepts the mouse
+    // The mouse is over a page with tabs, which Tab switches.
+    readonly property bool wantsKeys: open && hover.hovered && !!loader.item?.usesTab
 
     // ---------- Open and Close ----------
     function enter(item, component) {

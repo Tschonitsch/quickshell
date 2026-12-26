@@ -1,6 +1,7 @@
 // NotificationQuiet.qml
-// What the notification center shows without notifications: a bell in a ring
-// with one part per app, the apps of today and when their messages came.
+// The statistics of today in the notification center: the apps and when their
+// messages came. With "bell" it is a bell in a ring with one part per app
+// instead, the background while there are no notifications.
 
 import QtQuick
 import QtQuick.Shapes
@@ -11,7 +12,7 @@ import qs.settings.controls
 
 Flickable {
     id: quiet
-    property string subtitle
+    property bool bell: false
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     contentHeight: column.height
@@ -41,6 +42,7 @@ Flickable {
         // ---------- Bell ----------
         Item {
             id: ring
+            visible: quiet.bell
             anchors.horizontalCenter: parent.horizontalCenter
             width: 240
             height: width
@@ -113,29 +115,9 @@ Flickable {
             }
         }
 
-        Column {
-            width: parent.width
-            spacing: 2
-            bottomPadding: 6
-
-            SettingsText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "All quiet"
-                color: Theme.accent
-                font.pixelSize: Theme.fontSizeXL
-                font.weight: Font.Bold
-            }
-
-            SettingsText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: quiet.subtitle
-                color: Theme.textMuted
-            }
-        }
-
         // ---------- Apps ----------
         Rectangle {
-            visible: quiet.parts.length > 0
+            visible: !quiet.bell && quiet.parts.length > 0
             width: parent.width
             height: apps.height + 24
             radius: Theme.corner(20)
@@ -223,6 +205,7 @@ Flickable {
 
         // ---------- Over the Day ----------
         Rectangle {
+            visible: !quiet.bell
             width: parent.width
             height: 130
             radius: Theme.corner(20)

@@ -18,6 +18,7 @@ Column {
     readonly property int tab: Math.max(0, tabs.indexOf(Config.bar.dashboardTab))
     signal pageRequested(string page)     // title of a settings page
     signal closeRequested()
+    readonly property bool usesTab: true    // the bar gives it the keyboard
 
     // ---------- Switch ----------
     property int shown: -1              // tab in the loader, follows "tab"
@@ -90,9 +91,12 @@ Column {
 
     Component {
         id: time
-        DashboardTime {
-            onOpened: page.closeRequested()
-            onSettingsRequested: page.pageRequested("System Info")
+        Loader {
+            source: Config.bar.rings ? "DashboardTime.qml" : "DashboardTimePlain.qml"
+            onLoaded: {
+                item.opened.connect(page.closeRequested);
+                item.settingsRequested.connect(() => page.pageRequested("Screen Time"));
+            }
         }
     }
 

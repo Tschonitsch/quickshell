@@ -14,8 +14,10 @@ Rectangle {
     readonly property var kind: BluetoothInfo.kindOf(device)
     readonly property int charge: BluetoothInfo.charge(device)
     readonly property bool low: charge >= 0 && charge <= 15
-    readonly property bool busy: device.state === BluetoothDeviceState.Connecting
-        || device.state === BluetoothDeviceState.Disconnecting
+    readonly property var action: BluetoothActions.stateOf(device)
+    readonly property bool connecting: action.kind !== "" || device.state === BluetoothDeviceState.Connecting
+    readonly property bool busy: connecting || device.state === BluetoothDeviceState.Disconnecting
+    readonly property string problem: device.connected || busy ? "" : action.problem
 
     implicitHeight: content.height + 24
     radius: Theme.corner(20)
@@ -31,7 +33,7 @@ Rectangle {
         // ---------- Name and State ----------
         Item {
             width: parent.width
-            height: 38
+            height: Math.max(38, texts.implicitHeight)
 
             SettingsText {
                 id: symbol
@@ -45,6 +47,7 @@ Rectangle {
             }
 
             Column {
+                id: texts
                 anchors {
                     left: symbol.right
                     leftMargin: 12
@@ -63,11 +66,13 @@ Rectangle {
 
                 SettingsText {
                     width: parent.width
-                    elide: Text.ElideRight
-                    text: card.kind.name + " · " + (card.device.state === BluetoothDeviceState.Connecting ? "Connecting…"
+                    wrapMode: Text.WordWrap
+                    text: card.problem !== "" ? card.problem
+                        : card.action.hint !== "" ? card.action.hint
+                        : card.kind.name + " · " + (card.connecting ? "Connecting…"
                         : card.device.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…"
                         : card.device.connected ? "Connected" : "Not connected")
-                    color: Theme.textMuted
+                    color: card.problem !== "" ? Theme.error : Theme.textMuted
                     font.pixelSize: Theme.fontSizeSmall
                 }
             }
@@ -80,7 +85,14 @@ Rectangle {
                 }
                 text: card.device.connected ? "Disconnect" : "Connect"
                 enabled: !card.busy
-                onClicked: card.device.connected ? card.device.disconnect() : card.device.connect()
+                onClicked: {
+                    if (card.device.connected) {
+                        BluetoothActions.clear(card.device);
+                        card.device.disconnect();
+                    } else {
+                        BluetoothActions.connect(card.device);
+                    }
+                }
             }
         }
 

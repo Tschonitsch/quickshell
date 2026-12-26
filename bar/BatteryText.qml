@@ -23,7 +23,6 @@ BarButton {
     ringed: true
     ringFraction: percent / 100
     text: icon
-    value: percent
     details: Component {
         BatteryPopout {
             battery: button.battery

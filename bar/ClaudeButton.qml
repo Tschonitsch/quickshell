@@ -14,7 +14,6 @@ BarButton {
     ringed: true
     text: "\udb81\udea9"
     ringFraction: percent / 100
-    value: percent
     color: percent >= 90 ? Theme.error : Theme.accent
     details: Component { ClaudePopout {} }
 }

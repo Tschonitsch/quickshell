@@ -14,6 +14,7 @@ Item {
     property real thickness: 2.5
     property int iconSize: 12
     property real iconOffset: 0         // from the middle, positive is down
+    property bool bare: false           // only the icon, without the ring
     readonly property real radius: (width - thickness) / 2
 
     // Glides to the new value. In steps of 2 %, which the eye does not tell apart:
@@ -28,6 +29,7 @@ Item {
 
     Shape {
         anchors.fill: parent
+        visible: !ring.bare
         preferredRendererType: Shape.CurveRenderer
 
         // ---------- Track ----------

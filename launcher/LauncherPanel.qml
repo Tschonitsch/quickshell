@@ -92,7 +92,7 @@ Rectangle {
         const onlyPages = typed.startsWith(settingsPrefix);
         const needle = onlyPages ? typed.slice(settingsPrefix.length).trim() : typed;
         const byName = (a, b) => nameOf(a).localeCompare(nameOf(b));
-        const entries = onlyPages ? [...SettingsRegistry.pages, wallpaperSwitcher]
+        const entries = onlyPages ? [...SettingsRegistry.leaves, wallpaperSwitcher]
             : [...DesktopEntries.applications.values];
         if (needle === "")
             return entries.sort(byName);

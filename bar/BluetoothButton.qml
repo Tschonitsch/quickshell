@@ -21,7 +21,6 @@ BarButton {
     ringed: true
     text: !powered ? "\udb80\udcb2" : connected.length > 0 ? "\udb80\udcb1" : "\udb80\udcaf"
     ringFraction: charge / 100
-    value: charge >= 0 ? charge : ""
     color: !powered ? Theme.textMuted : charge >= 0 && charge <= 15 ? Theme.error : Theme.accent
     details: Component {
         BluetoothPopout {

@@ -7,11 +7,16 @@ Item {
     id: group
     default property alias content: row.data
 
+    property real skip: 0               // width on the left without background
+    property bool backed: true
+
     implicitWidth: row.width
 
     BarPill {
         anchors.verticalCenter: parent.verticalCenter
-        width: parent.width
+        visible: group.backed
+        x: group.skip
+        width: parent.width - group.skip
     }
 
     Row {

@@ -96,9 +96,12 @@ Singleton {
     function openPopup(notif, picture) {
         const action = [...notif.actions].find(entry => entry.identifier === "default");
         root.hidePopup(notif.id);
-        // Without an action the original can simply stay.
-        if (!action)
+        // Without an action the original can simply stay, unless it is transient.
+        if (!action) {
+            if (notif.transient)
+                notif.expire();
             return;
+        }
         if (!notif.transient && !notif.resident) {
             const image = notif.image;
             root.setKept([...root.kept, root.createKept({
@@ -134,7 +137,12 @@ Singleton {
         }
     }
 
+    // Transient ones are only shown as popups, so they are gone with them.
     function hideAllPopups() {
+        for (const notif of [...root.notifications]) {
+            if (root.popupIds.includes(notif.id) && notif.transient)
+                notif.expire();
+        }
         root.setPopupIds([]);
     }
 
@@ -233,11 +241,6 @@ Singleton {
         if (minutes < 1440)
             return Math.floor(minutes / 60) + " h ago";
         return Qt.formatDate(new Date(arrived), "yyyy-MM-dd");
-    }
-
-    // Older than an hour, for the second tab of the center
-    function isEarlier(id) {
-        return clock.date.getTime() - (root.info[id]?.time ?? 0) >= 3600000;
     }
 
     SystemClock {

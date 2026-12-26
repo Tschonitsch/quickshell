@@ -1,7 +1,8 @@
 // NotificationCenterView.qml
 // Content of the notification center, built like the quick menu on the other
-// side: tabs for new and older ones, how many there are, tiles, and below them
-// the notifications in groups per app, the newest group first.
+// side: tabs, how many notifications there are, tiles, and below them the
+// notifications in groups per app, the newest group first, and at the bottom the
+// statistics of today. The second tab has the clipboard.
 
 import QtQuick
 import Quickshell
@@ -18,8 +19,8 @@ Item {
     // ---------- Interface ----------
     property var notifs: []             // newest first
     property var timeTextFor: id => ""
-    property var isEarlier: id => false
     signal settingsRequested()
+    signal statsRequested()             // the page with the last seven days
     signal typingStarted()              // a reply needs the keyboard
 
     readonly property int padding: 16
@@ -27,21 +28,12 @@ Item {
     implicitWidth: 480
 
     // ---------- Tabs ----------
-    readonly property var fresh: notifs.filter(notif => !isEarlier(notif.id))
-    readonly property var earlier: notifs.filter(notif => isEarlier(notif.id))
-    readonly property var shown: tab === 0 ? fresh : earlier
     property int tab: 0
     property bool animated: false       // not while it is being built
 
-    // Never opens on an empty page while there is something on the other.
-    Component.onCompleted: {
-        if (fresh.length === 0 && earlier.length > 0)
-            tab = 1;
-    }
-
     readonly property var groups: {
         const found = new Map();
-        for (const notif of shown) {
+        for (const notif of notifs) {
             const name = NotificationInfo.appName(notif);
             found.set(name, [...(found.get(name) ?? []), notif]);
         }
@@ -53,9 +45,9 @@ Item {
         x: view.padding
         y: view.padding
         width: parent.width - 2 * view.padding
-        tabs: ["Inbox", "Earlier"]
-        icons: ["\uf0f3", "\uf1da"]       // bell, history
-        counts: [view.fresh.length, view.earlier.length]
+        tabs: ["Inbox", "Clipboard"]
+        icons: ["\uf0f3", "\uf0ea"]       // bell, clipboard
+        counts: [view.notifs.length, ClipboardStore.entries.length]
         tab: view.tab
         animated: view.animated
         onSelected: name => {
@@ -68,6 +60,7 @@ Item {
 
     Column {
         id: top
+        visible: view.tab === 0
         anchors {
             top: tabBar.bottom
             topMargin: 14
@@ -78,14 +71,13 @@ Item {
 
         // ---------- Number ----------
         Item {
-            visible: view.shown.length > 0
             width: parent.width
             height: number.height
 
             SettingsText {
                 id: number
                 x: 4
-                text: view.shown.length
+                text: view.notifs.length
                 color: Theme.accent
                 font.pixelSize: 44
                 font.weight: Font.Bold
@@ -101,7 +93,7 @@ Item {
 
                 SettingsText {
                     anchors.right: parent.right
-                    text: (view.tab === 0 ? "new " : "older ") + (view.shown.length === 1 ? "message" : "messages")
+                    text: view.notifs.length === 1 ? "message" : "messages"
                     font.pixelSize: Theme.fontSizeLarge
                     font.weight: Font.Bold
                 }
@@ -155,9 +147,9 @@ Item {
                 width: tiles.tileWidth
                 icon: "\uf1f8"
                 label: "Clear"
-                enabled: view.shown.length > 0
+                enabled: view.notifs.length > 0
                 onClicked: {
-                    for (const notif of [...view.shown])
+                    for (const notif of [...view.notifs])
                         notif.dismiss();
                 }
             }
@@ -175,11 +167,12 @@ Item {
     // ---------- Groups ----------
     Flickable {
         id: list
+        visible: view.tab === 0
         anchors {
             top: top.bottom
             topMargin: 14
-            bottom: parent.bottom
-            bottomMargin: view.padding
+            bottom: today.visible ? today.top : parent.bottom
+            bottomMargin: today.visible ? 14 : view.padding
             left: top.left
             right: top.right
         }
@@ -216,19 +209,69 @@ Item {
         NumberAnimation {
             target: slide
             property: "x"
-            from: view.tab === 0 ? -24 : 24
+            from: -24
+            to: 0
+            duration: 260
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation { target: clipboard; property: "opacity"; from: 0; to: 1; duration: 200 }
+        NumberAnimation {
+            target: clipboardSlide
+            property: "x"
+            from: 24
             to: 0
             duration: 260
             easing.type: Easing.OutCubic
         }
     }
 
+    // ---------- Clipboard ----------
+    QuickClipboard {
+        id: clipboard
+        visible: view.tab === 1
+        anchors {
+            top: tabBar.bottom
+            topMargin: 14
+            bottom: parent.bottom
+            bottomMargin: view.padding
+            left: tabBar.left
+            right: tabBar.right
+        }
+        transform: Translate { id: clipboardSlide }
+    }
+
+    // ---------- Today ----------
+    NotificationQuiet {
+        id: today
+        visible: view.tab === 0
+        anchors {
+            bottom: parent.bottom
+            bottomMargin: view.padding
+            left: top.left
+            right: top.right
+        }
+        height: contentHeight
+        interactive: false
+        opacity: todayMouse.containsMouse ? 0.8 : 1
+    }
+
+    MouseArea {
+        id: todayMouse
+        anchors.fill: today
+        visible: today.visible
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: view.statsRequested()
+    }
+
     // ---------- Nothing ----------
     NotificationQuiet {
-        anchors.fill: list
-        visible: view.shown.length === 0
-        subtitle: view.tab === 1 ? "Nothing older than an hour"
-            : NotificationStats.total === 0 ? "No messages yet today"
-            : NotificationStats.total + (NotificationStats.total === 1 ? " message today" : " messages today")
+        bell: true
+        visible: view.tab === 0 && view.notifs.length === 0
+        anchors.centerIn: list
+        width: list.width
+        height: Math.min(contentHeight, list.height)
+        interactive: false
+        opacity: 0.6
     }
 }

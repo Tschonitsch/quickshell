@@ -15,18 +15,15 @@ import qs.notifications
 EdgeMenu {
     id: root
     signal settingsRequested()
+    signal statsRequested()
     name: "notification-center"
-    // From below the bar to the frame at the bottom, like the quick menu
-    readonly property int gap: 40
-    readonly property int upper: (Config.bar.enabled ? 42 : Theme.frameWidth) + gap
-    readonly property int panelHeight:
-        (targetScreen?.height ?? 1080) - upper - gap - Theme.frameWidth
+    belowBar: true                        // like the quick menu
     property bool typing: false             // a reply
 
-    topMargin: upper - Theme.frameRadius    // its own curve is part of the window
     // Opened by hover it must not take the keyboard away from other windows.
     keyboard: !openedByHover || typing
     closeOnLeave: openedByHover && !typing
+    keysOnHover: true                     // for Tab between the tabs
     // After leaving, the mouse is no longer at the edge and may come right back.
     reopenPause: openedByHover ? 0 : 400
     onActiveChanged: {
@@ -42,11 +39,14 @@ EdgeMenu {
             implicitHeight: root.panelHeight
             notifs: [...NotificationService.notifications].reverse()
             timeTextFor: id => NotificationService.relativeTime(id)
-            isEarlier: id => NotificationService.isEarlier(id)
             onTypingStarted: root.typing = true
             onSettingsRequested: {
                 root.close();
                 root.settingsRequested();
+            }
+            onStatsRequested: {
+                root.close();
+                root.statsRequested();
             }
         }
     }

@@ -62,6 +62,7 @@ Scope {
     NotificationCenterPopup {
         id: center
         onSettingsRequested: root.pageRequested("Notifications")
+        onStatsRequested: root.pageRequested("Notification Stats")
     }
 
     // ---------- IPC ----------

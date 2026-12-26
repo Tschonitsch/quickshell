@@ -1,5 +1,5 @@
 // LoadButton.qml
-// Load of one part of the computer: icon in a ring and the value in percent.
+// Load of one part of the computer: icon in a ring that shows it.
 // The panel shows more about it.
 
 import QtQuick
@@ -17,7 +17,6 @@ BarButton {
     ringed: true
     text: icon
     ringFraction: fraction
-    value: fraction >= 0 ? percent : "–"
     color: percent >= 90 ? Theme.error : Theme.accent
     details: Component {
         LoadPopout {

@@ -16,23 +16,34 @@ Rectangle {
     // ---------- State ----------
     property int currentIndex: 0
     readonly property SettingsPage currentPage: SettingsRegistry.pages[currentIndex] ?? null
+    property int currentPart: 0         // tab of a page with parts
+    readonly property bool hasParts: (currentPage?.parts.length ?? 0) > 0
+    // The page or the part of it that is visible
+    readonly property SettingsPage shown: hasParts ? currentPage.parts[currentPart] ?? null : currentPage
 
     // ---------- Open ----------
     // Shows a page by its title, or the page with that section.
     function open(title) {
-        const index = pages.findIndex(page => page.title === title || page.sections.includes(title));
+        const leafOf = page => SettingsRegistry.leavesOf(page)
+            .findIndex(leaf => leaf.title === title || leaf.sections.includes(title));
+        let index = pages.findIndex(page => leafOf(page) >= 0);
+        const part = index >= 0 ? leafOf(pages[index]) : 0;
+        if (index < 0)
+            index = pages.findIndex(page => page.title === title);
+        currentPart = part;
         currentIndex = Math.max(0, index);
         // The section has its position only after the page is laid out.
-        if (index >= 0 && pages[index].title !== title)
+        if (index >= 0 && shown.sections.includes(title))
             Qt.callLater(jumpTo, title);
     }
 
     readonly property var pages: SettingsRegistry.pages
 
-    function showPage(index) {
+    function showPage(index, part = 0) {
         field.text = "";
         finder.stop();
         settled.stop();
+        currentPart = part;
         currentIndex = index;
     }
 
@@ -52,10 +63,10 @@ Rectangle {
     Component.onCompleted: field.focusInput()
 
     function showEntry(entry) {
-        showPage(entry.page);
+        showPage(entry.page, entry.part);
         jump.stop();
         clickedSection = "";
-        if (entry.text === currentPage.title && entry.section === "")
+        if (entry.text === shown.title && entry.section === "")
             scroller.contentY = 0;
         else
             finder.look(entry);
@@ -260,6 +271,7 @@ Rectangle {
                                         required property int modelData
                                         width: pageList.width
                                         title: SettingsRegistry.pages[modelData].title
+                                        subtitle: SettingsRegistry.pages[modelData].subtitle
                                         icon: SettingsRegistry.pages[modelData].icon
                                         selected: modelData === view.currentIndex
                                         onClicked: view.showPage(modelData)
@@ -292,16 +304,17 @@ Rectangle {
     }
 
     // ---------- Sections ----------
-    // Every titled card or section of the page becomes a tab.
+    // Every titled card or section of the page becomes a tab, unless the page
+    // has parts: then those are the tabs.
     readonly property var sections: loader.item
         ? [...loader.item.children].filter(child =>
             (child instanceof SettingsCard || child instanceof SettingsSection)
             && child.title !== "" && child.visible)
         : []
     // Mostly only useful if the page is too long to be visible at once.
-    readonly property bool showTabs: !searching && sections.length > 1
-        && ((currentPage?.keepTabs ?? false)
-            || loader.height > height - heading.y - heading.height - padding * 2)
+    readonly property bool showTabs: !searching && (hasParts || sections.length > 1
+        && ((shown?.keepTabs ?? false)
+            || loader.height > height - heading.y - heading.height - padding * 2))
 
     // The clicked section stays selected until the user scrolls. Otherwise the
     // last ones could never be active, because the page ends before they reach
@@ -340,7 +353,7 @@ Rectangle {
         easing.type: Easing.OutCubic
     }
 
-    // ---------- Section Tabs ----------
+    // ---------- Tabs ----------
     Row {
         id: tabs
         visible: view.showTabs
@@ -353,13 +366,15 @@ Rectangle {
         spacing: 6
 
         Repeater {
-            model: view.sections.map(card => card.title)
+            model: view.hasParts ? view.currentPage.parts.map(part => part.title)
+                : view.sections.map(card => card.title)
 
             SettingsButton {
                 required property string modelData
+                required property int index
                 text: modelData
-                selected: modelData === view.currentSection
-                onClicked: view.jumpTo(modelData)
+                selected: view.hasParts ? index === view.currentPart : modelData === view.currentSection
+                onClicked: view.hasParts ? view.showPage(view.currentIndex, index) : view.jumpTo(modelData)
             }
         }
     }
@@ -419,7 +434,7 @@ Rectangle {
         Loader {
             id: loader
             width: scroller.width
-            sourceComponent: view.currentPage ? view.currentPage.content : null
+            sourceComponent: view.shown ? view.shown.content : null
             onLoaded: {
                 jump.stop();
                 view.clickedSection = "";

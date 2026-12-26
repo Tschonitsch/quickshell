@@ -1,12 +1,14 @@
 // ClipboardStore.qml
 // The last copied texts, newest first. They are only kept in memory: nothing is
 // written to disk, and what password managers mark as secret is left out.
+// Every new copy is confirmed with a short popup, without its content.
 
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 Singleton {
     id: store
@@ -15,12 +17,59 @@ Singleton {
     property var entries: []
     property string current             // what pasting would insert, if it is a listed text
 
+    // ---------- What a Text is ----------
+    function line(text) {
+        return text.slice(0, 300).trim().replace(/\s+/g, " ");
+    }
+
+    // What to fill a color field with: #rgb, #rrggbb, rgb() and rgba(),
+    // otherwise empty.
+    function swatch(text) {
+        const value = line(text);
+        if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value))
+            return value;
+        const parts = value.match(/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?:\s*[,\/]\s*(\d*\.?\d+))?\s*\)$/i);
+        if (!parts || parts.slice(1, 4).some(part => part > 255))
+            return "";
+        return Qt.rgba(parts[1] / 255, parts[2] / 255, parts[3] / 255, parts[4] ?? 1);
+    }
+
+    // "Link", "Color", "Path" or "Text"
+    function kind(text) {
+        const value = line(text);
+        return /^https?:\/\/\S+$/i.test(value) ? "Link"
+            : swatch(text) !== "" ? "Color"
+            : /^(~|file:\/\/)?\/\S+$/.test(value) ? "Path"
+            : "Text";
+    }
+
     // ---------- Access ----------
     function add(text) {
         current = text;
         if (text.trim() === "" || text.length >= maximumLength)
             return;
         entries = [text, ...entries.filter(entry => entry !== text)].slice(0, maximumEntries);
+    }
+
+    // Transient, so it is not kept in the notification center. One popup stands
+    // for several copies in a row. With Do Not Disturb there is none at all.
+    function announce(title) {
+        if (settling.running || pause.running || Config.notifications.doNotDisturb)
+            return;
+        pause.restart();
+        Quickshell.execDetached(["notify-send", "--app-name=Clipboard", "--icon=edit-paste",
+            "--transient", "--expire-time=" + pause.interval, title]);
+    }
+
+    Timer {
+        id: pause
+        interval: 2000
+    }
+
+    // The watcher first reports what was copied before it started.
+    Timer {
+        id: settling
+        interval: 1000
     }
 
     // The system keeps the last text by itself and reports it again later, for
@@ -63,17 +112,27 @@ Singleton {
 
     // ---------- Watch ----------
     // Every copied text ends with the separator \x1e. Anything else that is
-    // copied arrives as an empty text.
+    // copied arrives as an empty text, a picture as \x1f.
     Process {
         id: watcher
         running: true
         command: ["wl-paste", "--type", "text", "--watch", "sh", "-c",
-            '[ "$CLIPBOARD_STATE" = data ] || { printf "\\036"; exit 0; }; head -c "$1"; printf "\\036"; cat > /dev/null',
+            '[ "$CLIPBOARD_STATE" = data ] || { [ "$CLIPBOARD_STATE" != sensitive ] && wl-paste --list-types 2>/dev/null | grep -q "^image/" && printf "\\037"; printf "\\036"; exit 0; }; head -c "$1"; printf "\\036"; cat > /dev/null',
             "sh", String(store.maximumLength)]
         stdout: SplitParser {
             splitMarker: "\x1e"
-            onRead: text => store.add(text)
+            onRead: text => {
+                if (text === "\x1f") {
+                    store.current = "";
+                    store.announce("Picture copied");
+                    return;
+                }
+                store.add(text);
+                if (text !== "")
+                    store.announce("Copied to clipboard");
+            }
         }
+        onStarted: settling.restart()
         onExited: restart.start()
     }
 

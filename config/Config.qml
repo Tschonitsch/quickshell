@@ -19,6 +19,7 @@ Singleton {
     readonly property alias appearance: adapter.appearance
     readonly property alias lock: adapter.lock
     readonly property alias nightLight: adapter.nightLight
+    readonly property alias battery: adapter.battery
 
     FileView {
         id: file
@@ -63,6 +64,8 @@ Singleton {
                 property bool soundMuted: false         // keeps the choice
                 property int soundVolume: 5             // 1 to 10
                 property int maxPopups: 5
+                // Design of the clipboard: "focus", "tiles" or "groups"
+                property string clipboardDesign: "focus"
                 // Monitor name, or empty for the focused monitor
                 property string monitor: ""
                 // Notifications that are never shown, one rule per entry. "app" is
@@ -79,6 +82,9 @@ Singleton {
             // ---------- Bar ----------
             property JsonObject bar: JsonObject {
                 property bool enabled: false
+                // Rings for the status icons on the right and for the screen
+                // time, or the plain style
+                property bool rings: true
                 // Tab of the dashboard that was open last
                 property string dashboardTab: "Screen time"
                 // The same for the quick menu
@@ -105,6 +111,11 @@ Singleton {
             }
 
             // ---------- Night Light ----------
+            property JsonObject battery: JsonObject {
+                // Warnings, see BatteryGuard.qml. Always saved as a whole.
+                property var rules: []
+            }
+
             property JsonObject nightLight: JsonObject {
                 property bool scheduled: false
                 // Minutes since midnight

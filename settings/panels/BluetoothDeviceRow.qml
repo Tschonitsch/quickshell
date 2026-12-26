@@ -12,16 +12,18 @@ Item {
     id: row
     required property var device        // BluetoothDevice
 
-    readonly property bool busy: device.pairing || device.state === BluetoothDeviceState.Connecting
+    readonly property var action: BluetoothActions.stateOf(device)
+    readonly property bool pairing: action.kind === "pair"
+    readonly property bool busy: action.kind !== "" || device.state === BluetoothDeviceState.Connecting
         || device.state === BluetoothDeviceState.Disconnecting
-    property bool wasConnecting: false
-    property bool wasPairing: false
-    property string problem
+    readonly property string problem: device.connected || busy ? "" : action.problem
 
     readonly property string status: {
-        if (device.pairing)
+        if (action.hint !== "")
+            return action.hint;
+        if (pairing)
             return "Pairing…";
-        if (device.state === BluetoothDeviceState.Connecting)
+        if (action.kind === "connect" || device.state === BluetoothDeviceState.Connecting)
             return "Connecting…";
         if (device.state === BluetoothDeviceState.Disconnecting)
             return "Disconnecting…";
@@ -33,46 +35,7 @@ Item {
     }
 
     width: parent ? parent.width : implicitWidth
-    implicitHeight: 44
-
-    // ---------- Results ----------
-    Connections {
-        target: row.device
-
-        function onStateChanged() {
-            const state = row.device.state;
-            if (state === BluetoothDeviceState.Connecting)
-                row.problem = "";
-            else if (state === BluetoothDeviceState.Disconnected && row.wasConnecting)
-                row.problem = "Could not connect";
-            row.wasConnecting = state === BluetoothDeviceState.Connecting;
-        }
-
-        function onPairingChanged() {
-            if (row.device.pairing) {
-                row.problem = "";
-                row.wasPairing = true;
-            } else if (row.wasPairing) {
-                row.wasPairing = false;
-                // The result may arrive slightly later than the end of pairing.
-                pairingResult.restart();
-            }
-        }
-    }
-
-    Timer {
-        id: pairingResult
-        interval: 300
-        onTriggered: {
-            if (!row.device.paired) {
-                row.problem = "Could not pair";
-                return;
-            }
-            row.device.trusted = true;      // may reconnect by itself later
-            if (!row.device.connected)
-                row.device.connect();
-        }
-    }
+    implicitHeight: Math.max(44, texts.implicitHeight + 8)
 
     // ---------- Icon and Texts ----------
     SettingsText {
@@ -87,6 +50,7 @@ Item {
     }
 
     Column {
+        id: texts
         anchors {
             left: symbol.right
             leftMargin: 14
@@ -104,8 +68,10 @@ Item {
         }
 
         SettingsText {
+            width: parent.width
+            wrapMode: Text.WordWrap
             text: row.status
-            color: row.problem !== "" && !row.busy ? Theme.error : Theme.textMuted
+            color: row.problem !== "" ? Theme.error : Theme.textMuted
             font.pixelSize: Theme.fontSizeSmall
         }
     }
@@ -125,26 +91,29 @@ Item {
             text: forgetReset.running ? "Really forget?" : "Forget"
             selected: forgetReset.running
             onClicked: {
-                if (forgetReset.running)
+                if (forgetReset.running) {
+                    BluetoothActions.clear(row.device);
                     row.device.forget();
-                else
+                } else
                     forgetReset.restart();
             }
         }
 
         SettingsButton {
-            text: row.device.pairing ? "Cancel" : !row.device.paired ? "Pair"
+            text: row.pairing ? "Cancel" : !row.device.paired ? "Pair"
                 : row.device.connected ? "Disconnect" : "Connect"
-            enabled: row.device.pairing || !row.busy
+            enabled: row.pairing || !row.busy
             onClicked: {
-                if (row.device.pairing)
-                    row.device.cancelPair();
-                else if (!row.device.paired)
-                    row.device.pair();
-                else if (row.device.connected)
+                if (row.pairing) {
+                    BluetoothActions.cancel(row.device);
+                } else if (!row.device.paired) {
+                    BluetoothActions.pair(row.device);
+                } else if (row.device.connected) {
+                    BluetoothActions.clear(row.device);
                     row.device.disconnect();
-                else
-                    row.device.connect();
+                } else {
+                    BluetoothActions.connect(row.device);
+                }
             }
         }
     }

@@ -1,6 +1,7 @@
 // TabBar.qml
 // Tabs with an icon above the name, all equally wide over the whole width. The
-// line below them moves to the selected one.
+// line below them moves to the selected one. Tab selects the next one, if the
+// window has the keyboard.
 
 import QtQuick
 import qs
@@ -17,6 +18,14 @@ Item {
     signal selected(string name)
     readonly property real cellWidth: width / tabs.length
     height: 58
+
+    // Not while something is typed, it could be lost with the page.
+    Shortcut {
+        sequence: "Tab"
+        autoRepeat: false
+        enabled: !bar.Window.activeFocusItem?.text
+        onActivated: bar.selected(bar.tabs[(bar.tab + 1) % bar.tabs.length])
+    }
 
     Row {
         id: labels

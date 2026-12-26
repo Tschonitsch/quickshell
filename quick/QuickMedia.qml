@@ -238,11 +238,12 @@ Rectangle {
 
     // ---------- Lyrics ----------
     DashboardLyrics {
+        id: lyrics
         visible: height >= 60
         anchors {
             top: buttons.bottom
             topMargin: 8
-            bottom: parent.bottom
+            bottom: from.visible ? from.top : parent.bottom
             left: parent.left
             right: parent.right
         }
@@ -251,5 +252,20 @@ Rectangle {
         player: card.player
         position: time.position
         onSeekRequested: seconds => time.seek(seconds)
+    }
+
+    // ---------- Source of the Lyrics ----------
+    SettingsText {
+        id: from
+        visible: lyrics.source !== ""
+        anchors {
+            left: parent.left
+            bottom: parent.bottom
+            leftMargin: card.padding
+            bottomMargin: 10
+        }
+        text: "Lyrics from " + (lyrics.source === "Song file" ? "song file" : lyrics.source)
+        color: Theme.textMuted
+        font.pixelSize: Theme.fontSizeSmall
     }
 }

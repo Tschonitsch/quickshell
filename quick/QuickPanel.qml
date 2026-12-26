@@ -2,7 +2,8 @@
 // Content of the quick menu in two tabs. The first has time and weather,
 // switches, sliders, the media player, which gets the remaining height, and the
 // power buttons, the second the week
-// with weather, appointments and notes, see QuickPlanner.qml.
+// with weather, appointments and notes, see QuickPlanner.qml. Space plays and
+// pauses the media player of the first tab.
 // Add a setting: another QuickTile in the grid.
 
 import QtQuick
@@ -228,6 +229,16 @@ Item {
             // ---------- Media ----------
             CurrentPlayer {
                 id: current
+            }
+
+            // Only on this tab, as it is gone with it.
+            Shortcut {
+                sequence: "Space"
+                autoRepeat: false
+                onActivated: {
+                    if (current.player?.canTogglePlaying)
+                        current.player.togglePlaying();
+                }
             }
 
             QuickMedia {

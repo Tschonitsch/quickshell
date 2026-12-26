@@ -9,6 +9,7 @@ Row {
     property int value: 0
     property int from: 0
     property int to: 10
+    property int step: 1
     property string suffix
     property string text: value + suffix    // shown between the buttons
     signal moved(int value)
@@ -18,7 +19,7 @@ Row {
     SettingsButton {
         text: "−"
         enabled: stepper.value > stepper.from
-        onClicked: stepper.moved(stepper.value - 1)
+        onClicked: stepper.moved(Math.max(stepper.from, stepper.value - stepper.step))
     }
 
     Text {
@@ -36,6 +37,6 @@ Row {
     SettingsButton {
         text: "+"
         enabled: stepper.value < stepper.to
-        onClicked: stepper.moved(stepper.value + 1)
+        onClicked: stepper.moved(Math.min(stepper.to, stepper.value + stepper.step))
     }
 }

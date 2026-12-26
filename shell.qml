@@ -10,6 +10,7 @@ import qs.frame
 import qs.notifications
 import qs.launcher
 import qs.settings
+import qs.settings.panels
 import qs.wallpaper
 import qs.quick
 import qs.hypr
@@ -45,9 +46,17 @@ ShellRoot {
     // The same, it counts from the start.
     readonly property var screenTime: ScreenTime
 
+    // ---------- Battery Warnings ----------
+    // The same, they are checked from the start.
+    readonly property var batteryGuard: BatteryGuard
+
     // ---------- Night Light ----------
     // The same, its times count from the start.
     readonly property var nightLight: NightLight
+
+    // ---------- Clipboard ----------
+    // The same, it collects and confirms copies from the start.
+    readonly property var clipboard: ClipboardStore
 
     // ---------- Window Corners ----------
     WindowCorners {}

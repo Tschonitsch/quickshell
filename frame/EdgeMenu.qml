@@ -9,6 +9,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import qs
+import qs.config
 import qs.frame
 
 Scope {
@@ -17,15 +19,35 @@ Scope {
     // ---------- Options ----------
     required property string name               // part of the layer namespace
     property string edge: "right"               // or "left" or "bottom"
-    property int topMargin: -1                  // distance from the top, -1 for centered
+    // Side menus: from below the bar to the frame at the bottom
+    property bool belowBar: false
     property int layer: WlrLayer.Overlay
     // Takes the keyboard and closes on Escape or a click next to it
     property bool keyboard: true
+    // Without that, it still takes the keyboard while the mouse is over it.
+    property bool keysOnHover: false
     property bool closeOnLeave: false           // when the mouse leaves
     property int leaveDelay: 400
     // Otherwise it would reopen while the mouse is still at the edge.
     property int reopenPause: 400
     property Component content
+
+    // ---------- Place Below the Bar ----------
+    // The gap leaves room for the curves of the frame and of the menu itself.
+    readonly property int gap: 40
+    property real upper: (Config.bar.enabled ? 42 : Theme.frameWidth) + gap
+    readonly property real panelHeight:
+        (targetScreen?.height ?? 1080) - upper - gap - Theme.frameWidth
+    // Distance of the menu from the top, its own curve included. -1 for centered.
+    readonly property real topMargin: belowBar ? upper - Theme.frameRadius : -1
+    // Where it is without the bar. The window always reaches up to here, so only
+    // the menu inside of it moves. A window that changes its size stutters.
+    readonly property int highest: Theme.frameWidth + gap - Theme.frameRadius
+
+    // Moves together with the bar.
+    Behavior on upper {
+        NumberAnimation { duration: 220; easing.type: Easing.InOutCubic }
+    }
 
     // ---------- State ----------
     property var targetScreen: null
@@ -113,13 +135,13 @@ Scope {
                 height: outside.height
 
                 Region {
-                    readonly property real across: outside.here ? outside.page.implicitWidth : 0
-                    readonly property real down: outside.here ? outside.page.implicitHeight : 0
+                    readonly property real across: outside.here ? outside.page.surface.width : 0
+                    readonly property real down: outside.here ? outside.page.surface.height : 0
                     intersection: Intersection.Subtract
                     x: menu.edge === "left" ? 0 : menu.edge === "right" ? outside.width - across
                         : (outside.width - across) / 2
                     y: menu.edge === "bottom" ? outside.height - down
-                        : menu.topMargin >= 0 ? menu.topMargin : (outside.height - down) / 2
+                        : menu.belowBar ? menu.topMargin : (outside.height - down) / 2
                     width: across
                     height: down
                 }
@@ -140,25 +162,31 @@ Scope {
         PanelWindow {
             id: window
             readonly property alias page: pageLoader.item
+            readonly property alias surface: surface
             property bool shown: false
 
             screen: menu.targetScreen
             // Anchored to one edge only, which centers it there.
             anchors {
-                top: menu.topMargin >= 0
+                top: menu.belowBar
                 right: menu.edge === "right"
                 left: menu.edge === "left"
                 bottom: menu.edge === "bottom"
             }
-            margins.top: Math.max(0, menu.topMargin)
+            margins.top: menu.belowBar ? menu.highest : 0
             implicitWidth: surface.implicitWidth
-            implicitHeight: surface.implicitHeight
+            implicitHeight: menu.belowBar
+                ? Math.round(menu.topMargin - menu.highest + surface.implicitHeight)
+                : surface.implicitHeight
+            // The room above the menu lets clicks through to the bar.
+            mask: Region { item: surface }
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "quickshell-" + menu.name
             WlrLayershell.layer: menu.layer
             // Released as soon as closing starts
-            WlrLayershell.keyboardFocus: menu.keyboard && !menu.closing
+            WlrLayershell.keyboardFocus: !menu.closing
+                && (menu.keyboard || (menu.keysOnHover && hover.hovered))
                 ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             Component.onCompleted: {
@@ -168,7 +196,12 @@ Scope {
 
             FramePanel {
                 id: surface
-                anchors.fill: parent
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                }
+                height: menu.belowBar ? implicitHeight : parent.height
                 atLeft: menu.edge === "left"
                 atBottom: menu.edge === "bottom"
                 open: window.shown && !menu.closing
@@ -202,7 +235,7 @@ Scope {
             }
 
             Shortcut {
-                enabled: menu.keyboard
+                enabled: menu.keyboard || menu.keysOnHover
                 sequence: "Escape"
                 onActivated: menu.close()
             }

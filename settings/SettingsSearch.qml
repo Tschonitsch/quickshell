@@ -17,7 +17,7 @@ Scope {
     readonly property int maximum: 50
 
     // ---------- Index ----------
-    // { page (index), section, text, description, keys, words }
+    // { page (index), part (index), section, text, description, keys, words }
     property var labels: []
     readonly property var entries: [...pageEntries(), ...labels, ...keybindEntries()]
 
@@ -25,23 +25,35 @@ Scope {
         id: keybinds
     }
 
-    function entry(page, section, text, description = "", keys = [], more = "") {
+    // Where the page or part with this title is
+    function place(title) {
+        const pages = SettingsRegistry.pages;
+        for (let page = 0; page < pages.length; page++) {
+            const part = SettingsRegistry.leavesOf(pages[page]).findIndex(leaf => leaf.title === title);
+            if (part >= 0)
+                return { page: page, part: part };
+        }
+        return null;
+    }
+
+    function entry(at, section, text, description = "", keys = [], more = "") {
+        const page = SettingsRegistry.pages[at.page];
         return {
-            page: page, section: section, text: text, description: description, keys: keys,
+            page: at.page, part: at.part, section: section, text: text, description: description, keys: keys,
             name: simple(text),
-            words: simple([text, description, section, SettingsRegistry.pages[page].title,
-                keys.join(" "), ...more.split(" ").map(word => "\n" + word)].join(" "))
+            words: simple([text, description, section, page.title,
+                SettingsRegistry.leavesOf(page)[at.part].title, keys.join(" "), ...more.split(" ").map(word => "\n" + word)].join(" "))
         };
     }
 
     function pageEntries() {
-        return SettingsRegistry.pages.map((page, index) =>
-            entry(index, "", page.title, "", [], page.keywords));
+        return SettingsRegistry.leaves.map(leaf =>
+            entry(place(leaf.title), "", leaf.title, "", [], leaf.keywords));
     }
 
     function keybindEntries() {
-        const page = SettingsRegistry.pages.findIndex(entry => entry.title === "Keybinds");
-        if (page < 0)
+        const page = place("Keybinds");
+        if (!page)
             return [];
         return [
             ...keybinds.binds.map(bind => entry(page, bind.group, bind.text, "", bind.keys)),
@@ -115,16 +127,16 @@ Scope {
         for (const line of files["SettingsRegistry"] ?? []) {
             const panel = line.match(/Component \{ (\w+)/)?.[1];
             if (panel)
-                collect(files, panel, SettingsRegistry.pages.findIndex(page => page.title === title),
+                collect(files, panel, place(title),
                     { section: "", type: "" }, result);
             else
                 title = literal(line) || title;
         }
         const seen = new Set();
         labels = result.filter(entry => {
-            const id = [entry.page, entry.section, entry.text].join("|");
-            const known = seen.has(id) || (entry.section === ""
-                && entry.text === SettingsRegistry.pages[entry.page].title);
+            const id = [entry.page, entry.part, entry.section, entry.text].join("|");
+            const leaf = SettingsRegistry.leavesOf(SettingsRegistry.pages[entry.page])[entry.part];
+            const known = seen.has(id) || (entry.section === "" && entry.text === leaf.title);
             seen.add(id);
             return !known;
         });

@@ -13,6 +13,7 @@ Rectangle {
     property real position: 0           // seconds
     signal seekRequested(real seconds)
     property bool wrap: false           // long lines take several rows
+    readonly property alias source: lyrics.source   // where they were found
     readonly property int lineHeight: 30
 
     // Index of the line being sung, -1 before the first one
