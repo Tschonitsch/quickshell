@@ -111,22 +111,27 @@ Scope {
                 }
 
                 Rectangle {
-                    x: Theme.frameWidth + Theme.frameRadius
+                    x: Theme.frameWidth + detailsPanel.leftCorner
                     y: parent.height - height
-                    width: parent.width - 2 * x
+                    width: parent.width - x - Theme.frameWidth - detailsPanel.rightCorner
                     height: Theme.borderWidth
                     color: Theme.border
                 }
 
+                // Smaller while a panel is close to them
                 BarFillet {
+                    visible: size > 0
                     x: Theme.frameWidth
                     y: parent.height
+                    size: detailsPanel.leftCorner
                 }
 
                 BarFillet {
+                    visible: size > 0
                     x: parent.width - Theme.frameWidth
                     y: parent.height
                     onLeft: false
+                    size: detailsPanel.rightCorner
                 }
 
                 // ---------- Left ----------

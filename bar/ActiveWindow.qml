@@ -16,8 +16,6 @@ Item {
     required property ShellScreen screen
     property var popouts: null          // BarPopout that shows the list
     readonly property Component details: panel
-    // The name is far enough from the side, so the list does not join the frame.
-    readonly property bool panelOffFrame: true
     readonly property var windows: (Hyprland.monitorFor(screen)?.activeWorkspace?.toplevels.values ?? [])
         .map(window => window.wayland).filter(window => window)
     // The other monitor keeps its title while this one is used.
