@@ -50,6 +50,34 @@ Singleton {
             ]
         },
 
+        // ---------- Packages ----------
+        SettingsPage {
+            title: "Packages"
+            icon: "\uf187"
+            group: "System"
+            subtitle: "Install, remove"
+            parts: [
+                SettingsPage {
+                    title: "Official Repo"
+                    icon: "\uf187"
+                    keywords: "pacman install software programs pakete installieren programme"
+                    content: Component { PackagesPanel { mode: "repo" } }
+                },
+                SettingsPage {
+                    title: "AUR"
+                    icon: "\uf187"
+                    keywords: "yay arch user repository install software pakete installieren"
+                    content: Component { PackagesPanel { mode: "aur" } }
+                },
+                SettingsPage {
+                    title: "Package Removal"
+                    icon: "\uf1f8"
+                    keywords: "uninstall remove pacman pakete entfernen deinstallieren löschen"
+                    content: Component { PackagesPanel { mode: "remove" } }
+                }
+            ]
+        },
+
         // ---------- Usage ----------
         SettingsPage {
             title: "Usage"
@@ -149,7 +177,7 @@ Singleton {
             icon: "\uf1fc"
             group: "Desktop"
             subtitle: "Colors, font, corners"
-            keywords: "theme design look font text dark light mode matugen scheme palette colors farbschema game mode gaming performance animations blur spielmodus spiele animationen aussehen farben schrift hell dunkel ecken"
+            keywords: "theme design look font text dark light mode matugen scheme palette colors farbschema game mode gaming performance animations blur spielmodus spiele animationen aussehen farben schrift hell dunkel ecken top bar rings numbers percent leiste ringe zahlen prozent"
             content: Component { AppearancePanel {} }
         },
 

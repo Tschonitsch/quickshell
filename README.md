@@ -113,7 +113,8 @@ Optional, the rest works without them:
 | `fastfetch` | system info |
 | `github-cli` | GitHub activity, after signing in with `gh auth login` |
 | `mullvad-vpn` | VPN status and settings |
-| `kitty` | launcher: apps that run in a terminal |
+| `kitty` | launcher: apps that run in a terminal, installing and removing packages in the settings |
+| [yay](https://github.com/Jguer/yay) | the AUR in the package settings, installed from the AUR itself |
 | `rmpc`, `mpc` | window and lyrics of the music player MPD |
 | `ffmpeg` | lyrics stored inside of music files |
 | `lua` | checks the display settings before they are saved |
