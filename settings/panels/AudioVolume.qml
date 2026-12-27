@@ -27,7 +27,6 @@ Item {
 
     // ---------- Volume ----------
     SettingsSlider {
-        icon: "\udb81\udd7e"
         id: volume
         width: parent.width - muteButton.width - 12
         opacity: control.muted ? 0.45 : 1

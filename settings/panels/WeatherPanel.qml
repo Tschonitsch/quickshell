@@ -256,7 +256,8 @@ Column {
                 width: parent.width
                 week: panel.weather?.week ?? null
                 day: panel.day
-                currentHour: panel.weather ? Number(panel.weather.current.time.slice(11, 13)) : -1
+                today: panel.weather?.daily.time.indexOf(WeatherStore.date) ?? 0
+                currentHour: WeatherStore.hour
             }
         }
     }

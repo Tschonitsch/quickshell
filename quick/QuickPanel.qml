@@ -4,12 +4,14 @@
 // power buttons, the second the week
 // with weather, appointments and notes, see QuickPlanner.qml. Space plays and
 // pauses the media player of the first tab.
-// Add a setting: another QuickTile in the grid.
+// Add a tile: another QuickTile with a name in QuickTiles.
+// It appears once added with the plus, or listed in Config.bar.quickTiles.
 
 import QtQuick
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
+import qs
 import qs.settings.controls
 import qs.bar
 import qs.bar.popouts
@@ -32,12 +34,13 @@ Item {
     readonly property real tileWidth: Math.floor((width - 2 * padding - 2 * gap) / 3)     // whole, so three fit
     implicitWidth: 420
 
-    // ---------- Microphone ----------
+    // ---------- Microphone and Sound ----------
     readonly property var source: Pipewire.defaultAudioSource
+    readonly property var sink: Pipewire.defaultAudioSink
 
     // The state is only known for tracked nodes.
     PwObjectTracker {
-        objects: panel.source ? [panel.source] : []
+        objects: [panel.source, panel.sink].filter(node => !!node)
     }
 
     // ---------- Tabs ----------
@@ -114,15 +117,21 @@ Item {
                 QuickHeader {
                     width: parent.width
                     onPageRequested: page => panel.pageRequested(page)
+                    editing: tiles.editing
+                    onEditClicked: tiles.editing = !tiles.editing
+                    adding: tiles.adding
+                    onAddClicked: tiles.adding = !tiles.adding
                 }
 
-                Flow {
+                QuickTiles {
+                    id: tiles
                     width: parent.width
-                    spacing: panel.gap
+                    tileWidth: panel.tileWidth
+                    gap: panel.gap
 
                     // ---------- Game Mode ----------
                     QuickTile {
-                        width: panel.tileWidth
+                        name: "gameMode"
                         icon: "\uf11b"
                         label: GameMode.error !== "" ? "Failed" : "Game mode"
                         on: GameMode.active
@@ -132,7 +141,7 @@ Item {
 
                     // ---------- Do Not Disturb ----------
                     QuickTile {
-                        width: panel.tileWidth
+                        name: "doNotDisturb"
                         icon: on ? "\uf1f6" : "\uf0f3"
                         label: "Do not disturb"
                         on: Config.notifications.doNotDisturb
@@ -141,7 +150,7 @@ Item {
 
                     // ---------- Dark Mode ----------
                     QuickTile {
-                        width: panel.tileWidth
+                        name: "darkMode"
                         icon: on ? "\uf186" : "\uf185"
                         label: "Dark mode"
                         on: Appearance.mode === "dark"
@@ -150,7 +159,7 @@ Item {
 
                     // ---------- Status Bar ----------
                     QuickTile {
-                        width: panel.tileWidth
+                        name: "statusBar"
                         icon: "\uf2d0"
                         label: "Status bar"
                         on: Config.bar.enabled
@@ -159,8 +168,8 @@ Item {
 
                     // ---------- Wi-Fi ----------
                     QuickTile {
-                        visible: Networking.devices.values.some(device => device.type === DeviceType.Wifi)
-                        width: panel.tileWidth
+                        name: "wifi"
+                        available: Networking.devices.values.some(device => device.type === DeviceType.Wifi)
                         icon: "\uf1eb"
                         label: "Wi-Fi"
                         on: Networking.wifiEnabled
@@ -170,8 +179,8 @@ Item {
 
                     // ---------- Bluetooth ----------
                     QuickTile {
-                        visible: Bluetooth.defaultAdapter !== null
-                        width: panel.tileWidth
+                        name: "bluetooth"
+                        available: Bluetooth.defaultAdapter !== null
                         icon: "\uf293"
                         label: "Bluetooth"
                         on: Bluetooth.defaultAdapter?.enabled ?? false
@@ -180,8 +189,8 @@ Item {
 
                     // ---------- Microphone ----------
                     QuickTile {
-                        visible: panel.source !== null
-                        width: panel.tileWidth
+                        name: "microphone"
+                        available: panel.source !== null
                         icon: on ? "\uf130" : "\uf131"
                         label: "Microphone"
                         on: !(panel.source?.audio?.muted ?? true)
@@ -191,7 +200,7 @@ Item {
 
                     // ---------- Wallpaper ----------
                     QuickTile {
-                        width: panel.tileWidth
+                        name: "wallpaper"
                         icon: "\uf03e"
                         label: "Wallpaper"
                         onClicked: panel.wallpaperRequested()
@@ -199,27 +208,113 @@ Item {
 
                     // ---------- Settings Window ----------
                     QuickTile {
-                        width: panel.tileWidth
+                        name: "settings"
                         icon: "\uf013"
                         label: "Settings"
                         onClicked: panel.settingsRequested()
                     }
 
                     // ---------- Night Light ----------
-                    // Over the whole width, so no tile stands alone in its row.
                     QuickTile {
-                        width: parent.width
+                        name: "nightLight"
                         icon: "\uf0eb"
                         label: NightLight.error !== "" ? "Night light failed" : "Night light"
                         on: NightLight.active
                         onClicked: NightLight.toggle()
                     }
 
-                    HoverGlide {}
+                    // Not there until added with the plus.
+                    // ---------- Screenshot ----------
+                    QuickTile {
+                        name: "screenshot"
+                        icon: "\uf030"
+                        label: "Screenshot"
+                        onClicked: {
+                            panel.closeRequested();
+                            const video = ScreenCapture.video;
+                            ScreenCapture.video = false;
+                            ScreenCapture.take("region");
+                            ScreenCapture.video = video;
+                        }
+                    }
+
+                    // ---------- Recording ----------
+                    QuickTile {
+                        name: "record"
+                        icon: on ? "\uf04d" : "\uf03d"
+                        label: on ? "Stop " + ScreenCapture.elapsed : "Record"
+                        on: ScreenCapture.recording
+                        onClicked: {
+                            panel.closeRequested();
+                            if (on) {
+                                ScreenCapture.stop();
+                                return;
+                            }
+                            const video = ScreenCapture.video;
+                            ScreenCapture.video = true;
+                            ScreenCapture.take("region");
+                            ScreenCapture.video = video;
+                        }
+                    }
+
+                    // ---------- Color Picker ----------
+                    QuickTile {
+                        name: "colorPicker"
+                        available: ScreenCapture.canPick
+                        icon: "\uf1fb"
+                        label: "Color picker"
+                        onClicked: {
+                            panel.closeRequested();
+                            ScreenCapture.pick();
+                        }
+                    }
+
+                    // ---------- Sound ----------
+                    QuickTile {
+                        name: "sound"
+                        available: panel.sink !== null
+                        icon: on ? "\uf028" : "\uf026"
+                        label: "Sound"
+                        on: !(panel.sink?.audio?.muted ?? true)
+                        enabled: !!panel.sink?.audio
+                        onClicked: panel.sink.audio.muted = on
+                    }
+                }
+
+                // ---------- Adding Tiles ----------
+                Column {
+                    visible: tiles.adding
+                    width: parent.width
+                    spacing: panel.gap
+
+                    SettingsText {
+                        x: 4
+                        text: tiles.others.length > 0 ? "Click to add" : "All tiles are there"
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+
+                    Flow {
+                        width: parent.width
+                        spacing: panel.gap
+
+                        Repeater {
+                            model: tiles.others
+
+                            QuickTile {
+                                required property var modelData
+                                width: panel.tileWidth
+                                icon: modelData.icon
+                                label: modelData.label
+                                onClicked: tiles.add(modelData.name)
+                            }
+                        }
+                    }
                 }
 
                 // ---------- Sliders ----------
                 QuickSliders {
+                    visible: !tiles.adding
                     width: parent.width
                     screenName: panel.screenName
                 }
@@ -241,6 +336,7 @@ Item {
             }
 
             QuickMedia {
+                visible: !tiles.adding      // the offered tiles need the room
                 anchors {
                     top: content.bottom
                     topMargin: content.spacing

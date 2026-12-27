@@ -21,11 +21,15 @@ switches between them. Below the clock the mouse has to be over the panel for it
 - One group with volume, network, VPN, Bluetooth and, on laptops, the battery
 - Rings around the icons on the right show their state, and a number can stand
   next to them. Both can be switched (Settings, Appearance, Top Bar)
+- The panels of the bar, the side menus and the launcher open in one of seven
+  ways: slide, genie, drop, rubber band, capsule, blocks or ink (Settings,
+  Appearance, Top Bar), at five speeds
 - Details appear while the mouse is over an item. The battery panel also
   switches the power plan: power saver, balanced or performance
 - **Tools** next to the workspaces: a screenshot or a recording of an area, a
-  window or the whole screen, and a color picker. While something is recorded the
-  bar shows the time, a click on it stops the recording
+  window or the whole screen, and a color picker
+- Red icons in the group of the clock while a program uses the **microphone, camera or
+  screen**. While you record they also show the time, a click stops the recording
 - **Dashboard** below the clock: how long the computer was on today and since its
   last start, how long you used each program, and your activity on GitHub
 
@@ -34,7 +38,9 @@ switches between them. Below the clock the mouse has to be over the panel for it
 - **Controls:** tiles for game mode, do not disturb, dark mode, the bar, Wi-Fi,
   Bluetooth, microphone, wallpaper, settings and night light; sliders for
   brightness and volume; a media player with lyrics and a choice between several
-  players; lock, log out, restart and shut down
+  players; lock, log out, restart and shut down. The pencil beside the clock lets
+  you drag the tiles into another order and take them away; the plus adds them
+  again, also screenshot, recording, color picker and sound
 - **Planner:** the week with its weather, the chosen day hour by hour, its
   appointments, and notes to check off. Add, edit and remove them right there;
   the `?` shows how to type a time and entries over several days

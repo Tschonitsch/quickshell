@@ -163,7 +163,6 @@ Rectangle {
                             SpanLines {
                                 anchors.fill: parent
                                 date: day.date
-                                marked: day.isToday || day.isSelected ? day.markSize : 0
                                 outline: day.isToday || day.isSelected ? highlight : null
                                 base: (day.height + Math.min(day.height, day.markSize)) / 2
                             }

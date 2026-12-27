@@ -133,7 +133,7 @@ Item {
                     SpanLines {
                         anchors.fill: parent
                         date: cell.date
-                        marked: cell.isToday || cell.chosen ? frame.width : 0
+                        monthly: false
                         outline: cell.isToday || cell.chosen ? frame : null
                         base: height - 2
                     }
@@ -266,8 +266,8 @@ Item {
                         every: 2
                         week: planner.weather?.allHours ?? null
                         day: planner.weather?.all.time.indexOf(Calcurse.key(planner.day)) ?? 0
-                        today: planner.weather?.all.time.indexOf(Calcurse.key(planner.today)) ?? 0
-                        currentHour: planner.weather ? Number(planner.weather.current.time.slice(11, 13)) : -1
+                        today: planner.weather?.all.time.indexOf(WeatherStore.date) ?? 0
+                        currentHour: WeatherStore.hour
                     }
 
                     Repeater {

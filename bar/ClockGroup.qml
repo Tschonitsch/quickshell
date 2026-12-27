@@ -1,7 +1,8 @@
 // ClockGroup.qml
-// Time exactly in the middle of the bar, the weekday on its left and the date on
-// its right. The handle below shows that a panel opens here: it gets longer under
-// the mouse and disappears into the panel.
+// Large time exactly in the middle of the bar, on the same background as the
+// other groups. Right of it weekday and date. Only while microphone, camera or
+// screen are in use the background grows to the left and shows them. A panel
+// opens below the time.
 
 import QtQuick
 import Quickshell
@@ -10,80 +11,97 @@ import qs.config
 
 BarButton {
     id: group
-    textWidth: 2 * (sideWidth + gap) + time.implicitWidth
-    padding: 14
+    textWidth: useWidth + time.implicitWidth + gap + date.implicitWidth
+    padding: 16
 
-    readonly property int gap: 14
-    // The same on both sides, so the time stays in the middle.
-    readonly property real sideWidth: Math.ceil(Math.max(weekday.implicitWidth, day.implicitWidth))
+    readonly property int gap: 12
+    // Room left of the time, none while nothing is in use
+    property real useWidth: capture.implicitWidth > 0 ? Math.ceil(capture.implicitWidth) + gap : 0
+    // Where the time has its middle, the bar and the panel are centered on it.
+    readonly property real panelCenter: padding + useWidth + time.implicitWidth / 2
     readonly property var names: Qt.locale("en_US")
 
-    readonly property bool active: popouts?.source === group
-    readonly property bool hovered: active && popouts.sourceHovered
-    readonly property bool opened: active && popouts.open
+    readonly property bool hovered: popouts?.source === group && popouts.sourceHovered
+
+    Behavior on useWidth {
+        NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+    }
 
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
 
+    BarPill {
+        anchors.verticalCenter: parent.verticalCenter
+        width: parent.width
+        z: -1
+    }
+
     // ---------- Time ----------
     BarText {
         id: time
-        anchors.centerIn: parent
-        anchors.verticalCenterOffset: -3        // room for the handle
+        x: group.padding + group.useWidth
+        anchors.verticalCenter: parent.verticalCenter
         text: TimeText.time(clock.date)
         color: Theme.text
+        opacity: group.hovered ? 0.75 : 1
         renderType: Text.NativeRendering
-        font.pixelSize: Theme.fontSizeNormal + 3
-        font.weight: Font.Bold
+        font.pixelSize: Theme.fontSizeNormal * 2
+        font.weight: Font.ExtraBold
+    }
+
+    // ---------- In Use ----------
+    // Hides the icons until the background has made room for them
+    Item {
+        x: group.padding
+        width: Math.max(0, group.useWidth - group.gap)
+        height: parent.height
+        clip: true
+
+        CaptureIndicator {
+            id: capture
+            anchors.right: parent.right
+            width: implicitWidth
+            height: parent.height
+        }
     }
 
     // ---------- Date ----------
-    BarText {
-        id: weekday
-        anchors {
-            right: time.left
-            rightMargin: group.gap
-            baseline: time.baseline
-        }
-        text: clock.date.toLocaleDateString(group.names, "dddd")
-        color: Theme.textMuted
-        renderType: Text.NativeRendering
-        font.pixelSize: Theme.fontSizeNormal
-    }
-
-    BarText {
-        id: day
+    Row {
+        id: date
         anchors {
             left: time.right
             leftMargin: group.gap
-            baseline: time.baseline
+            verticalCenter: parent.verticalCenter
         }
-        text: clock.date.toLocaleDateString(group.names, "d MMM")
-        color: Theme.textMuted
-        renderType: Text.NativeRendering
-        font.pixelSize: Theme.fontSizeNormal
-    }
+        spacing: group.gap
 
-    // ---------- Handle ----------
-    Rectangle {
-        anchors {
-            horizontalCenter: parent.horizontalCenter
-            bottom: parent.bottom
-            bottomMargin: 6
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1
+            height: 18
+            color: Theme.textMuted
+            opacity: 0.5
         }
-        width: group.opened ? 130 : group.hovered ? 46 : 28
-        height: 3
-        radius: Theme.corner(height / 2)
-        color: Theme.accent
-        opacity: group.opened ? 0 : 1
 
-        Behavior on width {
-            NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
-        }
-        Behavior on opacity {
-            NumberAnimation { duration: 200 }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+
+            Repeater {
+                model: ["ddd", "d MMM"]
+
+                BarText {
+                    required property string modelData
+                    height: 12
+                    text: clock.date.toLocaleDateString(group.names, modelData)
+                    color: Theme.textMuted
+                    renderType: Text.NativeRendering
+                    font.pixelSize: Theme.fontSizeBadge
+                    font.weight: Font.DemiBold
+                    font.capitalization: Font.AllUppercase
+                }
+            }
         }
     }
 }

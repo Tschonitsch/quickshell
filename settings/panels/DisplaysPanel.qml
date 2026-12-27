@@ -120,8 +120,6 @@ Column {
                 }
 
                 SettingsSlider {
-
-                    icon: "\udb80\udcdf"
                     id: slider
                     x: screenName.width + 16
                     width: parent.width - x

@@ -1,11 +1,14 @@
 // FramePanel.qml
 // Surface that grows out of the screen frame and joins it with smooth curves.
 // Used for everything that opens at a screen edge. The window has to touch
-// that edge and be as large as implicitWidth and implicitHeight.
+// that edge and be as large as implicitWidth and implicitHeight. It opens like
+// the panels of the bar, see PanelMotion.qml.
 
 import QtQuick
 import QtQuick.Shapes
 import qs
+import qs.bar
+import qs.config
 import qs.frame
 
 Item {
@@ -29,7 +32,11 @@ Item {
     readonly property real outSize: atBottom ? contentHeight : contentWidth
 
     property real progress: 0
-    readonly property real out: progress * outSize
+    readonly property real shift: style === "slide" ? out : outSize      // of the content
+    // Slide and blocks grow out of the frame, the others have their size at once.
+    readonly property real out: outSize * (style === "slide" ? progress
+        : style === "blocks" ? PanelMotion.blocksGrown(progress)
+        : progress > 0 ? 1 : 0)
     readonly property real curveNow: Math.min(curve, out / 2)
     readonly property real cornerNow: Math.min(corner, out / 2)
 
@@ -37,8 +44,18 @@ Item {
     implicitHeight: atBottom ? outSize + Theme.frameWidth : alongSize
 
     // ---------- Animation ----------
+    property string style: Config.bar.animation
+    // The parts of "blocks" come from the screen edge, the window ends elsewhere.
+    readonly property point blockFrom: atBottom ? Qt.point(0, 1) : Qt.point(atLeft ? -1 : 1, 0)
+    readonly property real reveal: progress
+    readonly property bool shaping: PanelMotion.outlined(style) && progress > 0 && progress < 1
+
     onOpenChanged: {
+        if (open && style === "blocks")
+            PanelMotion.split(slot, panel);
         slide.to = open ? 1 : 0;
+        slide.duration = open ? PanelMotion.openTime(style) : PanelMotion.closeTime(style);
+        slide.easing.type = style === "slide" ? Easing.InOutCubic : Easing.Linear;
         slide.restart();
     }
 
@@ -46,8 +63,6 @@ Item {
         id: slide
         target: panel
         property: "progress"
-        duration: 260
-        easing.type: Easing.InOutCubic
         onFinished: {
             if (!panel.open)
                 panel.closed();
@@ -67,7 +82,7 @@ Item {
 
     Shape {
         anchors.fill: parent
-        visible: panel.progress > 0
+        visible: panel.progress > 0 && !panel.shaping
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
@@ -147,15 +162,54 @@ Item {
         }
     }
 
+    // ---------- Outline on the Way ----------
+    // Drawn as if the edge were above, then turned to where the edge is.
+    readonly property var motion: shaping
+        ? PanelMotion.outline(style, progress, alongSize - 2 * curve, outSize,
+            alongSize / 2 - curve, alongSize / 2 - curve - 80, 160,
+            { curve: curve, left: curve, right: curve, lowLeft: corner, lowRight: corner, fits: true })
+        : { path: "", left: 0, right: 0 }
+
+    Item {
+        visible: panel.shaping
+        transform: Matrix4x4 {
+            matrix: panel.atBottom
+                ? Qt.matrix4x4(1, 0, 0, panel.curve, 0, -1, 0, panel.height - panel.line, 0, 0, 1, 0, 0, 0, 0, 1)
+                : panel.atLeft
+                ? Qt.matrix4x4(0, 1, 0, panel.line, 1, 0, 0, panel.curve, 0, 0, 1, 0, 0, 0, 0, 1)
+                : Qt.matrix4x4(0, -1, 0, panel.width - panel.line, 1, 0, 0, panel.curve, 0, 0, 1, 0, 0, 0, 0, 1)
+        }
+
+        // Covers the frame and its line, only as far as the panel is at it
+        Rectangle {
+            x: panel.motion.left
+            y: -height
+            width: panel.motion.right - panel.motion.left
+            height: panel.line
+            color: Theme.bg
+        }
+        Shape {
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+                fillColor: Theme.bg
+                strokeColor: Theme.border
+                strokeWidth: Theme.borderWidth > 0 ? Theme.borderWidth : -1
+                PathSvg { path: panel.motion.path }
+            }
+        }
+    }
+
     // ---------- Content ----------
     // Moves with the outer edge, so it is pushed out of the frame.
     Item {
         id: slot
         visible: panel.progress > 0
+        opacity: PanelMotion.contentShown(panel.style, panel.progress)
         x: panel.atBottom ? panel.curve
-            : panel.atLeft ? panel.line + panel.out - panel.contentWidth
-            : panel.width - panel.line - panel.out
-        y: panel.atBottom ? panel.height - panel.line - panel.out : panel.curve
+            : panel.atLeft ? panel.line + panel.shift - panel.contentWidth
+            : panel.width - panel.line - panel.shift
+        y: panel.atBottom ? panel.height - panel.line - panel.shift : panel.curve
         width: panel.contentWidth
         height: panel.contentHeight
     }

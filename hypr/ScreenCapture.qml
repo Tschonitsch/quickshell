@@ -26,7 +26,7 @@ Singleton {
     // ---------- Actions ----------
     // Mode is "region", "window" or "fullscreen".
     function take(mode) {
-        later(["hyprctl", "eval", `hl.plugin.hyprcapture.${video ? "record" : "open"}("${mode}")`]);
+        later(["hyprctl", "eval", `hl.plugin.hyprcapture.${video && !recording ? "record" : "open"}("${mode}")`]);
     }
 
     function stop() {

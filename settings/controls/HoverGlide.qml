@@ -11,6 +11,7 @@ Item {
     id: glide
     property int inset: 0               // smaller than the button by this
     property real round: -1             // corner radius, -1 takes the one of the button
+    property bool held: false           // no light, while a button is dragged
 
     // ---------- Target ----------
     property Item target: null
@@ -30,7 +31,17 @@ Item {
     property int topTime: ahead
     property int bottomTime: ahead
 
+    // Forgets the button, as it moves away.
+    function release() {
+        target = null;
+        if (holder)
+            holder.z = 0;
+        holder = null;
+    }
+
     function follow(point) {
+        if (held)
+            return;
         const item = parent.childAt(point.x, point.y);
         // In a gap it stays on the last button.
         if (!item || item === target || !item.enabled)

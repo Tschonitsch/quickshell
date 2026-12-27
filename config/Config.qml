@@ -86,10 +86,19 @@ Singleton {
                 property bool rings: true
                 // The state of these icons also as a number next to them
                 property bool numbers: false
+                // How the panels below the bar open: "slide", "genie", "drop",
+                // "rubber", "capsule", "blocks" or "ink"
+                property string animation: "slide"
+                // How fast they run: 1 is normal, 2 takes half the time
+                property real animationSpeed: 1
                 // Tab of the dashboard that was open last
                 property string dashboardTab: "Screen time"
                 // The same for the quick menu
                 property string quickTab: "Controls"
+                // Order of its tiles, changed by dragging them
+                property list<string> quickTiles: ["wifi", "bluetooth", "microphone",
+                    "darkMode", "nightLight", "statusBar", "doNotDisturb", "gameMode",
+                    "wallpaper", "settings"]
             }
 
             // ---------- Wallpaper ----------

@@ -1,5 +1,6 @@
 // QuickHeader.qml
-// Time and date on the left, the weather on the right.
+// Time and date on the left, the weather on the right. The pencil beside the
+// time lets the tiles below be moved and taken away, the plus beside it adds.
 
 import QtQuick
 import Quickshell
@@ -11,6 +12,10 @@ import qs.config
 Item {
     id: header
     signal pageRequested(string page)     // title of a settings page
+    property bool editing: false
+    signal editClicked()
+    property bool adding: false
+    signal addClicked()
     readonly property var weather: WeatherStore.weather
 
     implicitHeight: time.height
@@ -25,7 +30,7 @@ Item {
 
     // ---------- Under the Mouse ----------
     Repeater {
-        model: [{ item: time, over: timeHover.hovered }, { item: sky, over: skyHover.hovered }]
+        model: [{ item: time, over: timeHover.hovered && !editHover.hovered && !addHover.hovered }, { item: sky, over: skyHover.hovered }]
 
         Rectangle {
             required property var modelData
@@ -45,6 +50,7 @@ Item {
         x: 4
 
         SettingsText {
+            id: digits
             text: TimeText.time(clock.date)
             color: Theme.accent
             font.pixelSize: 44
@@ -62,6 +68,31 @@ Item {
         HoverHandler {
             id: timeHover
             cursorShape: Qt.PointingHandCursor
+        }
+    }
+
+    // ---------- Arranging the Tiles ----------
+    SettingsButton {
+        id: edit
+        x: time.x + digits.width + 14
+        y: time.y + (digits.height - height) / 2
+        text: header.editing ? "\uf00c" : "\uf040"        // check, pencil
+        onClicked: header.editClicked()
+        HoverHandler {
+            id: editHover
+        }
+    }
+
+    SettingsButton {
+        id: add
+        visible: header.editing
+        x: edit.x + edit.width + 6
+        y: edit.y
+        text: "\uf067"      // plus
+        selected: header.adding
+        onClicked: header.addClicked()
+        HoverHandler {
+            id: addHover
         }
     }
 

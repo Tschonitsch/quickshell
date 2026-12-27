@@ -30,9 +30,20 @@ Singleton {
     property string error
     property var matches: []            // results of the place search
     property string searchError
+    // Date (2026-12-24) and hour at the place, from the clock: "current.time" of
+    // the answer is up to "maxAge" old and would still say 23 just after midnight.
+    readonly property string now: weather
+        ? new Date(clock.date.getTime() + weather.utc_offset_seconds * 1000).toISOString() : ""
+    readonly property string date: now.slice(0, 10)
+    readonly property int hour: now ? Number(now.slice(11, 13)) : -1
     // Answers to outdated requests are ignored.
     property int run: 0
     property int searchRun: 0
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
 
     // ---------- Requests ----------
     function request(url, onDone, onError) {

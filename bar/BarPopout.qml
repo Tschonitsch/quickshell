@@ -5,10 +5,14 @@
 // moves it. How it meets the frame follows from where its sides
 // are at the moment, so it changes smoothly on the way. The corners of the bar
 // are drawn in Bar.qml, with the sizes given here.
+// How it opens is chosen under Appearance. Everything follows "reveal", which
+// runs from 0 (closed) to 1 (open) and back.
 
 import QtQuick
+import QtQuick.Shapes
 import qs
 import qs.bar
+import qs.config
 
 Item {
     id: popout
@@ -21,15 +25,18 @@ Item {
     readonly property real corner: Theme.corner(24)
     readonly property int openDelay: 120
     readonly property int closeDelay: 250
-    readonly property int duration: 260
+    readonly property int duration: PanelMotion.time(260)
     readonly property int fadeOut: 80           // the content that is left
-
+    // "slide", "genie", "drop", "rubber", "capsule", "blocks" or "ink"
+    readonly property string style: Config.bar.animation
+    
     // ---------- State ----------
     property Item source: null                  // item under the mouse
     property Component page: null
     property bool sourceHovered: false
     property bool open: false
     property real center: 0
+    property real itemLeft: 0                    // of the item under the mouse
     property bool settled: false                // has reached its full height
     readonly property alias area: body          // accepts the mouse
     // The mouse is over a page with tabs, which Tab switches.
@@ -58,7 +65,9 @@ Item {
     }
 
     function show(item, component) {
-        center = item.mapToItem(popout, item.width / 2, 0).x;
+        // Under the middle of the item, unless it names another place
+        center = item.mapToItem(popout, item.panelCenter ?? item.width / 2, 0).x;
+        itemLeft = item.mapToItem(popout, 0, 0).x;
         if (component !== page) {
             const next = slot === 0 ? second : first;
             next.sourceComponent = component;
@@ -90,9 +99,88 @@ Item {
         }
     }
 
+    // Reopened before it began to close, "reveal" does not change then.
     onOpenChanged: {
-        if (!open)
-            settled = false;
+        settled = open && reveal === 1;
+        if (open)
+            split();
+    }
+
+    // ---------- Progress ----------
+    property real reveal: open ? 1 : 0
+    onRevealChanged: {
+        if (open && reveal === 1 && loader.item)
+            settled = true;
+    }
+
+    Behavior on reveal {
+        id: revealing
+        NumberAnimation {
+            readonly property bool opening: revealing.targetValue > 0
+            duration: opening ? PanelMotion.openTime(popout.style) : PanelMotion.closeTime(popout.style)
+            // The others ease each of their steps themselves.
+            easing.type: popout.style === "slide" ? Easing.OutCubic : Easing.Linear
+        }
+    }
+
+    // Full size and place of the panel. They only move while it is already open.
+    property real atX: bodyX
+    property real atWidth: bodyWidth
+    property real atHeight: fullHeight
+
+    Behavior on atX {
+        enabled: body.height > 1
+        NumberAnimation { duration: popout.duration; easing.type: Easing.OutCubic }
+    }
+    Behavior on atWidth {
+        enabled: body.height > 1
+        NumberAnimation { duration: popout.duration; easing.type: Easing.OutCubic }
+    }
+    Behavior on atHeight {
+        enabled: body.height > 1
+        NumberAnimation { duration: popout.duration; easing.type: Easing.OutCubic }
+    }
+
+    // ---------- Shape ----------
+    // Some draw an outline of their own until they are open.
+    readonly property bool outlined: PanelMotion.outlined(style)
+    readonly property bool shaping: outlined && reveal > 0 && reveal < 1
+    readonly property var outline: {
+        if (!shaping)
+            return { path: "", left: 0, right: 0 };
+        const left = atX - Theme.frameWidth;
+        const right = width - Theme.frameWidth - atX - atWidth;
+        const radii = {
+            curve: curve,
+            left: curveAt(left), right: curveAt(right),
+            lowLeft: Math.max(0, Math.min(corner, left)), lowRight: Math.max(0, Math.min(corner, right))
+        };
+        return PanelMotion.outline(style, reveal, atWidth, atHeight, center - atX,
+            itemLeft - atX, source?.width ?? 0, radii);
+    }
+
+    // ---------- Rectangle ----------
+    // Only slide and blocks grow it, the others have their full size at once.
+    readonly property real shownHeight: {
+        if (reveal <= 0)
+            return 0;
+        if (style === "blocks")
+            return atHeight * PanelMotion.blocksGrown(reveal);
+        if (style === "slide")
+            return atHeight * reveal;
+        return atHeight;
+    }
+    // How much of the content and of the curves to the bar and frame is there
+    readonly property real contentShown: PanelMotion.contentShown(style, reveal)
+    readonly property real joined: style === "slide" || style === "blocks" ? 1
+        : PanelMotion.part(reveal, 0.8, 1)
+    // Of the curves to the bar. An outline draws its own until it is open.
+    readonly property real joinedTop: !outlined ? joined : shaping ? 0 : 1
+
+    // ---------- Blocks ----------
+    function split() {
+        if (style === "blocks" && loader.item)
+            PanelMotion.split(loader.item, popout);
     }
 
     // ---------- Geometry ----------
@@ -126,11 +214,14 @@ Item {
         return Math.max(0, Math.min(1, space / Math.max(1, curve + Theme.frameRadius)));
     }
     function topCurve(space) {
-        return Math.min(curve * room(space), body.height / 2);
+        return Math.min(curve * room(space) * joinedTop, body.height / 2);
+    }
+    function curveAt(space) {
+        return Math.min(curve * room(space), atHeight / 2);
     }
     function frameCorner(space) {
         // A panel that only starts to open changes it little by little.
-        const there = Math.min(1, body.height / Math.max(1, Theme.frameRadius));
+        const there = Math.min(1, body.height * joined / Math.max(1, Theme.frameRadius));
         return Theme.frameRadius * (1 - (1 - room(space)) * there);
     }
     readonly property real leftCorner: frameCorner(leftSpace)
@@ -140,25 +231,40 @@ Item {
     }
 
     // ---------- Opening ----------
-    // Covers the line of the bar, so the panel is open to it.
+    // Covers the line of the bar, so the panel is open to it: only as far as
+    // the panel is at the bar.
     Rectangle {
         visible: body.visible
-        x: body.x
+        x: popout.shaping ? popout.atX + popout.outline.left : body.x
         y: -height
-        width: body.width
+        width: popout.shaping ? popout.outline.right - popout.outline.left : body.width
         height: Theme.borderWidth
         color: Theme.bg
+    }
+
+    // Behind the content, and not cut off by it
+    Shape {
+        visible: popout.shaping
+        x: popout.atX
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: Theme.bg
+            strokeColor: Theme.border
+            strokeWidth: Theme.borderWidth > 0 ? Theme.borderWidth : -1
+            PathSvg { path: popout.outline.path }
+        }
     }
 
     // ---------- Background ----------
     Rectangle {
         id: body
-        x: popout.bodyX
-        width: popout.bodyWidth
-        height: popout.open ? popout.fullHeight : 0
+        x: popout.atX
+        width: popout.atWidth
+        height: popout.shownHeight
         visible: height > 0
         clip: true
-        color: Theme.bg
+        color: popout.shaping ? "transparent" : Theme.bg
         bottomLeftRadius: popout.bottomCorner(popout.leftSpace)
         bottomRightRadius: popout.bottomCorner(popout.rightSpace)
 
@@ -168,21 +274,7 @@ Item {
                 popout.page = null;
                 first.sourceComponent = null;
                 second.sourceComponent = null;
-            } else if (popout.open && popout.loader.item && height === popout.fullHeight)
-                popout.settled = true;
-        }
-
-        // Moves only while it is already open.
-        Behavior on x {
-            enabled: body.height > 1
-            NumberAnimation { duration: popout.duration; easing.type: Easing.OutCubic }
-        }
-        Behavior on width {
-            enabled: body.height > 1
-            NumberAnimation { duration: popout.duration; easing.type: Easing.OutCubic }
-        }
-        Behavior on height {
-            NumberAnimation { duration: popout.duration; easing.type: Easing.OutCubic }
+            }
         }
 
         HoverHandler {
@@ -196,21 +288,30 @@ Item {
         }
 
         // ---------- Content ----------
-        BarPage {
-            id: first
-            panel: popout
-            current: popout.slot === 0
-        }
+        Item {
+            width: body.width
+            height: body.height
+            opacity: popout.contentShown
 
-        BarPage {
-            id: second
-            panel: popout
-            current: popout.slot === 1
+            BarPage {
+                id: first
+                panel: popout
+                current: popout.slot === 0
+                onLoaded: popout.split()
+            }
+
+            BarPage {
+                id: second
+                panel: popout
+                current: popout.slot === 1
+                onLoaded: popout.split()
+            }
         }
 
         // ---------- Line ----------
         // A side over the frame has none: it is outside and cut off.
         Rectangle {
+            visible: !popout.shaping
             x: popout.leftSpace < 0 ? -10 : 0
             y: -10
             width: parent.width - x + (popout.rightSpace < 0 ? 10 : 0)
@@ -261,14 +362,14 @@ Item {
         visible: body.visible && size > 0
         x: Theme.frameWidth
         y: body.height
-        size: Theme.frameRadius * popout.leftOver / Theme.frameWidth
+        size: Theme.frameRadius * popout.leftOver / Theme.frameWidth * popout.joined
     }
 
     BarFillet {
         visible: body.visible && size > 0
         x: popout.width - Theme.frameWidth
         y: body.height
-        size: Theme.frameRadius * popout.rightOver / Theme.frameWidth
+        size: Theme.frameRadius * popout.rightOver / Theme.frameWidth * popout.joined
         onLeft: false
     }
 }

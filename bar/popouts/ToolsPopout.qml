@@ -27,14 +27,17 @@ Item {
         ToolButton {
             icon: "\uf030"
             label: "Photo"
-            selected: !ScreenCapture.video
+            selected: !ScreenCapture.video || ScreenCapture.recording
             onClicked: ScreenCapture.video = false
         }
 
+        // Only one recording at a time
         ToolButton {
+            enabled: !ScreenCapture.recording
+            opacity: enabled ? 1 : 0.4
             icon: "\uf03d"
             label: "Video"
-            selected: ScreenCapture.video
+            selected: ScreenCapture.video && !ScreenCapture.recording
             onClicked: ScreenCapture.video = true
         }
 

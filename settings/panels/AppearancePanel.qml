@@ -81,6 +81,49 @@ Column {
                 onToggled: Config.bar.numbers = !Config.bar.numbers
             }
         }
+
+        SettingsRow {
+            icon: "\udb81\udc0a"
+            label: "Menu animation"
+            description: "How the panels of the bar, the side menus and the launcher open."
+        }
+
+        Flow {
+            width: parent.width
+            spacing: 6
+
+            Repeater {
+                model: [
+                    { label: "Slide", value: "slide" },
+                    { label: "Genie", value: "genie" },
+                    { label: "Drop", value: "drop" },
+                    { label: "Rubber band", value: "rubber" },
+                    { label: "Capsule", value: "capsule" },
+                    { label: "Blocks", value: "blocks" },
+                    { label: "Ink", value: "ink" }
+                ]
+
+                SettingsButton {
+                    required property var modelData
+                    text: modelData.label
+                    selected: Config.bar.animation === modelData.value
+                    onClicked: Config.bar.animation = modelData.value
+                }
+            }
+        }
+
+        SettingsRow {
+            icon: "\udb81\udcc5"
+            label: "Animation speed"
+            description: "Of the panels of the bar, the side menus and the launcher."
+
+            SettingsChoice {
+                options: [{ label: "0.5×", value: 0.5 }, { label: "0.75×", value: 0.75 },
+                    { label: "1×", value: 1 }, { label: "1.5×", value: 1.5 }, { label: "2×", value: 2 }]
+                value: Config.bar.animationSpeed
+                onSelected: value => Config.bar.animationSpeed = value
+            }
+        }
     }
 
     // ---------- Clock ----------

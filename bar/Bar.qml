@@ -2,7 +2,7 @@
 // Status bar on every monitor, one piece from edge to edge:
 //   left    workspaces and tools for screenshots and recordings, name of the
 //           active program with the list of open windows and the tray below
-//   center  clock with the dashboard
+//   center  clock with the dashboard and what uses microphone, camera or screen
 //   right   load of processor, graphics card and memory, weather, Claude usage,
 //           volume, network, VPN, Bluetooth, battery
 // Workspaces, tools, program name, clock and the items on the right open a panel
@@ -196,7 +196,7 @@ Scope {
                 ClockGroup {
                     id: center
                     opacity: slider.contentOpacity
-                    anchors.horizontalCenter: parent.horizontalCenter
+                    x: Math.round(parent.width / 2 - panelCenter)
                     height: parent.height
                     popouts: detailsPanel
                     details: Component {
