@@ -20,8 +20,7 @@ BarButton {
 
     visible: battery?.isLaptopBattery ?? false
     // A ring like its neighbors in the group
-    ringed: true
-    ringFraction: percent / 100
+    symbol: true
     text: icon
     details: Component {
         BatteryPopout {

@@ -14,8 +14,7 @@ BarButton {
     property var answer: null
     readonly property bool connected: answer?.state === "connected"
 
-    ringed: true
-    ringFraction: connected ? 1 : 0
+    symbol: true
     text: connected ? "\udb82\udfc4" : "\udb82\udd9c"
     color: answer?.state === "error" ? Theme.error : connected ? Theme.accent : Theme.textMuted
     details: Component {

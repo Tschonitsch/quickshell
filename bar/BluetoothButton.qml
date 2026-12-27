@@ -18,9 +18,8 @@ BarButton {
     readonly property var charges: connected.map(device => BluetoothInfo.charge(device)).filter(charge => charge >= 0)
     readonly property int charge: powered && charges.length > 0 ? Math.min(...charges) : -1
 
-    ringed: true
+    symbol: true
     text: !powered ? "\udb80\udcb2" : connected.length > 0 ? "\udb80\udcb1" : "\udb80\udcaf"
-    ringFraction: charge / 100
     color: !powered ? Theme.textMuted : charge >= 0 && charge <= 15 ? Theme.error : Theme.accent
     details: Component {
         BluetoothPopout {

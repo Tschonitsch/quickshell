@@ -1,11 +1,10 @@
 // BarButton.qml
 // Clickable text or icon in the bar, optionally with a panel that
-// opens while the mouse is over it. A ringed one shows its icon in a ring
-// with an optional value next to it.
+// opens while the mouse is over it. A symbol button shows one icon with an
+// optional value next to it.
 
 import QtQuick
 import qs
-import qs.config
 
 Item {
     id: button
@@ -18,18 +17,17 @@ Item {
     signal clicked(int mouseButton)
     signal scrolled(int steps)      // positive is up
 
-    property int padding: ringed ? 7 : 9             // on both sides
+    property int padding: symbol ? 7 : 9             // on both sides
 
-    property bool ringed: false         // "text" is then only the icon
-    property real ringFraction: 0       // of the ring, 0 to 1
+    property bool symbol: false         // "text" is then only the icon
     property string value
 
-    implicitWidth: (ringed ? ring.width + (value ? 6 + number.width : 0) : textWidth) + 2 * padding
+    implicitWidth: (symbol ? glyph.width + (value ? 6 + number.width : 0) : textWidth) + 2 * padding
     implicitHeight: parent ? parent.height : 29
 
     BarText {
         id: label
-        visible: !button.ringed
+        visible: !button.symbol
         font.pixelSize: Theme.fontSizeBar + 4      // most are single icons
         anchors.centerIn: parent
         width: button.textWidth
@@ -38,17 +36,16 @@ Item {
     }
 
     LoadRing {
-        id: ring
-        visible: button.ringed
+        id: glyph
+        visible: button.symbol
         x: button.padding
         anchors.verticalCenter: parent.verticalCenter
-        icon: button.ringed ? button.text : ""
-        fraction: button.ringFraction
+        icon: button.symbol ? button.text : ""
         color: label.color
         opacity: label.opacity
-        bare: !Config.bar.rings
-        implicitWidth: bare ? 18 : 24
-        iconSize: bare ? Theme.fontSizeBar + 3 : 12
+        bare: true
+        implicitWidth: 18
+        iconSize: Theme.fontSizeBar + 3
     }
 
     TextMetrics {
@@ -59,9 +56,9 @@ Item {
 
     BarText {
         id: number
-        visible: button.ringed && button.value !== ""
+        visible: button.symbol && button.value !== ""
         anchors {
-            left: ring.right
+            left: glyph.right
             leftMargin: 6
             verticalCenter: parent.verticalCenter
         }

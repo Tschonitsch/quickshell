@@ -17,8 +17,7 @@ BarButton {
     readonly property string icon: isBluetooth ? "\uf293"
         : ["\uf026", "\uf027", "\uf028"][Math.min(2, Math.floor(percent / 34))]
 
-    ringed: true
-    ringFraction: percent / 100
+    symbol: true
     color: sink?.audio?.muted ? Theme.textMuted : Theme.accent
     text: sink?.audio?.muted ? "\udb81\udf5f" : icon
 

@@ -92,7 +92,7 @@ Column {
     Component {
         id: time
         Loader {
-            source: Config.bar.rings ? "DashboardTime.qml" : "DashboardTimePlain.qml"
+            source: "DashboardTimePlain.qml"
             onLoaded: {
                 item.opened.connect(page.closeRequested);
                 item.settingsRequested.connect(() => page.pageRequested("Screen Time"));

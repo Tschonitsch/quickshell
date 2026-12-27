@@ -218,12 +218,10 @@ Scope {
                     anchors.rightMargin: root.sidePadding - 6
                     height: parent.height
 
-                    // Without the rings the weather gets a background, and Claude
-                    // shares the one of the load.
+                    // The weather has its own background, Claude shares the one of
+                    // the load.
                     BarGroup {
                         height: parent.height
-                        backed: !Config.bar.rings
-
                         WeatherButton {
                             height: parent.height
                             popouts: detailsPanel
@@ -234,24 +232,15 @@ Scope {
                         }
                     }
 
-                    Item { width: Config.bar.rings ? 0 : 8; height: 1 }
+                    Item { width: 8; height: 1 }
 
                     BarGroup {
                         height: parent.height
-                        skip: Config.bar.rings && claude.visible ? claude.width + gap.width : 0
-
                         ClaudeButton {
                             id: claude
                             height: parent.height
                             popouts: detailsPanel
                             onClicked: root.pageRequested("Claude")
-                        }
-
-                        Item {
-                            id: gap
-                            visible: Config.bar.rings && claude.visible
-                            width: 8
-                            height: 1
                         }
 
                         Repeater {
