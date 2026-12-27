@@ -15,7 +15,7 @@ done_parts=()
 failed_parts=()
 
 needed=(hyprland quickshell matugen awww imagemagick python calcurse networkmanager
-    bluez upower pipewire-audio wireplumber libnotify polkit hyprpolkitagent iproute2
+    bluez bluez-utils upower pipewire-audio wireplumber libnotify polkit hyprpolkitagent iproute2
     iputils procps-ng ttf-jetbrains-mono-nerd git)
 optional=(hyprsunset power-profiles-daemon ddcutil brightnessctl fastfetch github-cli
     kitty rmpc mpc ffmpeg lua hyprpicker wl-clipboard)
