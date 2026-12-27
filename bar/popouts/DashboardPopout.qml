@@ -91,12 +91,9 @@ Column {
 
     Component {
         id: time
-        Loader {
-            source: "DashboardTimePlain.qml"
-            onLoaded: {
-                item.opened.connect(page.closeRequested);
-                item.settingsRequested.connect(() => page.pageRequested("Screen Time"));
-            }
+        DashboardTime {
+            onOpened: page.closeRequested()
+            onSettingsRequested: page.pageRequested("Screen Time")
         }
     }
 

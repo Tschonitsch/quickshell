@@ -35,17 +35,21 @@ Item {
         opacity: mouse.containsMouse ? 0.75 : 1
     }
 
-    LoadRing {
+    Item {
         id: glyph
         visible: button.symbol
         x: button.padding
         anchors.verticalCenter: parent.verticalCenter
-        icon: button.symbol ? button.text : ""
-        color: label.color
+        width: 18
+        height: 24
         opacity: label.opacity
-        bare: true
-        implicitWidth: 18
-        iconSize: Theme.fontSizeBar + 3
+
+        CenteredIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: button.symbol ? button.text : ""
+            color: label.color
+            font.pixelSize: Theme.fontSizeBar + 3
+        }
     }
 
     TextMetrics {

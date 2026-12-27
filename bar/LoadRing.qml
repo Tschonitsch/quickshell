@@ -14,7 +14,6 @@ Item {
     property real thickness: 2.5
     property int iconSize: 12
     property real iconOffset: 0         // from the middle, positive is down
-    property bool bare: false           // only the icon, without the ring
     readonly property real radius: (width - thickness) / 2
 
     // Glides to the new value. In steps of 2 %, which the eye does not tell apart:
@@ -29,7 +28,6 @@ Item {
 
     Shape {
         anchors.fill: parent
-        visible: !ring.bare
         preferredRendererType: Shape.CurveRenderer
 
         // ---------- Track ----------
@@ -66,24 +64,9 @@ Item {
         }
     }
 
-    // ---------- Icon ----------
-    // The font leaves uneven space left and right of its icons. So the middle of
-    // what is visible is placed in the middle of the ring, not that of the text.
-    // Measured much larger, because the result is rounded to whole pixels.
-    TextMetrics {
-        id: shape
-        readonly property int factor: 20
-        font.family: glyph.font.family
-        font.pixelSize: glyph.font.pixelSize * factor
-        text: ring.icon
-    }
-
-    BarText {
-        id: glyph
-        readonly property rect ink: shape.tightBoundingRect
+    CenteredIcon {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: ring.iconOffset
-        x: ring.width / 2 - (ink.x + ink.width / 2) / shape.factor
         text: ring.icon
         color: ring.color
         font.pixelSize: ring.iconSize

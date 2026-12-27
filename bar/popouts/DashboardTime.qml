@@ -1,7 +1,7 @@
-// DashboardTimePlain.qml
-// The screen time: how long the computer was used today with
-// one bar that has a part per program, below it a list of the programs. A click
-// on one shows its window.
+// DashboardTime.qml
+// The screen time: how long the computer was used today with one bar that has a
+// part per program, below it a list of the programs. A click on one shows its
+// window.
 
 import QtQuick
 import Quickshell
