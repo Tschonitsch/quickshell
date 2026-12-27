@@ -9,6 +9,7 @@ import qs.settings.panels
 
 SettingsCard {
     id: card
+    icon: "\udb80\udc79"
     required property var device        // UPowerDevice
     property var history: null          // entry of battery-history.py
     property string supplyFolder: "/sys/class/power_supply/"
@@ -29,17 +30,17 @@ SettingsCard {
         const empty = device?.timeToEmpty || history?.left || 0;
         const full = device?.timeToFull ?? 0;
         return [
-            { label: "Status", value: BatteryInfo.stateName(device) || (low ? "Low" : "In use") },
-            { label: "Lasts about", value: !charging && empty > 0 ? BatteryInfo.duration(empty) : "" },
-            { label: "Full in", value: charging && full > 0 ? BatteryInfo.duration(full) : "" },
-            { label: "Last charged", value: !charging && history?.charged ? new Date(history.charged * 1000)
+            { icon: "\udb80\udefd", label: "Status", value: BatteryInfo.stateName(device) || (low ? "Low" : "In use") },
+            { icon: "\udb81\udd1f", label: "Lasts about", value: !charging && empty > 0 ? BatteryInfo.duration(empty) : "" },
+            { icon: "\udb86\udde5", label: "Full in", value: charging && full > 0 ? BatteryInfo.duration(full) : "" },
+            { icon: "\udb80\udcef", label: "Last charged", value: !charging && history?.charged ? new Date(history.charged * 1000)
                 .toLocaleDateString(Qt.locale("en_US"), "dddd, d MMM") : "" },
-            { label: charging ? "Charge rate" : "Power draw", value: power >= 0.05 ? power.toFixed(1) + " W" : "" },
-            { label: "Energy", value: laptop && capacity > 0
+            { icon: "\udb81\uded5", label: charging ? "Charge rate" : "Power draw", value: power >= 0.05 ? power.toFixed(1) + " W" : "" },
+            { icon: "\udb85\udc0b", label: "Energy", value: laptop && capacity > 0
                 ? (device.energy ?? 0).toFixed(1) + " of " + capacity.toFixed(1) + " Wh" : "" },
-            { label: "Health", value: condition.health > 0 ? Math.round(condition.health * 100) + "%" : "" },
-            { label: "Charge cycles", value: condition.cycles > 0 ? String(condition.cycles) : "" },
-            { label: "Charge limit", value: condition.chargeLimit > 0 && condition.chargeLimit < 100
+            { icon: "\udb81\uddf6", label: "Health", value: condition.health > 0 ? Math.round(condition.health * 100) + "%" : "" },
+            { icon: "\udb81\udce6", label: "Charge cycles", value: condition.cycles > 0 ? String(condition.cycles) : "" },
+            { icon: "\udb85\udf9c", label: "Charge limit", value: condition.chargeLimit > 0 && condition.chargeLimit < 100
                 ? condition.chargeLimit + "%" : "" }
         ].filter(fact => fact.value !== "");
     }
@@ -86,6 +87,7 @@ SettingsCard {
 
                 SettingsInfoRow {
                     required property var modelData
+                    icon: modelData.icon
                     label: modelData.label
                     value: modelData.value
                 }

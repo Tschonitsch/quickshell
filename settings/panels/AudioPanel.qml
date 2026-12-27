@@ -32,10 +32,12 @@ Column {
 
     // ---------- Devices ----------
     SettingsSection {
+        icon: "\udb83\udfb0"
         title: "Devices"
 
         // ---------- Output ----------
         SettingsCard {
+            icon: "\udb81\udd7e"
             title: "Output"
 
             Repeater {
@@ -62,6 +64,7 @@ Column {
 
         // ---------- Input ----------
         SettingsCard {
+            icon: "\udb80\udf6c"
             title: "Input"
 
             Repeater {
@@ -89,9 +92,11 @@ Column {
 
     // ---------- Applications ----------
     SettingsSection {
+        icon: "\udb80\udc3b"
         title: "Applications"
 
         SettingsCard {
+            icon: "\udb80\udf87"
             title: "Playing sound"
 
             Repeater {

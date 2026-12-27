@@ -1,10 +1,11 @@
 // BarButton.qml
 // Clickable text or icon in the bar, optionally with a panel that
-// opens while the mouse is over it. A symbol button shows one icon with an
-// optional value next to it.
+// opens while the mouse is over it. A symbol button shows one icon, in a ring if
+// the rings are on, with an optional value next to it.
 
 import QtQuick
 import qs
+import qs.config
 
 Item {
     id: button
@@ -20,9 +21,12 @@ Item {
     property int padding: symbol ? 7 : 9             // on both sides
 
     property bool symbol: false         // "text" is then only the icon
-    property string value
+    property real ringFraction: 0       // of the ring, 0 to 1
+    property string value               // always next to the icon
+    property string status              // only there if the numbers are on
+    readonly property string shownValue: value || (Config.bar.numbers ? status : "")
 
-    implicitWidth: (symbol ? glyph.width + (value ? 6 + number.width : 0) : textWidth) + 2 * padding
+    implicitWidth: (symbol ? glyph.width + (shownValue ? 6 + number.width : 0) : textWidth) + 2 * padding
     implicitHeight: parent ? parent.height : 29
 
     BarText {
@@ -40,11 +44,19 @@ Item {
         visible: button.symbol
         x: button.padding
         anchors.verticalCenter: parent.verticalCenter
-        width: 18
+        width: Config.bar.rings ? 24 : 18
         height: 24
         opacity: label.opacity
 
+        LoadRing {
+            visible: Config.bar.rings
+            icon: button.symbol ? button.text : ""
+            fraction: button.ringFraction
+            color: label.color
+        }
+
         CenteredIcon {
+            visible: !Config.bar.rings
             anchors.verticalCenter: parent.verticalCenter
             text: button.symbol ? button.text : ""
             color: label.color
@@ -60,7 +72,7 @@ Item {
 
     BarText {
         id: number
-        visible: button.symbol && button.value !== ""
+        visible: button.symbol && button.shownValue !== ""
         anchors {
             left: glyph.right
             leftMargin: 6
@@ -68,7 +80,7 @@ Item {
         }
         // Always room for three digits, so that the bar does not move
         width: Math.max(Math.ceil(digits.advanceWidth), implicitWidth)
-        text: button.value
+        text: button.shownValue
         color: label.color
         opacity: label.opacity
     }

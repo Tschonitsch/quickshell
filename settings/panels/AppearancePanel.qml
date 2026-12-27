@@ -15,19 +15,23 @@ Column {
     // ---------- Colors ----------
     SettingsCard {
         title: "Colors"
+        icon: "\udb80\udfd8"
 
         SettingsRow {
+            icon: "\udb81\udd0e"
             label: "Mode"
             description: "Generates the colors of the current wallpaper again."
 
             SettingsChoice {
-                options: Appearance.modes
+                options: Appearance.modes.map(mode => Object.assign(
+                    { icon: mode.value === "dark" ? "\udb81\udd94" : "\udb81\udd99" }, mode))
                 value: Appearance.mode
                 onSelected: value => Appearance.setMode(value)
             }
         }
 
         SettingsRow {
+            icon: "\udb82\udcb5"
             label: "Scheme"
             description: "How Matugen picks the colors from the wallpaper."
         }
@@ -51,11 +55,41 @@ Column {
         }
     }
 
+    // ---------- Top Bar ----------
+    SettingsCard {
+        title: "Top Bar"
+        icon: "\udb85\udd13"
+
+        SettingsRow {
+            icon: "\udb82\udea2"
+            label: "Rings"
+            description: "Around the status icons on the right, filled as far as their state."
+
+            SettingsSwitch {
+                checked: Config.bar.rings
+                onToggled: Config.bar.rings = !Config.bar.rings
+            }
+        }
+
+        SettingsRow {
+            icon: "\udb80\udfa0"
+            label: "Numbers"
+            description: "The state next to each icon."
+
+            SettingsSwitch {
+                checked: Config.bar.numbers
+                onToggled: Config.bar.numbers = !Config.bar.numbers
+            }
+        }
+    }
+
     // ---------- Clock ----------
     SettingsCard {
         title: "Clock"
+        icon: "\udb80\udd50"
 
         SettingsRow {
+            icon: "\udb85\udc78"
             label: "Time format"
             description: "For every clock and time shown in the shell."
 
@@ -70,8 +104,10 @@ Column {
     // ---------- Game Mode ----------
     SettingsCard {
         title: "Game Mode"
+        icon: "\udb80\ude97"
 
         SettingsRow {
+            icon: "\udb80\ude97"
             label: "Game mode"
             description: GameMode.error !== "" ? GameMode.error
                 : "Turns off the animations and blur of Hyprland. Also on Super + Shift + G."
@@ -87,8 +123,10 @@ Column {
     // ---------- Text ----------
     SettingsCard {
         title: "Text"
+        icon: "\udb81\uded6"
 
         SettingsRow {
+            icon: "\udb80\ude7f"
             label: "Font size"
             description: "Applies to the whole shell, large headings stay as they are."
 
@@ -101,8 +139,9 @@ Column {
             }
         }
 
-        SettingsText {
-            text: "Font"
+        SettingsRow {
+            icon: "\udb81\uded6"
+            label: "Font"
         }
 
         // Each button is written in its own font.
@@ -139,17 +178,19 @@ Column {
     // ---------- Shapes ----------
     SettingsCard {
         title: "Shapes"
+        icon: "\udb82\udc31"
 
         SettingsRow {
+            icon: "\udb81\ude07"
             label: "Corners"
             description: "Cards, buttons, menus, the screen frame and all windows."
 
             SettingsChoice {
                 options: [
-                    { label: "Square", value: "square" },
-                    { label: "Small", value: "small" },
-                    { label: "Medium", value: "medium" },
-                    { label: "Round", value: "round" }
+                    { label: "Square", value: "square", icon: "\udb81\udf63" },
+                    { label: "Small", value: "small", icon: "\udb85\udcfc" },
+                    { label: "Medium", value: "medium", icon: "\udb85\udcfc" },
+                    { label: "Round", value: "round", icon: "\udb81\udf66" }
                 ]
                 value: Config.appearance.corners
                 onSelected: value => Config.appearance.corners = value

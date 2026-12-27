@@ -11,6 +11,7 @@ import qs.settings.panels
 
 SettingsCard {
     id: card
+    icon: "\udb81\udda9"
     title: "Wi-Fi"
 
     // ---------- State ----------
@@ -48,6 +49,7 @@ SettingsCard {
 
     // ---------- Adapter ----------
     SettingsRow {
+        icon: "\udb81\udda9"
         label: card.device || !card.powered ? "Wi-Fi" : "No Wi-Fi adapter found"
         description: card.blocked ? "Blocked by the system (rfkill)"
             : !card.powered ? "Off" : card.device ? "On" : ""

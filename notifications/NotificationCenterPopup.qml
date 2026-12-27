@@ -7,8 +7,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import qs
-import qs.config
 import qs.frame
 import qs.notifications
 

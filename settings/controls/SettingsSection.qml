@@ -8,6 +8,7 @@ import qs
 Column {
     id: section
     property string title
+    property string icon                 // optional, before the title
     width: parent ? parent.width : implicitWidth
     spacing: 12
 
@@ -19,7 +20,7 @@ Column {
     Text {
         id: heading
         leftPadding: 8
-        text: section.title
+        text: section.icon ? section.icon + "  " + section.title : section.title
         color: Theme.text
         font.family: Theme.fontMono
         font.pixelSize: Theme.fontSizeXL

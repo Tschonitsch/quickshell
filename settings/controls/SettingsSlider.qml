@@ -11,6 +11,7 @@ Rectangle {
     id: slider
     property int value: -1              // -1 = value not known yet
     signal moved(real value)
+    property string icon                // shown at the end of the fill
     default property alias knobContent: knob.data
 
     readonly property real level: Math.max(0, value) / 100
@@ -40,6 +41,14 @@ Rectangle {
             anchors.right: parent.right
             width: height
             height: parent.height
+
+            Text {
+                anchors.centerIn: parent
+                text: slider.icon
+                color: Theme.accentText
+                font.family: Theme.fontIcon
+                font.pixelSize: Theme.fontSizeNormal + 5
+            }
         }
     }
 

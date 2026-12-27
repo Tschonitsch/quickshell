@@ -10,7 +10,6 @@ import QtQuick
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
-import qs
 import qs.settings.controls
 import qs.bar
 import qs.bar.popouts

@@ -5,8 +5,6 @@
 // the tabs like the one of the workspaces and slides the content a little.
 
 import QtQuick
-import qs
-import qs.bar
 import qs.bar.popouts
 import qs.config
 

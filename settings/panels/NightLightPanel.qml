@@ -14,9 +14,11 @@ Column {
 
     // ---------- Now ----------
     SettingsCard {
+        icon: "\udb81\udd94"
         title: "Night light"
 
         SettingsRow {
+            icon: "\udb81\udd94"
             label: "On now"
             description: NightLight.error !== "" ? NightLight.error
                 : "Until the times below switch it again."
@@ -30,6 +32,7 @@ Column {
 
     // ---------- Strength ----------
     SettingsCard {
+        icon: "\udb81\udd0f"
         title: "Strength"
 
         SettingsText {
@@ -41,6 +44,8 @@ Column {
         }
 
         SettingsSlider {
+
+            icon: "\udb81\udd0f"
             value: panel.settings.strength
             onMoved: value => panel.settings.strength = Math.round(value / 5) * 5
         }
@@ -48,9 +53,11 @@ Column {
 
     // ---------- Times ----------
     SettingsCard {
+        icon: "\udb80\udd50"
         title: "Automatic"
 
         SettingsRow {
+            icon: "\udb80\udd50"
             label: "Turn on by time"
             description: "On and off every day at the times below."
 
@@ -61,6 +68,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb80\udd55"
             label: "From"
 
             SettingsStepper {
@@ -73,6 +81,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb80\udd51"
             label: "Until"
 
             SettingsStepper {

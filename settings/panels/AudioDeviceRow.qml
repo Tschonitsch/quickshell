@@ -4,7 +4,6 @@
 
 import QtQuick
 import qs
-import qs.settings.controls
 
 Item {
     id: row

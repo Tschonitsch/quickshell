@@ -82,6 +82,10 @@ Singleton {
             // ---------- Bar ----------
             property JsonObject bar: JsonObject {
                 property bool enabled: false
+                // Rings around the status icons on the right
+                property bool rings: true
+                // The state of these icons also as a number next to them
+                property bool numbers: false
                 // Tab of the dashboard that was open last
                 property string dashboardTab: "Screen time"
                 // The same for the quick menu

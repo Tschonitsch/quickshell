@@ -35,10 +35,6 @@ Scope {
     readonly property string cacheFolder:
         (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/quickshell/wallpapers"
 
-    function colorOf(group) {
-        return colorGroups.find(entry => entry.id === group)?.color ?? "transparent";
-    }
-
     // Brighter and more saturated version of a color, used to tint the bar.
     // Grays stay gray.
     function vivid(hex) {

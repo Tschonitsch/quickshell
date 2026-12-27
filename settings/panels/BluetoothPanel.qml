@@ -48,9 +48,11 @@ Column {
 
     // ---------- Adapter ----------
     SettingsCard {
+        icon: "\udb80\udcaf"
         title: "Bluetooth"
 
         SettingsRow {
+            icon: "\udb80\udcaf"
             label: panel.adapter ? "Bluetooth" : "No Bluetooth adapter found"
             description: panel.blocked ? "Blocked by the system (rfkill)"
                 : panel.powered ? "On. Turning it off disconnects all devices." : panel.adapter ? "Off" : ""
@@ -67,6 +69,7 @@ Column {
     // ---------- Paired Devices ----------
     SettingsCard {
         visible: panel.powered
+        icon: "\udb83\udfb0"
         title: "My devices"
 
         Repeater {
@@ -90,13 +93,16 @@ Column {
     // ---------- New Devices ----------
     SettingsCard {
         visible: panel.powered
+        icon: "\udb80\udf49"
         title: "New devices"
 
         SettingsRow {
+            icon: "\udb80\udf49"
             label: panel.searching ? "Searching…" : "Find devices"
             description: "Put the device into pairing mode first."
 
             SettingsButton {
+                icon: "\udb80\udf49"
                 text: panel.searching ? "Stop" : "Search"
                 selected: panel.searching
                 onClicked: panel.search(!panel.searching)

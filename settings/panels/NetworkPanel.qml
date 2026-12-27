@@ -28,9 +28,11 @@ Column {
 
     // ---------- Connection ----------
     SettingsCard {
+        icon: "\udb80\udf18"
         title: "Connection"
 
         SettingsInfoRow {
+            icon: "\udb80\udefd"
             label: "Status"
             value: network.active
                 ? "Connected via " + panel.typeOf(network.active) + " (" + network.activeName + ")"
@@ -39,12 +41,14 @@ Column {
 
         SettingsInfoRow {
             visible: network.wifiName !== ""
+            icon: "\udb81\udda9"
             label: "Wi-Fi network"
             value: network.wifiName
         }
 
         SettingsInfoRow {
             visible: network.wifiSignal >= 0
+            icon: "\udb81\udca2"
             label: "Signal"
             value: network.wifiSignal + "%"
             fraction: network.wifiSignal / 100
@@ -52,17 +56,20 @@ Column {
 
         SettingsInfoRow {
             visible: network.linkSpeed > 0
+            icon: "\udb81\udcc5"
             label: "Link speed"
             value: panel.formatSpeed(network.linkSpeed)
         }
 
         SettingsInfoRow {
             visible: network.gateway !== ""
+            icon: "\udb81\udd1b"
             label: "Router latency"
             value: network.latency >= 0 ? network.latency.toFixed(1) + " ms" : "No reply"
         }
 
         SettingsInfoRow {
+            icon: "\udb81\udc99"
             label: "VPN"
             value: network.vpn ? "Active (" + network.vpn.name + ")" : "Not active"
         }
@@ -74,9 +81,11 @@ Column {
     // ---------- Traffic ----------
     SettingsCard {
         visible: network.active !== null
+        icon: "\udb81\udce2"
         title: "Traffic"
 
         SettingsInfoRow {
+            icon: "\udb80\uddda"
             label: "Download"
             value: Format.bytes(network.downloadRate) + "/s"
         }
@@ -88,6 +97,7 @@ Column {
         }
 
         SettingsInfoRow {
+            icon: "\udb81\udd52"
             label: "Upload"
             value: Format.bytes(network.uploadRate) + "/s"
         }
@@ -100,6 +110,7 @@ Column {
 
         SettingsInfoRow {
             visible: network.downloadTotal >= 0
+            icon: "\udb80\udeda"
             label: "Since boot"
             value: Format.bytes(network.downloadTotal) + " received, "
                 + Format.bytes(network.uploadTotal) + " sent"
@@ -109,34 +120,40 @@ Column {
     // ---------- Addresses ----------
     SettingsCard {
         visible: network.active !== null
+        icon: "\udb82\ude60"
         title: "Addresses"
 
         SettingsInfoRow {
             visible: value !== ""
+            icon: "\udb82\ude60"
             label: "IPv4"
             value: network.active?.ipv4 ?? ""
         }
 
         SettingsInfoRow {
             visible: value !== ""
+            icon: "\udb83\udc90"
             label: "IPv6"
             value: network.active?.ipv6 ?? ""
         }
 
         SettingsInfoRow {
             visible: value !== ""
+            icon: "\udb84\udc87"
             label: "Router"
             value: network.gateway
         }
 
         SettingsInfoRow {
             visible: value !== ""
+            icon: "\udb80\uddd6"
             label: "DNS"
             value: network.dnsServers.join("\n")
         }
 
         SettingsInfoRow {
             visible: value !== ""
+            icon: "\udb80\ude00"
             label: "MAC"
             value: network.active?.mac ?? ""
         }
@@ -145,6 +162,7 @@ Column {
     // ---------- Devices ----------
     SettingsCard {
         visible: network.interfaces.length > 0
+        icon: "\udb83\udfb0"
         title: "Devices"
 
         Repeater {
@@ -152,6 +170,7 @@ Column {
 
             SettingsInfoRow {
                 required property var modelData
+                icon: "\udb80\ude00"
                 label: modelData.name
                 value: panel.typeOf(modelData) + ", " + (modelData.up ? "connected" : "not connected")
             }

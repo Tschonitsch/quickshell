@@ -373,6 +373,7 @@ Rectangle {
                 required property string modelData
                 required property int index
                 text: modelData
+                icon: (view.hasParts ? view.currentPage.parts[index]?.icon : view.sections[index]?.icon) ?? ""
                 selected: view.hasParts ? index === view.currentPart : modelData === view.currentSection
                 onClicked: view.hasParts ? view.showPage(view.currentIndex, index) : view.jumpTo(modelData)
             }

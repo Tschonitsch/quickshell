@@ -12,6 +12,8 @@ BarButton {
 
     visible: ClaudeUsage.session !== null
     symbol: true
+    ringFraction: percent / 100
+    status: percent
     text: "\udb81\udea9"
     color: percent >= 90 ? Theme.error : Theme.accent
     details: Component { ClaudePopout {} }

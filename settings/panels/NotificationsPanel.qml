@@ -20,9 +20,11 @@ Column {
 
     // ---------- General ----------
     SettingsCard {
+        icon: "\udb81\ude2e"
         title: "General"
 
         SettingsRow {
+            icon: "\udb82\ude91"
             label: "Do Not Disturb"
             description: "Hide popups. Critical notifications still appear."
 
@@ -35,9 +37,11 @@ Column {
 
     // ---------- Popups ----------
     SettingsCard {
+        icon: "\udb80\udf65"
         title: "Popups"
 
         SettingsRow {
+            icon: "\udb81\udd1b"
             label: "Duration"
             description: "Used when an app does not set its own."
 
@@ -51,6 +55,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb82\uddfe"
             label: "Maximum visible"
             description: "Older popups move to the notification center."
 
@@ -63,6 +68,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb80\udf79"
             label: "Monitor"
             description: "Where new popups appear."
 
@@ -77,9 +83,11 @@ Column {
 
     // ---------- Sound ----------
     SettingsCard {
+        icon: "\udb81\udd7e"
         title: "Sound"
 
         SettingsRow {
+            icon: "\udb81\udd7e"
             label: "Play a sound"
             description: "Not for low urgency or during Do Not Disturb."
 
@@ -87,6 +95,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb81\udf8d"
             label: "Ocean"
 
             SoundChoice {
@@ -100,6 +109,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb85\udcdf"
             label: "COSMIC"
 
             SoundChoice {
@@ -112,6 +122,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb80\udf2a"
             label: "elementary"
 
             SoundChoice {
@@ -123,6 +134,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb80\udf87"
             label: "Classic"
 
             SoundChoice {
@@ -137,6 +149,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb81\udd7e"
             label: "Volume"
             enabled: panel.settings.sound !== ""
 
@@ -155,9 +168,11 @@ Column {
 
     // ---------- Preview ----------
     SettingsCard {
+        icon: "\udb80\ude08"
         title: "Preview"
 
         SettingsRow {
+            icon: "\udb81\uddd6"
             label: "Urgency"
             description: "Urgent ones stay until you close them and ignore Do Not Disturb."
 
@@ -165,16 +180,19 @@ Column {
                 spacing: 6
 
                 SettingsButton {
+                    icon: "\udb80\udc45"
                     text: "Low"
                     onClicked: panel.preview("Low", "For things that can wait.", ["--urgency=low"])
                 }
 
                 SettingsButton {
+                    icon: "\udb80\udf74"
                     text: "Normal"
                     onClicked: panel.preview("Normal", "This is what most notifications look like.", [])
                 }
 
                 SettingsButton {
+                    icon: "\udb80\udc26"
                     text: "Urgent"
                     onClicked: panel.preview("Urgent", "Stays until you close it.", ["--urgency=critical"])
                 }
@@ -182,6 +200,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb82\udded"
             label: "Content"
             description: "What apps can add."
 
@@ -189,12 +208,14 @@ Column {
                 spacing: 6
 
                 SettingsButton {
+                    icon: "\udb84\udea8"
                     text: "Buttons"
                     onClicked: panel.preview("Buttons", "Both only close this notification.",
                         ["--action=yes=Yes", "--action=no=No"])
                 }
 
                 SettingsButton {
+                    icon: "\udb82\udd76"
                     text: "Picture"
                     onClicked: panel.preview("Picture", "Messages often bring one along.",
                         ["--hint=string:image-path:" + Quickshell.shellPath("settings/assets/preview.svg")])
@@ -205,9 +226,11 @@ Column {
 
     // ---------- History ----------
     SettingsCard {
+        icon: "\udb80\udeda"
         title: "History"
 
         SettingsRow {
+            icon: "\udb80\udc9c"
             label: "Notification center"
             description: panel.count === 1 ? "1 notification" : panel.count + " notifications"
 
@@ -215,11 +238,13 @@ Column {
                 spacing: 6
 
                 SettingsButton {
+                    icon: "\udb80\udfcc"
                     text: "Open"
                     onClicked: NotificationService.centerRequested()
                 }
 
                 SettingsButton {
+                    icon: "\udb83\udc62"
                     text: "Clear all"
                     enabled: panel.count > 0
                     onClicked: NotificationService.clearAll()

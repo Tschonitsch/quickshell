@@ -14,6 +14,7 @@ BarButton {
 
     // Only a cloud until the first answer has arrived
     symbol: true
+    ringFraction: (WeatherStore.weather?.hourly?.precipitation_probability[0] ?? 0) / 100
     text: now ? WeatherStore.icon(now.weather_code, now.is_day === 1) : "\udb81\udd90"
     value: now ? Math.round(now.temperature_2m) + "°" : ""
     color: now ? Theme.accent : Theme.textMuted

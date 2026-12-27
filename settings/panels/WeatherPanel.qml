@@ -131,6 +131,7 @@ Column {
                     }
 
                     SettingsButton {
+                        icon: "\udb81\udfd9"
                         text: panel.choosing ? "Cancel" : "Change place"
                         onClicked: {
                             if (panel.choosing) {
@@ -208,6 +209,7 @@ Column {
                     }
 
                     SettingsButton {
+                        icon: "\udb82\ude60"
                         text: "Use my IP address"
                         selected: WeatherStore.automatic
                         onClicked: {

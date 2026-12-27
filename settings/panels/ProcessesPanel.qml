@@ -35,6 +35,7 @@ Column {
 
     SettingsCard {
         id: usage
+        icon: "\udb80\udd2a"
         title: "Usage"
 
         Row {
@@ -43,6 +44,7 @@ Column {
 
             SettingsInfoRow {
                 width: (parent.width - parent.spacing) / 2
+                icon: "\udb83\udee0"
                 label: "CPU"
                 value: stats.cpuUsage < 0 ? "–" : Math.round(stats.cpuUsage * 100) + "%"
                     + (stats.cpuTemperature >= 0 ? " · " + Math.round(stats.cpuTemperature) + " °C" : "")
@@ -51,6 +53,7 @@ Column {
 
             SettingsInfoRow {
                 width: (parent.width - parent.spacing) / 2
+                icon: "\udb80\udf5b"
                 label: "Memory"
                 value: Format.bytes(stats.memoryUsed) + " / " + Format.bytes(stats.memoryTotal)
                 fraction: stats.memoryTotal > 0 ? stats.memoryUsed / stats.memoryTotal : 0

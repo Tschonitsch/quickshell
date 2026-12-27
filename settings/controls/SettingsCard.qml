@@ -7,6 +7,7 @@ import qs
 Rectangle {
     id: card
     property string title
+    property string icon                 // optional, before the title
     default property alias content: rows.data
 
     width: parent ? parent.width : implicitWidth
@@ -45,7 +46,7 @@ Rectangle {
         id: heading
         x: 20
         y: 16
-        text: card.title
+        text: card.icon ? card.icon + "  " + card.title : card.title
         color: Theme.accent
         font.family: Theme.fontMono
         font.pixelSize: Theme.fontSizeNormal

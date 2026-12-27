@@ -28,6 +28,8 @@ PopoutPage {
     }
 
     SettingsSlider {
+
+        icon: "\udb81\udd7e"
         implicitHeight: 32
         value: Math.min(100, page.percent)
         onMoved: value => {

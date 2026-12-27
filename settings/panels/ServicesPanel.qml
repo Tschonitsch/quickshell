@@ -57,7 +57,7 @@ Column {
 
                 SettingsChoice {
                     id: scopeChoice
-                    options: [{ label: "System", value: "system" }, { label: "User", value: "user" }]
+                    options: [{ label: "System", value: "system", icon: "\udb82\udcbb" }, { label: "User", value: "user", icon: "\udb80\udc13" }]
                     value: store.scope
                     onSelected: value => {
                         table.selectedId = "";
@@ -68,10 +68,10 @@ Column {
                 SettingsChoice {
                     anchors.right: parent.right
                     options: [
-                        { label: "All", value: "all" },
-                        { label: "Running", value: "running" },
-                        { label: "Failed", value: "failed" },
-                        { label: "Enabled", value: "enabled" }
+                        { label: "All", value: "all", icon: "\udb80\ude79" },
+                        { label: "Running", value: "running", icon: "\udb81\udc0a" },
+                        { label: "Failed", value: "failed", icon: "\udb81\uddd6" },
+                        { label: "Enabled", value: "enabled", icon: "\udb80\udd2c" }
                     ]
                     value: panel.filter
                     onSelected: value => panel.filter = value
@@ -157,6 +157,7 @@ Column {
 
                 SettingsButton {
                     enabled: actions.service !== null
+                    icon: "\udb82\udded"
                     text: "Log"
                     selected: store.logUnit !== ""
                     onClicked: {

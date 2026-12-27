@@ -6,6 +6,7 @@ import qs
 
 Column {
     id: dropdown
+    property string icon
     property string label
     property string description
     property var options: []
@@ -18,6 +19,7 @@ Column {
 
     // ---------- Current Option ----------
     SettingsRow {
+        icon: dropdown.icon
         label: dropdown.label
         description: dropdown.description
 

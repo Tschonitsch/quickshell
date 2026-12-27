@@ -59,6 +59,7 @@ Column {
 
     // ---------- Today ----------
     SettingsCard {
+        icon: "\udb80\udcf6"
         title: "Today"
 
         Row {
@@ -98,6 +99,7 @@ Column {
 
     // ---------- Days ----------
     SettingsCard {
+        icon: "\udb82\ude33"
         title: "Last 7 days"
 
         Row {
@@ -185,6 +187,7 @@ Column {
 
     // ---------- Time of Day ----------
     SettingsCard {
+        icon: "\udb80\udd50"
         title: "Over the day, " + panel.chosenName
 
         Row {
@@ -229,6 +232,7 @@ Column {
 
     // ---------- Programs ----------
     SettingsCard {
+        icon: "\udb80\udc3b"
         title: "Programs, " + panel.chosenName
 
         SettingsText {

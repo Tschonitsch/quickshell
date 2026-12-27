@@ -29,6 +29,7 @@ Column {
     function usageRow(label, used, total, suffix) {
         const fraction = total > 0 ? used / total : 0;
         return {
+            icon: "\udb80\udeca",
             label: label,
             value: Format.bytes(used) + " / " + Format.bytes(total)
                 + " (" + Math.round(fraction * 100) + "%)" + (suffix ?? ""),
@@ -57,26 +58,26 @@ Column {
         const storage = [];
 
         if (data.OS)
-            system.push({ label: "OS", value: data.OS.prettyName });
+            system.push({ icon: "\udb80\udf3d", label: "OS", value: data.OS.prettyName });
         if (data.Kernel)
-            system.push({ label: "Kernel", value: data.Kernel.name + " " + data.Kernel.release });
+            system.push({ icon: "\udb82\udcbb", label: "Kernel", value: data.Kernel.name + " " + data.Kernel.release });
         if (data.WM)
-            system.push({ label: "Window manager", value: data.WM.prettyName + " "
+            system.push({ icon: "\udb81\uddb2", label: "Window manager", value: data.WM.prettyName + " "
                 + data.WM.version + " (" + data.WM.protocolName + ")" });
         // fastfetch would only see its parent process, so use the environment.
         const shell = Quickshell.env("SHELL");
         if (shell)
-            system.push({ label: "Shell", value: shell.split("/").pop() });
+            system.push({ icon: "\udb80\udd8d", label: "Shell", value: shell.split("/").pop() });
         if (data.Packages)
-            system.push({ label: "Packages", value: String(data.Packages.all) });
+            system.push({ icon: "\udb80\udfd7", label: "Packages", value: String(data.Packages.all) });
         if (data.Uptime)
-            system.push({ label: "Uptime", value: formatUptime(data.Uptime.uptime) });
+            system.push({ icon: "\udb80\udd50", label: "Uptime", value: formatUptime(data.Uptime.uptime) });
 
         if (data.CPU)
-            hardware.push({ label: "CPU", value: data.CPU.cpu + " ("
+            hardware.push({ icon: "\udb83\udee0", label: "CPU", value: data.CPU.cpu + " ("
                 + data.CPU.cores.logical + " Threads)" });
         for (const gpu of data.GPU ?? [])
-            hardware.push({ label: gpu.type === "Integrated" ? "GPU (integrated)" : "GPU",
+            hardware.push({ icon: "\udb82\udcae", label: gpu.type === "Integrated" ? "GPU (integrated)" : "GPU",
                 value: gpu.name });
 
         for (const swap of data.Swap ?? [])
@@ -90,9 +91,9 @@ Column {
         }
 
         return [
-            { title: "System", rows: system },
-            { title: "Hardware", rows: hardware },
-            { title: "Storage", rows: storage }
+            { icon: "\udb80\udf22", title: "System", rows: system },
+            { icon: "\udb81\ude1a", title: "Hardware", rows: hardware },
+            { icon: "\udb80\udeca", title: "Storage", rows: storage }
         ].filter(group => group.rows.length > 0);
     }
 
@@ -132,9 +133,11 @@ Column {
     }
 
     SettingsCard {
+        icon: "\udb80\udd2a"
         title: "Usage"
 
         SettingsInfoRow {
+            icon: "\udb83\udee0"
             label: "CPU"
             value: panel.formatLoad(stats.cpuUsage, stats.cpuTemperature)
             fraction: Math.max(0, stats.cpuUsage)
@@ -142,6 +145,7 @@ Column {
 
         SettingsInfoRow {
             visible: stats.gpuUsage >= 0
+            icon: "\udb82\udcae"
             label: "GPU"
             value: panel.formatLoad(stats.gpuUsage, stats.gpuTemperature)
             fraction: Math.max(0, stats.gpuUsage)
@@ -150,6 +154,7 @@ Column {
         SettingsInfoRow {
             readonly property var usage: panel.usageRow("", stats.memoryUsed, stats.memoryTotal)
             visible: stats.memoryTotal > 0
+            icon: "\udb80\udf5b"
             label: "Memory"
             value: usage.value
             fraction: usage.fraction
@@ -158,6 +163,7 @@ Column {
         SettingsInfoRow {
             readonly property var usage: panel.usageRow("", stats.vramUsed, stats.vramTotal)
             visible: stats.vramTotal > 0
+            icon: "\udb83\udfb2"
             label: "Video memory"
             value: usage.value
             fraction: usage.fraction
@@ -166,6 +172,7 @@ Column {
 
     // ---------- Monitors ----------
     SettingsCard {
+        icon: "\udb80\udf79"
         title: "Monitors"
 
         Repeater {
@@ -175,6 +182,7 @@ Column {
                 required property var modelData
                 readonly property real refreshRate:
                     Hyprland.monitorFor(modelData)?.lastIpcObject?.refreshRate ?? 0
+                icon: "\udb80\udf79"
                 label: modelData.name
                 value: [modelData.model, modelData.width + " × " + modelData.height,
                     refreshRate > 0 ? Math.round(refreshRate) + " Hz" : ""]
@@ -200,6 +208,7 @@ Column {
         SettingsCard {
             id: card
             required property var modelData
+            icon: modelData.icon
             title: modelData.title
 
             Repeater {
@@ -207,6 +216,7 @@ Column {
 
                 SettingsInfoRow {
                     required property var modelData
+                    icon: modelData.icon
                     label: modelData.label
                     value: modelData.value
                     fraction: modelData.fraction ?? -1

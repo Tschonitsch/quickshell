@@ -57,6 +57,7 @@ Column {
 
     SettingsCard {
         visible: panel.devices.length === 0
+        icon: "\udb80\udc79"
         title: "Batteries"
 
         SettingsText {

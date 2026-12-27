@@ -38,6 +38,7 @@ Column {
 
     // ---------- Open and Close ----------
     SettingsRow {
+        icon: "\udb83\ude81"
         label: "Warnings"
         description: card.active.length === 0 ? "Off"
             : "On at " + card.active.map(rule => rule.below + "%").join(" and ")
@@ -73,12 +74,14 @@ Column {
             }
 
             SettingsRow {
+                icon: "\udb80\udc9c"
                 label: "Warning"
 
                 Row {
                     spacing: 12
 
                     SettingsButton {
+                        icon: "\udb82\ude7a"
                         text: "Remove"
                         onClicked: Config.battery.rules = Config.battery.rules.filter(rule => rule.id !== entry.rule.id)
                     }
@@ -92,6 +95,7 @@ Column {
             }
 
             SettingsRow {
+                icon: "\udb80\udc83"
                 label: "Warn at"
 
                 SettingsStepper {
@@ -105,6 +109,7 @@ Column {
             }
 
             SettingsRow {
+                icon: "\udb80\udf65"
                 label: "Notification"
 
                 SettingsSwitch {
@@ -115,6 +120,7 @@ Column {
 
             SettingsRow {
                 visible: PowerPlans.usable
+                icon: "\udb81\udcc5"
                 label: "Power profile"
 
                 SettingsChoice {
@@ -126,6 +132,7 @@ Column {
             }
 
             SettingsRow {
+                icon: "\udb80\udcdf"
                 label: "Lower brightness"
 
                 Row {
@@ -150,6 +157,7 @@ Column {
             }
 
             SettingsRow {
+                icon: "\udb80\udc84"
                 label: "Undo when charging"
                 description: "Back to the profile and brightness from before"
 
@@ -163,6 +171,7 @@ Column {
 
     SettingsButton {
         visible: card.open
+        icon: "\udb81\udc15"
         text: "Add warning"
         onClicked: card.add()
     }

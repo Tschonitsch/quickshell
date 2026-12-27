@@ -6,7 +6,6 @@
 
 import QtQuick
 import Quickshell
-import qs.settings.controls
 import qs.settings.panels
 
 Item {

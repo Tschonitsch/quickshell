@@ -13,9 +13,11 @@ Column {
 
     // ---------- Automatic ----------
     SettingsCard {
+        icon: "\udb82\udd7f"
         title: "Automatic lock"
 
         SettingsRow {
+            icon: "\udb81\udd1b"
             label: "Lock after"
             description: "Minutes without mouse or keyboard. Never in game mode."
 
@@ -28,6 +30,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb80\udd50"
             label: "Exact time"
             description: "For any other number of minutes."
 
@@ -41,6 +44,7 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb82\udfdc"
             label: "Wait for videos"
             description: "Stay unlocked while a program keeps the screen awake."
 
@@ -53,13 +57,16 @@ Column {
 
     // ---------- Now ----------
     SettingsCard {
+        icon: "\udb80\udf3e"
         title: "Lock now"
 
         SettingsRow {
+            icon: "\udb80\udf3e"
             label: "Lock the screen"
             description: "Unlock it with your user password."
 
             SettingsButton {
+                icon: "\udb80\udf3e"
                 text: "Lock"
                 onClicked: ScreenLock.lock()
             }

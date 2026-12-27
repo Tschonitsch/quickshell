@@ -19,6 +19,8 @@ BarButton {
     readonly property int charge: powered && charges.length > 0 ? Math.min(...charges) : -1
 
     symbol: true
+    ringFraction: charge / 100
+    status: charge >= 0 ? charge : ""
     text: !powered ? "\udb80\udcb2" : connected.length > 0 ? "\udb80\udcb1" : "\udb80\udcaf"
     color: !powered ? Theme.textMuted : charge >= 0 && charge <= 15 ? Theme.error : Theme.accent
     details: Component {

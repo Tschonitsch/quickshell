@@ -9,7 +9,6 @@ import qs
 import qs.calendar
 import qs.quick
 import qs.settings.controls
-import qs.settings.panels
 
 Rectangle {
     id: card

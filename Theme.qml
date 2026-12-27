@@ -45,7 +45,6 @@ Singleton {
     // ---- Geometry ----
     readonly property int barHeight:  32
     readonly property int radius:     6
-    readonly property int radiusSmall: 4
     // The panels of the workspaces and the tools, so moving from one to the
     // other does not change the width.
     readonly property int leftPanelWidth: 420
@@ -65,7 +64,6 @@ Singleton {
     }
 
     // ---- Animations ----
-    readonly property int animFast: 100
     readonly property int animMed:  140
 
     // ---- Fonts ----
@@ -73,7 +71,6 @@ Singleton {
     readonly property string fontIcon:  "JetBrainsMono Nerd Font"
     // Nerd Fonts have a variant with icons in their natural width.
     readonly property string fontBar:   fontMono.replace(/ Nerd Font$/, " Nerd Font Propo")
-    readonly property string fontBrand: "Font Awesome 7 Brands"
 
     // Limited, a wrong value in config.json must not make the shell unusable.
     readonly property int fontSizeNormal: Math.max(11, Math.min(17, Config.appearance.fontSize))

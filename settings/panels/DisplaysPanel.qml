@@ -5,7 +5,6 @@
 
 import QtQuick
 import Quickshell
-import qs
 import qs.brightness
 import qs.settings.controls
 import qs.settings.panels
@@ -26,6 +25,7 @@ Column {
 
     // ---------- Arrangement ----------
     SettingsCard {
+        icon: "\udb80\udf79"
         title: "Displays"
 
         DisplayLayout {
@@ -55,6 +55,7 @@ Column {
 
         // ---------- Apply ----------
         SettingsRow {
+            icon: "\udb81\udde1"
             label: DisplayStore.trying ? "Keep these settings?"
                 : DisplayStore.overlapping ? "Displays overlap"
                 : DisplayStore.changed ? "Not applied yet" : "Drag a display to move it"
@@ -67,12 +68,14 @@ Column {
                 spacing: 6
 
                 SettingsButton {
+                    icon: "\udb81\udd4c"
                     text: DisplayStore.trying ? "Go back" : "Reset"
                     enabled: DisplayStore.trying || DisplayStore.changed
                     onClicked: DisplayStore.trying ? DisplayStore.goBack() : DisplayStore.reset()
                 }
 
                 SettingsButton {
+                    icon: "\udb80\udd2c"
                     text: DisplayStore.trying ? "Keep" : "Apply"
                     selected: enabled
                     enabled: DisplayStore.trying
@@ -87,6 +90,7 @@ Column {
     // Hidden if no monitor can be dimmed
     SettingsCard {
         visible: Quickshell.screens.some(screen => BrightnessService.displayFor(screen.name)?.dimmable)
+        icon: "\udb80\udcdf"
         title: "Brightness"
 
         Repeater {
@@ -116,6 +120,8 @@ Column {
                 }
 
                 SettingsSlider {
+
+                    icon: "\udb80\udcdf"
                     id: slider
                     x: screenName.width + 16
                     width: parent.width - x
@@ -136,9 +142,11 @@ Column {
         visible: panel.values !== null
         enabled: !DisplayStore.trying
         opacity: enabled ? 1 : 0.5
+        icon: "\udb80\udf79"
         title: [panel.name, panel.monitor?.make, panel.monitor?.model].filter(part => part).join(" · ")
 
         SettingsRow {
+            icon: "\udb81\udc25"
             label: "Enabled"
             description: panel.active && DisplayStore.activeCount < 2 ? "The last display stays on" : ""
 
@@ -152,6 +160,7 @@ Column {
 
         SettingsDropdown {
             visible: panel.active
+            icon: "\udb83\ude51"
             label: "Resolution & Refresh Rate"
             value: panel.values?.mode
             options: DisplayStore.modesOf(panel.monitor).map(mode => ({
@@ -161,6 +170,7 @@ Column {
 
         SettingsRow {
             visible: panel.active
+            icon: "\udb81\udc75"
             label: "Orientation"
 
             SettingsChoice {
@@ -174,6 +184,7 @@ Column {
         SettingsRow {
             id: scaleRow
             visible: panel.active
+            icon: "\udb81\udeed"
             label: "Scale"
             description: "Only sizes that stay sharp"
             readonly property var scales: panel.values ? DisplayStore.scalesOf(panel.values) : [1]
@@ -188,6 +199,7 @@ Column {
 
         SettingsRow {
             visible: panel.active
+            icon: "\udb83\ude73"
             label: "Position X"
 
             SettingsNumber {
@@ -198,6 +210,7 @@ Column {
 
         SettingsRow {
             visible: panel.active
+            icon: "\udb83\ude79"
             label: "Position Y"
 
             SettingsNumber {

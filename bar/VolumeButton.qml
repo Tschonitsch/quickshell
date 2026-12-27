@@ -18,6 +18,8 @@ BarButton {
         : ["\uf026", "\uf027", "\uf028"][Math.min(2, Math.floor(percent / 34))]
 
     symbol: true
+    ringFraction: percent / 100
+    status: percent
     color: sink?.audio?.muted ? Theme.textMuted : Theme.accent
     text: sink?.audio?.muted ? "\udb81\udf5f" : icon
 

@@ -7,6 +7,7 @@ import qs.settings.panels
 
 SettingsCard {
     id: card
+    icon: "\udb80\udf0c"
     property var binds: []      // list of { text, keys }
 
     Grid {

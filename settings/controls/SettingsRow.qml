@@ -3,9 +3,11 @@
 
 import QtQuick
 import qs
+import qs.bar
 
 Item {
     id: row
+    property string icon                 // optional, in a circle on the left
     property string label
     property string description
     default property alias control: slot.data
@@ -13,11 +15,31 @@ Item {
     width: parent ? parent.width : implicitWidth
     implicitHeight: Math.max(texts.implicitHeight, slot.height, 40)
 
+    // ---------- Icon ----------
+    Rectangle {
+        id: badge
+        visible: row.icon !== ""
+        width: visible ? 36 : 0
+        height: 36
+        anchors.verticalCenter: parent.verticalCenter
+        radius: Theme.corner(height / 2)
+        color: Theme.surfaceHi
+
+        CenteredIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: row.icon
+            color: Theme.accent
+            font.family: Theme.fontIcon
+            font.pixelSize: Theme.fontSizeNormal + 5
+        }
+    }
+
     // ---------- Label ----------
     Column {
         id: texts
         anchors {
-            left: parent.left
+            left: badge.right
+            leftMargin: badge.visible ? 12 : 0
             right: slot.left
             rightMargin: 16
             verticalCenter: parent.verticalCenter

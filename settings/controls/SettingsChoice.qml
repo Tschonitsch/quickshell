@@ -1,5 +1,5 @@
 // SettingsChoice.qml
-// Picks one of several options: [{ label, value }].
+// Picks one of several options: [{ label, value, icon }], the icon is optional.
 
 import QtQuick
 
@@ -17,6 +17,7 @@ Row {
         SettingsButton {
             required property var modelData
             text: modelData.label
+            icon: modelData.icon ?? ""
             selected: modelData.value === choice.value
             onClicked: choice.selected(modelData.value)
         }

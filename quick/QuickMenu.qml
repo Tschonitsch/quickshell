@@ -8,9 +8,7 @@
 import QtQuick
 import Quickshell.Io
 import Quickshell.Wayland
-import qs
 import qs.brightness
-import qs.config
 import qs.frame
 import qs.quick
 

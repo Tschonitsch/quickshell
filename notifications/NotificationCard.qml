@@ -39,8 +39,6 @@ Rectangle {
     // Critical notifications and those with timeout 0 stay visible.
     readonly property bool sticky: critical || (!!notif && notif.expireTimeout === 0)
     readonly property var allActions: notif ? [...notif.actions] : []
-    readonly property var defaultAction:
-        allActions.find(action => action.identifier === "default") ?? null
     readonly property var buttons:
         allActions.filter(action => action.identifier !== "default" && action.text !== "")
 

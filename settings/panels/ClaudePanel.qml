@@ -66,6 +66,7 @@ Column {
 
     // ---------- Limits Card ----------
     SettingsCard {
+        icon: "\udb80\ude9a"
         title: "Plan limits"
 
         Repeater {
@@ -145,6 +146,7 @@ Column {
         readonly property var credit: ClaudeUsage.credit
         readonly property real share: credit?.limit > 0 ? Math.min(1, credit.used / credit.limit) : 0
         visible: credit !== null
+        icon: "\udb80\udd9b"
         title: "Extra usage credit"
 
         Item {
@@ -205,6 +207,7 @@ Column {
     // ---------- Days ----------
     SettingsCard {
         visible: panel.activity !== null
+        icon: "\udb80\udfeb"
         title: "Written by Claude, last 7 days (tokens)"
 
         Row {
@@ -258,6 +261,7 @@ Column {
     // ---------- Details ----------
     SettingsCard {
         visible: panel.activity !== null
+        icon: "\udb80\udd8d"
         title: "Claude Code on this computer"
 
         Repeater {

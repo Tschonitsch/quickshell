@@ -15,6 +15,8 @@ BarButton {
     readonly property int percent: Math.round(fraction * 100)
 
     symbol: true
+    ringFraction: fraction
+    status: fraction >= 0 ? percent : ""
     text: icon
     color: percent >= 90 ? Theme.error : Theme.accent
     details: Component {

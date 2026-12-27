@@ -8,6 +8,7 @@ import qs
 Rectangle {
     id: button
     property string text
+    property string icon                 // optional, before the text
     property bool selected: false
     property bool glides: false         // a HoverGlide shows the mouse instead
     property string fontFamily: Theme.fontMono
@@ -28,7 +29,7 @@ Rectangle {
     Text {
         id: label
         anchors.centerIn: parent
-        text: button.text
+        text: button.icon ? button.icon + "  " + button.text : button.text
         color: button.lit ? Theme.accentText : Theme.text
         font.family: button.fontFamily
         font.pixelSize: Theme.fontSizeSmall
