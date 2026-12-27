@@ -19,6 +19,8 @@ switches between them. Below the clock the mouse has to be over the panel for it
 - Workspaces and clock; open windows and tray in a list below the program name
 - Load of processor, graphics card and memory, weather and Claude usage
 - One group with volume, network, VPN, Bluetooth and, on laptops, the battery
+- Rings around the icons on the right show their state, and a number can stand
+  next to them. Both can be switched (Settings, Appearance, Top Bar)
 - Details appear while the mouse is over an item. The battery panel also
   switches the power plan: power saver, balanced or performance
 - **Tools** next to the workspaces: a screenshot or a recording of an area, a
@@ -66,7 +68,8 @@ switches between them. Below the clock the mouse has to be over the panel for it
 - **Wallpaper switcher:** also creates the color scheme for the whole shell
 - **Settings window:** system info, processes, services, displays, audio, screen time,
   Bluetooth, batteries, network, appearance, night light, notifications, lock
-  screen, keybinds, dashboard and Claude usage
+  screen, keybinds, dashboard and Claude usage. It installs and removes packages
+  from the official repositories and the AUR, and icons mark its cards and rows
 - All times in 24 or 12 hours (Settings, Appearance, Clock)
 - Menus and windows only load while they are open
 
