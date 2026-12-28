@@ -177,7 +177,7 @@ Singleton {
             icon: "\uf1fc"
             group: "Desktop"
             subtitle: "Colors, font, corners"
-            keywords: "theme design look font text dark light mode matugen scheme palette colors farbschema game mode gaming performance animations blur spielmodus spiele animationen aussehen farben schrift hell dunkel ecken top bar rings numbers percent leiste ringe zahlen prozent"
+            keywords: "theme design look font text dark light mode matugen scheme palette colors farbschema game mode gaming performance animations blur spielmodus spiele animationen aussehen farben schrift hell dunkel ecken top bar rings numbers percent windows monitors leiste ringe zahlen prozent fenster monitore"
             content: Component { AppearancePanel {} }
         },
 

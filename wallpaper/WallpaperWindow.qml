@@ -9,6 +9,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
+import qs.config
 import qs.wallpaper
 
 Scope {
@@ -21,9 +22,7 @@ Scope {
     property var targetScreen: null
 
     function open() {
-        const focused = Hyprland.focusedMonitor;
-        targetScreen = Quickshell.screens.find(screen => screen.name === focused?.name)
-            ?? Quickshell.screens[0];
+        targetScreen = Screens.pick();
         // Already open, maybe on another monitor: reopen it here.
         loader.active = false;
         loader.active = true;

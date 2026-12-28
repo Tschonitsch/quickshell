@@ -62,8 +62,7 @@ Scope {
     function open(screenName = "", byHover = false) {
         if (byHover && (active || pause.running))
             return;
-        const wanted = screenName || Hyprland.focusedMonitor?.name;
-        const screen = Quickshell.screens.find(entry => entry.name === wanted) ?? Quickshell.screens[0];
+        const screen = Screens.pick(screenName);
         // Open on another monitor: start over there.
         if (loader.active && screen !== targetScreen)
             loader.active = false;

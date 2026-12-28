@@ -1,7 +1,8 @@
 // ScreenFrame.qml
 // Thin frame around every monitor. It also holds the strips at the edges that
 // open a menu when the mouse rests there; everywhere else it lets all clicks
-// through. Width and corners are set in Theme.qml.
+// through. Width and corners are set in Theme.qml. A monitor without the shell,
+// see config/Screens.qml, keeps the frame but has no bar and no strips.
 //
 // The bar is a window of its own in the same color, so both look like one shape
 // and the frame stays when the bar is hidden.
@@ -26,6 +27,7 @@ Scope {
         Scope {
             id: monitor
             required property var modelData
+            readonly property bool full: Screens.has(modelData.name)
 
             // ---------- Frame ----------
             PanelWindow {
@@ -41,11 +43,16 @@ Scope {
                 exclusionMode: ExclusionMode.Ignore
                 WlrLayershell.namespace: "quickshell-frame"
                 WlrLayershell.layer: WlrLayer.Top
-                mask: Region {
+                mask: monitor.full ? strips : nothing
+
+                Region {
+                    id: strips
                     item: bottomEdge
                     Region { item: leftEdge }
                     Region { item: rightEdge }
                 }
+
+                Region { id: nothing }
 
                 // Only the inner edge is round, the outer one is off the screen.
                 Rectangle {
@@ -118,7 +125,7 @@ Scope {
             FrameSpace {
                 screen: monitor.modelData
                 anchors.top: true
-                exclusiveZone: Config.bar.enabled ? root.barHeight : Theme.frameWidth
+                exclusiveZone: Config.bar.enabled && monitor.full ? root.barHeight : Theme.frameWidth
             }
 
             FrameSpace {

@@ -75,7 +75,7 @@ Column {
             SettingsChoice {
                 value: panel.settings.monitor
                 options: [{ label: "Focused", value: "" }].concat(
-                    Quickshell.screens.map(screen => ({ label: screen.name, value: screen.name })))
+                    Screens.shown.map(screen => ({ label: screen.name, value: screen.name })))
                 onSelected: value => panel.settings.monitor = value
             }
         }

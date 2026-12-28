@@ -16,9 +16,13 @@ switches between them. Below the clock the mouse has to be over the panel for it
 
 ### Bar
 
-- Workspaces and clock; open windows and tray in a list below the program name
+- Workspaces and clock; the windows of that monitor (or of all) and the tray in a list below the program name
 - Load of processor, graphics card and memory, weather and Claude usage
-- One group with volume, network, VPN, Bluetooth and, on laptops, the battery
+- One group with volume, network, VPN, Bluetooth, the phone and, on laptops,
+  the battery
+- **Phone** (KDE Connect): a panel shaped like a phone with its signal, charge,
+  music and notifications, which can be answered. Drop files on it, send the
+  clipboard, open its files and text messages, mirror its screen
 - Rings around the icons on the right show their state, and a number can stand
   next to them. Both can be switched (Settings, Appearance, Top Bar)
 - The panels of the bar, the side menus and the launcher open in one of seven
@@ -122,6 +126,8 @@ Optional, the rest works without them:
 | `fastfetch` | system info |
 | `github-cli` | GitHub activity, after signing in with `gh auth login` |
 | `mullvad-vpn` | VPN status and settings |
+| `scrcpy` | the screen of the phone in a window, needs USB or wireless debugging on the phone |
+| `kdeconnect`, `zenity`, `sshfs` | the phone in the bar (hidden without `kdeconnect`), choosing files to send, opening its files |
 | `kitty` | launcher: apps that run in a terminal, installing and removing packages in the settings |
 | [yay](https://github.com/Jguer/yay) | the AUR in the package settings, installed from the AUR itself |
 | `rmpc`, `mpc` | window and lyrics of the music player MPD |
@@ -133,9 +139,13 @@ All optional ones at once (leave out what you do not need):
 
 ```bash
 sudo pacman -S --needed hyprsunset power-profiles-daemon ddcutil brightnessctl \
-    fastfetch github-cli kitty rmpc mpc ffmpeg lua hyprpicker wl-clipboard
+    fastfetch github-cli kitty rmpc mpc ffmpeg lua hyprpicker wl-clipboard kdeconnect zenity sshfs scrcpy
 sudo systemctl enable --now power-profiles-daemon
 ```
+
+For the phone, install the KDE Connect app on it, keep both in the same network
+and pair them once (`kdeconnect-app`). A firewall has to allow the ports 1714 to
+1764 (TCP and UDP). Notifications appear after they were allowed in the app.
 
 Mullvad and Claude Code are installed their own way. HyprCapture is a plugin of
 Hyprland, its page describes how to add it. It leaves sound logs next to the
@@ -153,6 +163,9 @@ not to this repository:
 
 The displays page changes the `hl.monitor()` calls in your Hyprland config. The
 version before is kept next to it as a `.bak` file.
+
+The same page chooses the monitors the shell is shown on: bar, menus and popups.
+The frame and the lock screen stay on all of them.
 
 ## Setup
 

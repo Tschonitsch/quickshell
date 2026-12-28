@@ -1,11 +1,12 @@
 // DisplaysPanel.qml
 // Arrangement of the monitors, their brightness and the settings of the selected
-// one. Only the brightness changes at once, everything else waits for "Apply",
-// see DisplayStore.qml.
+// one. Brightness and whether the shell is on a monitor change at once, all
+// else waits for "Apply", see DisplayStore.qml.
 
 import QtQuick
 import Quickshell
 import qs.brightness
+import qs.config
 import qs.settings.controls
 import qs.settings.panels
 
@@ -153,6 +154,25 @@ Column {
                 enabled: !panel.active || DisplayStore.activeCount > 1
                 opacity: enabled ? 1 : 0.4
                 onToggled: DisplayStore.change(panel.name, { disabled: panel.active })
+            }
+        }
+
+        // Only for monitors Quickshell sees, so not for those that are off
+        SettingsRow {
+            id: shellRow
+            readonly property bool on: Screens.has(panel.name)
+            readonly property bool last: on && Screens.shown.length < 2
+            visible: panel.active && Quickshell.screens.some(screen => screen.name === panel.name)
+            icon: "\udb80\udf79"
+            label: "Quickshell"
+            description: last ? "It stays on at least one display"
+                : "Bar, menus and popups on this display, the frame stays"
+
+            SettingsSwitch {
+                checked: shellRow.on
+                enabled: !shellRow.last
+                opacity: enabled ? 1 : 0.4
+                onToggled: Screens.set(panel.name, !shellRow.on)
             }
         }
 

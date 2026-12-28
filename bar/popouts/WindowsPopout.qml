@@ -1,7 +1,8 @@
 // WindowsPopout.qml
-// Open windows of one monitor and the system tray, one below the other. Left
-// click focuses a window or opens a tray program, middle click closes a window,
-// right click unfolds the menu below the line.
+// Open windows of one monitor, or of all of them (setting "Windows of all
+// monitors"), and the system tray, one below the other. Left click focuses a
+// window or opens a tray program, middle click closes a window, right click
+// unfolds the menu below the line.
 
 import QtQuick
 import Quickshell
@@ -9,6 +10,7 @@ import Quickshell.Services.SystemTray
 import Quickshell.Wayland
 import qs
 import qs.bar
+import qs.config
 import qs.launcher
 
 Flickable {
@@ -20,7 +22,7 @@ Flickable {
     signal done()       // something was chosen
 
     readonly property var windows: ToplevelManager.toplevels.values
-        .filter(window => window.screens.includes(page.screen))
+        .filter(window => Config.bar.allWindows || window.screens.includes(page.screen))
     readonly property int trayCount: SystemTray.items.values.length
 
     implicitWidth: Theme.leftPanelWidth

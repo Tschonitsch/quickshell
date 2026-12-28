@@ -33,7 +33,7 @@ Scope {
 
     // ---------- Popups ----------
     Variants {
-        model: Quickshell.screens
+        model: Screens.shown
 
         // The window only exists while there are popups on this monitor.
         LazyLoader {

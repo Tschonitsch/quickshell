@@ -83,6 +83,17 @@ Column {
         }
 
         SettingsRow {
+            icon: "\udb80\udf79"
+            label: "Windows of all monitors"
+            description: "In the list below the program name. Off: only those of that monitor."
+
+            SettingsSwitch {
+                checked: Config.bar.allWindows
+                onToggled: Config.bar.allWindows = !Config.bar.allWindows
+            }
+        }
+
+        SettingsRow {
             icon: "\udb81\udc0a"
             label: "Menu animation"
             description: "How the panels of the bar, the side menus and the launcher open."

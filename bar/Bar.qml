@@ -4,7 +4,7 @@
 //           active program with the list of open windows and the tray below
 //   center  clock with the dashboard and what uses microphone, camera or screen
 //   right   load of processor, graphics card and memory, weather, Claude usage,
-//           volume, network, VPN, Bluetooth, battery
+//           volume, network, VPN, Bluetooth, phone, battery
 // Workspaces, tools, program name, clock and the items on the right open a panel
 // while the mouse is over them.
 //
@@ -23,7 +23,7 @@ import qs.settings.panels
 Scope {
     id: root
     readonly property int barHeight: 42                  // same as in frame/ScreenFrame.qml
-    readonly property int popoutSpace: 660      // room below the bar for the panel
+    readonly property int popoutSpace: 800      // room below the bar for the panel
     readonly property int sidePadding: 20
     readonly property int spacing: 16           // between different things
     // Names of the screens where a panel of the items on the right is open
@@ -53,8 +53,27 @@ Scope {
     }
 
     // ---------- One Bar per Monitor ----------
+    // Bar and frame are on the same layer, where the window opened last lies on
+    // top. So a bar waits until the frame of its monitor is there.
+    property var barScreens: []
+
+    Timer {
+        id: raise
+        interval: 150
+        running: true
+        onTriggered: root.barScreens = Screens.shown
+    }
+
+    Connections {
+        target: Screens
+        function onShownChanged() {
+            root.barScreens = root.barScreens.filter(screen => Screens.shown.includes(screen));
+            raise.restart();
+        }
+    }
+
     Variants {
-        model: Quickshell.screens
+        model: root.barScreens
 
         PanelWindow {
             id: bar
@@ -296,6 +315,11 @@ Scope {
                                 detailsPanel.close();
                                 root.bluetoothRequested();
                             }
+                        }
+
+                        PhoneButton {
+                            height: parent.height
+                            popouts: detailsPanel
                         }
 
                         BatteryText {

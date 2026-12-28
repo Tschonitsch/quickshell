@@ -15,6 +15,7 @@ Singleton {
     readonly property alias notifications: adapter.notifications
     readonly property alias wallpaper: adapter.wallpaper
     readonly property alias bar: adapter.bar
+    readonly property alias displays: adapter.displays
     readonly property alias weather: adapter.weather
     readonly property alias appearance: adapter.appearance
     readonly property alias lock: adapter.lock
@@ -86,6 +87,9 @@ Singleton {
                 property bool rings: true
                 // The state of these icons also as a number next to them
                 property bool numbers: false
+                // The list below the program name shows the windows of all
+                // monitors, not only those of its own
+                property bool allWindows: false
                 // How the panels below the bar open: "slide", "genie", "drop",
                 // "rubber", "capsule", "blocks" or "ink"
                 property string animation: "slide"
@@ -99,6 +103,12 @@ Singleton {
                 property list<string> quickTiles: ["wifi", "bluetooth", "microphone",
                     "darkMode", "nightLight", "statusBar", "doNotDisturb", "gameMode",
                     "wallpaper", "settings"]
+            }
+
+            // ---------- Displays ----------
+            property JsonObject displays: JsonObject {
+                // Names of the monitors with nothing but the frame, see Screens.qml
+                property list<string> off: []
             }
 
             // ---------- Wallpaper ----------

@@ -130,6 +130,17 @@ Singleton {
         }
     }
 
+    // Popups on a monitor that lost the shell go to the center.
+    Connections {
+        target: Screens
+        function onShownChanged() {
+            for (const notif of root.notifications) {
+                if (root.popupIds.includes(notif.id) && !Screens.has(root.info[notif.id]?.screen))
+                    root.expirePopup(notif);
+            }
+        }
+    }
+
     Connections {
         target: Config.notifications
         function onMaxPopupsChanged() {
@@ -248,13 +259,9 @@ Singleton {
         precision: SystemClock.Minutes
     }
 
-    // The configured monitor if it is connected, otherwise the focused one.
+    // The configured monitor if the shell is on it, otherwise the focused one.
     function targetScreen() {
-        const names = Quickshell.screens.map(screen => screen.name);
-        const wanted = Config.notifications.monitor;
-        if (names.includes(wanted))
-            return wanted;
-        return Hyprland.focusedMonitor?.name ?? names[0] ?? "";
+        return Screens.pick(Config.notifications.monitor)?.name ?? "";
     }
 
     // ---------- Sound ----------
