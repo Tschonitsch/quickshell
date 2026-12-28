@@ -1,9 +1,10 @@
 // EntryRow.qml
 // One appointment or note. A note is larger and has a circle to check it off.
 // It shows one line, a click on a longer one opens all of it.
-// The pencil
-// changes it, Enter saves and Esc does not. The cross removes it; a repeated appointment asks once more, as all of them go.
-// Under the mouse an open note of a TodoList shows a grip to drag it with.
+// Under the mouse it shows a pencil and a cross. The pencil changes it, Enter
+// saves and Esc does not. The cross removes it; a repeated appointment asks once
+// more, as all of them go. An open note of a TodoList also shows a grip to drag
+// it with.
 
 import QtQuick
 import qs
@@ -20,7 +21,9 @@ Item {
     property bool expanded: false       // all of a long note
     property bool draggable: false      // shows the grip under the mouse
     property bool dragging: false
-    property bool quiet: false          // no grip while another row is dragged
+    property bool quiet: false          // no grip and icons while another row is dragged
+    // The grip, the pencil and the cross show only on the row under the mouse.
+    readonly property bool pointed: dragging || hover.hovered && !quiet
     signal grabbed(real y)              // the pointer, in the parent of the row
     signal moved(real y)
     signal dropped()
@@ -105,7 +108,7 @@ Item {
     Grid {
         x: 9
         anchors.verticalCenter: parent.verticalCenter
-        visible: row.draggable && !row.editing && (row.dragging || hover.hovered && !row.quiet)
+        visible: row.draggable && !row.editing && row.pointed
         columns: 2
         spacing: 3
 
@@ -232,7 +235,7 @@ Item {
         font.family: Theme.fontBar
         font.pixelSize: Theme.fontSizeSmall
         color: pencilMouse.containsMouse ? Theme.accent : Theme.textMuted
-        opacity: hover.hovered ? 1 : 0.5
+        opacity: row.pointed ? 1 : 0     // keeps its room, so the text does not jump
 
         MouseArea {
             id: pencilMouse
@@ -256,9 +259,9 @@ Item {
             rightMargin: 10
             verticalCenter: parent.verticalCenter
         }
-        text: asking ? "Remove all?" : hover.hovered || !row.repeats ? "\uf00d" : "\uf01e"
+        text: asking ? "Remove all?" : row.pointed || !row.repeats ? "\uf00d" : "\uf01e"
         color: asking || crossMouse.containsMouse ? Theme.error : Theme.textMuted
-        opacity: hover.hovered || row.repeats ? 1 : 0.5
+        opacity: row.pointed || row.repeats ? 1 : 0
         font.pixelSize: Theme.fontSizeSmall
 
         MouseArea {
