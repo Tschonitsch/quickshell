@@ -34,8 +34,10 @@ switches between them. Below the clock the mouse has to be over the panel for it
   window or the whole screen, and a color picker
 - Red icons in the group of the clock while a program uses the **microphone, camera or
   screen**. While you record they also show the time, a click stops the recording
-- **Dashboard** below the clock: how long the computer was on today and since its
-  last start, how long you used each program, and your activity on GitHub
+- **Dashboard** below the clock: your activity on GitHub and background sounds
+- **Sounds:** rain, thunder, wind, forest, birds, a stream, waves, a fire and
+  crickets, mixed as you like, each with its own volume. All are off until you turn
+  them on. Real recordings, see [sounds/](sounds/README.md)
 
 ### Left panel
 
@@ -56,8 +58,11 @@ switches between them. Below the clock the mouse has to be over the panel for it
 ### Notifications
 
 - Popups, replies, do not disturb with an end time
-- A center with notifications, stacked per app, and the clipboard. A click opens the
-  stack; only the strip with the x at the right edge removes a notification
+- A center with notifications, stacked per app, the screen time and the clipboard. A
+  click opens the stack; only the strip with the x at the right edge removes a
+  notification
+- **Screen time:** how long the computer was on today and since its last start, and
+  how long you used each program
 - Without notifications it shows how many arrived today, from which apps and
   when
 - Rules hide notifications of a program that you never want to see, see
@@ -124,6 +129,7 @@ Optional, the rest works without them:
 | `power-profiles-daemon` | power plans in the battery panel, its service has to run |
 | `brightnessctl` | brightness of a laptop screen |
 | `fastfetch` | system info |
+| `qt6-multimedia` | the background sounds below the clock |
 | `github-cli` | GitHub activity, after signing in with `gh auth login` |
 | `mullvad-vpn` | VPN status and settings |
 | `scrcpy` | the screen of the phone in a window, needs USB or wireless debugging on the phone |
@@ -139,7 +145,7 @@ All optional ones at once (leave out what you do not need):
 
 ```bash
 sudo pacman -S --needed hyprsunset power-profiles-daemon ddcutil brightnessctl \
-    fastfetch github-cli kitty rmpc mpc ffmpeg lua hyprpicker wl-clipboard kdeconnect zenity sshfs scrcpy
+    fastfetch github-cli kitty rmpc mpc ffmpeg lua hyprpicker wl-clipboard kdeconnect zenity sshfs scrcpy qt6-multimedia
 sudo systemctl enable --now power-profiles-daemon
 ```
 

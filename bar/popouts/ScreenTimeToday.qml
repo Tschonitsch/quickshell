@@ -1,7 +1,7 @@
-// DashboardTime.qml
-// The screen time: how long the computer was used today with one bar that has a
-// part per program, below it a list of the programs. A click on one shows its
-// window.
+// ScreenTimeToday.qml
+// The screen time tab of the notification center: how long the computer was used
+// today with one bar that has a part per program, below it a list of the
+// programs. A click on one shows its window.
 
 import QtQuick
 import Quickshell
@@ -19,7 +19,7 @@ ScreenTimeView {
     DashboardCard {
         id: today
         width: parent.width
-        height: 96
+        height: 118
         onClicked: page.settingsRequested()
 
         SettingsText {
@@ -42,9 +42,12 @@ ScreenTimeView {
 
         SettingsText {
             anchors {
+                top: used.bottom
+                topMargin: 2
+                left: parent.left
                 right: parent.right
-                baseline: used.baseline
             }
+            elide: Text.ElideRight
             text: "on " + page.duration(ScreenTime.computerOn)
                 + (ScreenTime.computerOn > 0
                     ? " · active " + Math.min(100, Math.round(page.total / ScreenTime.computerOn * 100)) + "%" : "")
@@ -92,10 +95,11 @@ ScreenTimeView {
         anchors {
             top: today.bottom
             topMargin: page.spacing
-            bottom: parent.bottom
             left: parent.left
             right: parent.right
         }
+        height: Math.min(parent.height - today.height - page.spacing,
+            12 + Math.max(1, page.parts.length) * 66)
         radius: Theme.corner(20)
         color: Theme.surface
 
@@ -121,7 +125,7 @@ ScreenTimeView {
                     required property int index
                     readonly property var entry: page.parts[index] ?? { id: "", name: "", seconds: 0 }
                     width: rows.width
-                    height: Math.min(64, rows.height / 5)
+                    height: Math.min(66, rows.height / page.parts.length)
                     radius: Theme.corner(14)
                     color: mouse.containsMouse ? Theme.surfaceHi : "transparent"
 
@@ -174,37 +178,36 @@ ScreenTimeView {
                         anchors {
                             left: symbol.right
                             leftMargin: 14
-                            verticalCenter: parent.verticalCenter
+                            right: time.left
+                            rightMargin: 12
+                            top: parent.top
+                            topMargin: 9
                         }
-                        width: Math.min(implicitWidth, 240)
                         elide: Text.ElideRight
                         text: row.entry.name
                         textFormat: Text.PlainText
                     }
 
                     SettingsText {
+                        id: time
                         anchors {
-                            left: title.right
-                            leftMargin: 10
-                            right: share.left
-                            rightMargin: 12
+                            right: parent.right
+                            rightMargin: 14
                             baseline: title.baseline
                         }
-                        elide: Text.ElideRight
-                        text: page.since(row.entry.id)
-                        color: Theme.textMuted
-                        font.pixelSize: Theme.fontSizeSmall
+                        text: page.duration(row.entry.seconds)
+                        font.weight: Font.Bold
                     }
 
                     // ---------- Share of the Longest ----------
                     Rectangle {
                         id: share
                         anchors {
-                            right: time.left
-                            rightMargin: 16
-                            verticalCenter: parent.verticalCenter
+                            left: title.left
+                            right: time.right
+                            top: title.bottom
+                            topMargin: 5
                         }
-                        width: 200
                         height: 4
                         radius: Theme.corner(2)
                         color: Theme.surfaceHi
@@ -218,16 +221,16 @@ ScreenTimeView {
                     }
 
                     SettingsText {
-                        id: time
                         anchors {
-                            right: parent.right
-                            rightMargin: 14
-                            verticalCenter: parent.verticalCenter
+                            left: title.left
+                            right: time.right
+                            top: share.bottom
+                            topMargin: 4
                         }
-                        width: 80
-                        horizontalAlignment: Text.AlignRight
-                        text: page.duration(row.entry.seconds)
-                        font.weight: Font.Bold
+                        elide: Text.ElideRight
+                        text: page.since(row.entry.id)
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSizeSmall
                     }
 
                     MouseArea {

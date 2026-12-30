@@ -1,8 +1,8 @@
 // DashboardPopout.qml
-// Dashboard below the clock with two tabs: how long each program was used
-// today, and the own activity on GitHub. Only the visible tab exists, so nothing
-// is measured or searched while it is not shown. Switching moves the line below
-// the tabs like the one of the workspaces and slides the content a little.
+// Dashboard below the clock with two tabs: the own activity on GitHub and
+// background sounds. Only the visible tab exists, so nothing is searched while it
+// is not shown. Switching moves the line below the tabs like the one of the
+// workspaces and slides the content a little.
 
 import QtQuick
 import qs.bar.popouts
@@ -10,11 +10,10 @@ import qs.config
 
 Column {
     id: page
-    readonly property var tabs: ["Screen time", "GitHub"]
-    readonly property var icons: ["\uf017", "\uf09b"]      // clock, GitHub
+    readonly property var tabs: ["GitHub", "Sounds"]
+    readonly property var icons: ["\uf09b", "\uf001"]      // GitHub, note
     // Saved, so it opens where it was left. Unknown names show the first one.
     readonly property int tab: Math.max(0, tabs.indexOf(Config.bar.dashboardTab))
-    signal pageRequested(string page)     // title of a settings page
     signal closeRequested()
     readonly property bool usesTab: true    // the bar gives it the keyboard
 
@@ -54,7 +53,7 @@ Column {
         id: content
         width: parent.width
         height: 440                     // same for all, so nothing jumps
-        sourceComponent: [time, github][page.shown] ?? null
+        sourceComponent: [github, sounds][page.shown] ?? null
         transform: Translate { id: slide }
     }
 
@@ -88,17 +87,14 @@ Column {
     }
 
     Component {
-        id: time
-        DashboardTime {
-            onOpened: page.closeRequested()
-            onSettingsRequested: page.pageRequested("Screen Time")
-        }
-    }
-
-    Component {
         id: github
         DashboardGitHub {
             onOpened: page.closeRequested()
         }
+    }
+
+    Component {
+        id: sounds
+        DashboardSounds {}
     }
 }

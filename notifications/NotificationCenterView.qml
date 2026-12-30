@@ -2,7 +2,8 @@
 // Content of the notification center, built like the quick menu on the other
 // side: tabs, how many notifications there are, tiles, and below them the
 // notifications in groups per app, the newest group first, and at the bottom the
-// statistics of today. The second tab has the clipboard.
+// statistics of today. The second tab has the screen time of today, the third
+// one the clipboard.
 
 import QtQuick
 import Quickshell
@@ -21,6 +22,8 @@ Item {
     property var timeTextFor: id => ""
     signal settingsRequested()
     signal statsRequested()             // the page with the last seven days
+    signal screenTimeRequested()        // the settings page of the screen time
+    signal windowShown()                // from the screen time
     signal typingStarted()              // a reply needs the keyboard
 
     readonly property int padding: 16
@@ -30,6 +33,7 @@ Item {
     // ---------- Tabs ----------
     property int tab: 0
     property bool animated: false       // not while it is being built
+    property int direction: 1           // 1: to a tab further right
 
     readonly property var groups: {
         const found = new Map();
@@ -45,14 +49,18 @@ Item {
         x: view.padding
         y: view.padding
         width: parent.width - 2 * view.padding
-        tabs: ["Inbox", "Clipboard"]
-        icons: ["\uf0f3", "\uf0ea"]       // bell, clipboard
-        counts: [view.notifs.length, ClipboardStore.entries.length]
+        tabs: ["Inbox", "Screen time", "Clipboard"]
+        icons: ["\uf0f3", "\uf017", "\uf0ea"]     // bell, clock, clipboard
+        counts: [view.notifs.length, 0, ClipboardStore.entries.length]
         tab: view.tab
         animated: view.animated
         onSelected: name => {
+            const next = tabs.indexOf(name);
+            if (next === view.tab)
+                return;
             view.animated = true;
-            view.tab = tabs.indexOf(name);
+            view.direction = Math.sign(next - view.tab);
+            view.tab = next;
             list.contentY = 0;
             appear.restart();
         }
@@ -205,30 +213,41 @@ Item {
     // The new page comes from the side of its tab.
     ParallelAnimation {
         id: appear
-        NumberAnimation { target: list; property: "opacity"; from: 0; to: 1; duration: 200 }
+        NumberAnimation { targets: [list, screenTime, clipboard]; property: "opacity"; from: 0; to: 1; duration: 200 }
         NumberAnimation {
-            target: slide
+            targets: [slide, screenTimeSlide, clipboardSlide]
             property: "x"
-            from: -24
-            to: 0
-            duration: 260
-            easing.type: Easing.OutCubic
-        }
-        NumberAnimation { target: clipboard; property: "opacity"; from: 0; to: 1; duration: 200 }
-        NumberAnimation {
-            target: clipboardSlide
-            property: "x"
-            from: 24
+            from: 24 * view.direction
             to: 0
             duration: 260
             easing.type: Easing.OutCubic
         }
     }
 
+    // ---------- Screen Time ----------
+    // Only exists while it is shown, so nothing is measured otherwise.
+    Loader {
+        id: screenTime
+        active: view.tab === 1
+        anchors {
+            top: tabBar.bottom
+            topMargin: 14
+            bottom: parent.bottom
+            bottomMargin: view.padding
+            left: tabBar.left
+            right: tabBar.right
+        }
+        transform: Translate { id: screenTimeSlide }
+        sourceComponent: ScreenTimeToday {
+            onOpened: view.windowShown()
+            onSettingsRequested: view.screenTimeRequested()
+        }
+    }
+
     // ---------- Clipboard ----------
     QuickClipboard {
         id: clipboard
-        visible: view.tab === 1
+        visible: view.tab === 2
         anchors {
             top: tabBar.bottom
             topMargin: 14

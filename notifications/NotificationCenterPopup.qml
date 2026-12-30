@@ -14,6 +14,7 @@ EdgeMenu {
     id: root
     signal settingsRequested()
     signal statsRequested()
+    signal screenTimeRequested()
     name: "notification-center"
     belowBar: true                        // like the quick menu
     property bool typing: false             // a reply
@@ -46,6 +47,11 @@ EdgeMenu {
                 root.close();
                 root.statsRequested();
             }
+            onScreenTimeRequested: {
+                root.close();
+                root.screenTimeRequested();
+            }
+            onWindowShown: root.close()
         }
     }
 

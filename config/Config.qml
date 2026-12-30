@@ -21,6 +21,7 @@ Singleton {
     readonly property alias lock: adapter.lock
     readonly property alias nightLight: adapter.nightLight
     readonly property alias battery: adapter.battery
+    readonly property alias sounds: adapter.sounds
 
     FileView {
         id: file
@@ -96,7 +97,7 @@ Singleton {
                 // How fast they run: 1 is normal, 2 takes half the time
                 property real animationSpeed: 1
                 // Tab of the dashboard that was open last
-                property string dashboardTab: "Screen time"
+                property string dashboardTab: "GitHub"
                 // The same for the quick menu
                 property string quickTab: "Controls"
                 // Order of its tiles, changed by dragging them
@@ -146,6 +147,12 @@ Singleton {
                 // until the times would switch anyway.
                 property int forced: -1
                 property bool forcedInTimes: false
+            }
+
+            // ---------- Sounds ----------
+            property JsonObject sounds: JsonObject {
+                // Volume from 0 to 100 per sound, 60 if not set
+                property var volumes: ({})
             }
 
             // ---------- Weather ----------

@@ -221,10 +221,6 @@ Scope {
                     details: Component {
                         DashboardPopout {
                             onCloseRequested: detailsPanel.close()
-                            onPageRequested: page => {
-                                detailsPanel.close();
-                                root.pageRequested(page);
-                            }
                         }
                     }
                 }

@@ -1,5 +1,5 @@
 // ScreenTimeView.qml
-// What the dashboard and the settings page of the screen time share: the parts of the day, their colors,
+// What the notification center and the settings page of the screen time share: the parts of the day, their colors,
 // how times are written and how a window is shown.
 
 import QtQuick

@@ -63,6 +63,7 @@ Scope {
         id: center
         onSettingsRequested: root.pageRequested("Notifications")
         onStatsRequested: root.pageRequested("Notification Stats")
+        onScreenTimeRequested: root.pageRequested("Screen Time")
     }
 
     // ---------- IPC ----------
