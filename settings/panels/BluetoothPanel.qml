@@ -1,16 +1,20 @@
 // BluetoothPanel.qml
 // Turns Bluetooth on and off, manages paired devices and finds new ones.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 import qs
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 12
+    // ---------- Properties ----------
 
     // ---------- State ----------
     readonly property var adapter: Bluetooth.defaultAdapter
@@ -22,6 +26,7 @@ Column {
     readonly property var found: Bluetooth.devices.values
         .filter(device => !device.paired && device.deviceName !== "")
         .sort((a, b) => a.name.localeCompare(b.name))
+    // ---------- State ----------
 
     // ---------- Search ----------
     // Ends by itself, because searching disturbs the sound of headsets.
@@ -45,6 +50,7 @@ Column {
         running: panel.searching
         onTriggered: panel.search(false)
     }
+    // ---------- Search ----------
 
     // ---------- Adapter ----------
     SettingsCard {
@@ -65,6 +71,7 @@ Column {
             }
         }
     }
+    // ---------- Adapter ----------
 
     // ---------- Paired Devices ----------
     SettingsCard {
@@ -89,6 +96,7 @@ Column {
             color: Theme.textMuted
         }
     }
+    // ---------- Paired Devices ----------
 
     // ---------- New Devices ----------
     SettingsCard {
@@ -120,4 +128,5 @@ Column {
             }
         }
     }
+    // ---------- New Devices ----------
 }

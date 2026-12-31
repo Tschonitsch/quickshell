@@ -3,11 +3,14 @@
 // processes of root and other users, polkit asks for the password in its own
 // window. The password never passes through here.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: store
 
     // [{ id, pid, start, name, command, user, own, fixed, state, cpu, memory, threads, muted }]
@@ -15,6 +18,7 @@ Scope {
     property var processes: []
     property string message             // result of the last signal
     readonly property bool busy: sender.running     // also while the password is asked
+    // ---------- Properties ----------
 
     // ---------- Reading ----------
     // CPU times count since the start of a process, so usage is the change
@@ -100,6 +104,7 @@ Scope {
             reader.running = true;
         }
     }
+    // ---------- Reading ----------
 
     // ---------- Signals ----------
     // The number may belong to another process by now, so its start time is
@@ -139,4 +144,5 @@ Scope {
             reader.running = true;
         }
     }
+    // ---------- Signals ----------
 }

@@ -1,11 +1,14 @@
 // ToolButton.qml
 // One tool of the ToolsPopout: an icon, optionally with its name.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: button
     property string icon
     property string label
@@ -23,15 +26,21 @@ Rectangle {
     radius: Theme.corner(height / 2)
     color: selected ? Theme.accent : hovered ? hoverColor : base
     scale: mouse.pressed ? 0.95 : hovered ? 1.08 : 1
+    // ---------- Properties ----------
 
+    // ---------- Press Animation ----------
     Behavior on scale {
         NumberAnimation { duration: Theme.animMed; easing.type: Easing.OutCubic }
     }
+    // ---------- Press Animation ----------
 
+    // ---------- Background ----------
     Behavior on color {
         ColorAnimation { duration: Theme.animMed }
     }
+    // ---------- Background ----------
 
+    // ---------- Icon and Label ----------
     Row {
         id: row
         anchors.centerIn: parent
@@ -54,7 +63,9 @@ Rectangle {
             font.pixelSize: Theme.fontSizeNormal
         }
     }
+    // ---------- Icon and Label ----------
 
+    // ---------- Mouse ----------
     MouseArea {
         id: mouse
         anchors.fill: parent
@@ -62,4 +73,5 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onClicked: button.clicked()
     }
+    // ---------- Mouse ----------
 }

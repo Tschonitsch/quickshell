@@ -2,11 +2,14 @@
 // Checks the password with PAM, like the login on a console. One for all
 // monitors, so they show the same input.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pam
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: auth
     signal unlocked()
 
@@ -14,6 +17,7 @@ Scope {
     property string message: ""        // why the last attempt failed
     property string notice: ""         // good news, such as the end of a lockout
     readonly property bool checking: pam.active || lockout.checking
+    // ---------- Properties ----------
 
     // ---------- Lockout ----------
     readonly property alias lockout: lockout
@@ -47,6 +51,7 @@ Scope {
         message = "";
         rootMode = on && lockout.rootAllowed;
     }
+    // ---------- Lockout ----------
 
     // ---------- Attempt ----------
     // PAM only starts with a password. An attempt without one would count as
@@ -76,6 +81,7 @@ Scope {
             notice = "";
         }
     }
+    // ---------- Attempt ----------
 
     // ---------- PAM ----------
     PamContext {
@@ -101,4 +107,5 @@ Scope {
 
         onError: auth.fail("Cannot check the password")
     }
+    // ---------- PAM ----------
 }

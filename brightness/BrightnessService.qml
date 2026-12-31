@@ -6,13 +6,16 @@
 // object, matched by connector name (e.g. DP-1) because I2C bus numbers can
 // change.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: root
 
     // Connector name -> I2C bus number, e.g. { "DP-1": "11" }
@@ -24,11 +27,14 @@ Singleton {
     property bool backlightsRead: false
     readonly property bool nothingFound: busesRead && backlightsRead
         && Object.keys(buses).length + Object.keys(backlights).length === 0
+    // ---------- Properties ----------
 
+    // ---------- On Nothing Found Changed ----------
     onNothingFoundChanged: {
         if (nothingFound)
             console.warn("Brightness: no controllable monitor, is ddcutil or brightnessctl installed?");
     }
+    // ---------- On Nothing Found Changed ----------
 
     // ---------- Display Lookup ----------
     function displayFor(screenName) {
@@ -39,6 +45,7 @@ Singleton {
         }
         return null;
     }
+    // ---------- Display Lookup ----------
 
     // ---------- Monitor Detection ----------
     function parseDetect(output) {
@@ -124,13 +131,18 @@ Singleton {
             redetectTimer.restart();
         }
     }
+    // ---------- Monitor Detection ----------
 
     // ---------- Display Objects ----------
     Variants {
+        // ---------- Properties ----------
         id: displays
         model: Quickshell.screens
+        // ---------- Properties ----------
 
+        // ---------- Display ----------
         Scope {
+            // ---------- Properties ----------
             id: display
             required property var modelData
 
@@ -142,10 +154,13 @@ Singleton {
             property int percent: -1    // -1 = not read yet
             property int maximum: 100   // raw maximum of the monitor
             property int pending: -1    // -1 = nothing to send
+            // ---------- Properties ----------
 
+            // ---------- Handlers ----------
             // Later, once dimmable is up to date as well
             onBusChanged: Qt.callLater(refresh)
             onBacklightChanged: Qt.callLater(refresh)
+            // ---------- Handlers ----------
 
             // ---------- Commands ----------
             function readCommand() {
@@ -171,6 +186,7 @@ Singleton {
                     ?? output.match(/VCP 10 C (\d+) (\d+)/);
                 return match && Number(match[2]) > 0 ? [Number(match[1]), Number(match[2])] : null;
             }
+            // ---------- Commands ----------
 
             // ---------- Read ----------
             function refresh() {
@@ -180,6 +196,7 @@ Singleton {
                 reader.command = readCommand();
                 reader.running = true;
             }
+            // ---------- Read ----------
 
             // ---------- Write ----------
             function setPercent(value) {
@@ -206,6 +223,7 @@ Singleton {
                 interval: 100
                 onTriggered: display.flush()
             }
+            // ---------- Write ----------
 
             // ---------- Processes ----------
             Process {
@@ -238,6 +256,9 @@ Singleton {
                         Qt.callLater(display.refresh);
                 }
             }
+            // ---------- Processes ----------
         }
+        // ---------- Display ----------
     }
+    // ---------- Display Objects ----------
 }

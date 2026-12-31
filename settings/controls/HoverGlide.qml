@@ -4,14 +4,18 @@
 // It has no size, so these give it no place, but also do not draw it. So the
 // light lives in the button under the mouse.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: glide
     property int inset: 0               // smaller than the button by this
     property real round: -1             // corner radius, -1 takes the one of the button
     property bool held: false           // no light, while a button is dragged
+    // ---------- Properties ----------
 
     // ---------- Target ----------
     property Item target: null
@@ -93,6 +97,7 @@ Item {
         enabled: glide.moving
         NumberAnimation { duration: glide.bottomTime; easing.type: Easing.OutCubic }
     }
+    // ---------- Target ----------
 
     // ---------- Light ----------
     Rectangle {
@@ -109,4 +114,5 @@ Item {
             NumberAnimation { duration: 180 }
         }
     }
+    // ---------- Light ----------
 }

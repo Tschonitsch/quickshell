@@ -2,13 +2,17 @@
 // Lyrics of the current song. The search itself is done by lyrics.py. Only
 // exists while the media tab is open, so nothing is asked for before.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: root
     property var player: null           // MprisPlayer
+    // ---------- Properties ----------
 
     // ---------- Result ----------
     property var lines: []              // { time (seconds), text }
@@ -16,6 +20,7 @@ Scope {
     property string source
     property string error
     property bool loading: false
+    // ---------- Result ----------
 
     // ---------- Song ----------
     readonly property bool isMpd: player?.dbusName?.endsWith(".mpd") ?? false
@@ -52,6 +57,7 @@ Scope {
                 reader.start();
         }
     }
+    // ---------- Song ----------
 
     // ---------- Search ----------
     Process {
@@ -86,4 +92,5 @@ Scope {
                 start();
         }
     }
+    // ---------- Search ----------
 }

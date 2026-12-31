@@ -2,14 +2,18 @@
 // Appointments and notes of calcurse. Read again whenever its files change, so
 // the shell and the program in the terminal always show the same.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: store
+    // ---------- Properties ----------
 
     // ---------- State ----------
     property var days: ({})             // "2026-12-24": [{ time, end, text, hash, repeats }]
@@ -61,6 +65,7 @@ Singleton {
     readonly property string script: Quickshell.shellPath("calendar/calcurse.py")
     readonly property string folder: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share")
         + "/calcurse"
+    // ---------- State ----------
 
     // ---------- Access ----------
     function key(date) {
@@ -94,6 +99,7 @@ Singleton {
 
     function remove(hash) { change(["remove", hash]); }
     function edit(hash, old, text) { change(["edit", hash, old, text]); }
+    // ---------- Access ----------
 
     // ---------- Change ----------
     // One after the other, all of them write the same files.
@@ -121,6 +127,7 @@ Singleton {
             store.next();
         }
     }
+    // ---------- Change ----------
 
     // ---------- Read ----------
     property bool outdated: false       // changed again while reading
@@ -152,6 +159,7 @@ Singleton {
             }
         }
     }
+    // ---------- Read ----------
 
     // ---------- Files ----------
     // Saving touches a file several times.
@@ -174,4 +182,5 @@ Singleton {
         watchChanges: true
         onFileChanged: { reload(); settle.restart(); }
     }
+    // ---------- Files ----------
 }

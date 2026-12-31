@@ -1,14 +1,18 @@
 // WallpaperLibrary.qml
 // All wallpapers with thumbnail and main color, as reported by index.sh.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
 import qs.wallpaper
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: root
+    // ---------- Properties ----------
 
     // ---------- Color Groups ----------
     // In the order of the color wheel. "id" matches the groups in index.sh.
@@ -23,6 +27,7 @@ Scope {
         { id: "pink", name: "Pink", color: "#e577ad" },
         { id: "gray", name: "Gray", color: "#8d9096" }
     ]
+    // ---------- Color Groups ----------
 
     // ---------- Result ----------
     // [{ path, id, name, folder, thumbnail, group, lightness, color, vivid }],
@@ -51,6 +56,7 @@ Scope {
         return [...list].sort((a, b) =>
             order[a.group] - order[b.group] || a.lightness - b.lightness);
     }
+    // ---------- Result ----------
 
     // ---------- Favorites ----------
     // Saved in config.json. Entries of deleted files are kept but not counted.
@@ -66,12 +72,14 @@ Scope {
             ? saved.filter(id => id !== entry.id)
             : [...saved, entry.id];
     }
+    // ---------- Favorites ----------
 
     // ---------- Apply ----------
     function apply(path) {
         Appearance.run(path);
         current = path;
     }
+    // ---------- Apply ----------
 
     // ---------- Read the Index ----------
     property var pending: []
@@ -132,6 +140,7 @@ Scope {
             root.loading = false;
         }
     }
+    // ---------- Read the Index ----------
 
     // ---------- Current Wallpaper ----------
     Process {
@@ -141,4 +150,5 @@ Scope {
             onStreamFinished: root.current = text.match(/displaying: image: (.+)$/m)?.[1] ?? ""
         }
     }
+    // ---------- Current Wallpaper ----------
 }

@@ -3,14 +3,17 @@
 // Bar, menus and popups only use these. The frame and the lock screen cover
 // every monitor in any case.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import qs.config
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: root
 
     // If none of the chosen ones is connected, all of them: without the bar and
@@ -19,7 +22,9 @@ Singleton {
         const chosen = Quickshell.screens.filter(screen => !Config.displays.off.includes(screen.name));
         return chosen.length > 0 ? chosen : Quickshell.screens;
     }
+    // ---------- Properties ----------
 
+    // ---------- Functions ----------
     function has(name) {
         return shown.some(screen => screen.name === name);
     }
@@ -35,4 +40,5 @@ Singleton {
         const off = Config.displays.off.filter(other => other !== name);
         Config.displays.off = on ? off : off.concat(name);
     }
+    // ---------- Functions ----------
 }

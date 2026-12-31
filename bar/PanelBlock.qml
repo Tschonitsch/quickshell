@@ -2,10 +2,13 @@
 // Moves one part of a panel from outside to its place, for the animation
 // "blocks", see PanelMotion.qml.
 
+// ---------- Imports ----------
 import QtQuick
 import qs.bar
+// ---------- Imports ----------
 
 Translate {
+    // ---------- Properties ----------
     property Item panel: null           // with "style" and "reveal"
     property int order: 0
     // A panel with "blockFrom" has one direction for all parts.
@@ -21,4 +24,5 @@ Translate {
 
     x: from[0] * (fromEdge ? panel.outSize : 140) * away
     y: from[1] * (fromEdge ? panel.outSize : 110) * away
+    // ---------- Properties ----------
 }

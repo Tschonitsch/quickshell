@@ -2,14 +2,17 @@
 // Weather now, chance of rain and wind, the next hours and five days. The data
 // comes from WeatherStore, which the dashboard and the settings use as well.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar.popouts
 import qs.settings.controls
 import qs.settings.panels
 import qs.config
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: page
     signal settingsRequested()
     width: 400
@@ -19,13 +22,19 @@ Column {
     readonly property var names: Qt.locale("en_US")
     readonly property int hourCount: 8
     readonly property int dayCount: Math.min(5, weather?.daily.time.length ?? 0)
+    // ---------- Properties ----------
 
+    // ---------- On Completed ----------
     Component.onCompleted: WeatherStore.refresh(false)
+    // ---------- On Completed ----------
 
+    // ---------- Degrees ----------
     function degrees(value) {
         return Math.round(value) + "°";
     }
+    // ---------- Degrees ----------
 
+    // ---------- Properties ----------
     // Hour with the highest chance of rain in the next 24 hours
     readonly property int peak: {
         const chances = weather?.hourly.precipitation_probability ?? [];
@@ -35,16 +44,21 @@ Column {
     // Lowest and highest temperature of the shown days, for the bars
     readonly property real coldest: weather ? Math.min(...weather.daily.temperature_2m_min.slice(0, dayCount)) : 0
     readonly property real warmest: weather ? Math.max(...weather.daily.temperature_2m_max.slice(0, dayCount)) : 1
+    // ---------- Properties ----------
 
+    // ---------- Label ----------
     component Label: SettingsText {
         color: Theme.textMuted
         font.pixelSize: Theme.fontSizeSmall
     }
+    // ---------- Label ----------
 
+    // ---------- Glyph ----------
     component Glyph: SettingsText {
         color: Theme.accent
         font.family: Theme.fontIcon
     }
+    // ---------- Glyph ----------
 
     // ---------- Without Data ----------
     Label {
@@ -53,21 +67,29 @@ Column {
         wrapMode: Text.Wrap
         text: WeatherStore.error || "Loading the weather …"
     }
+    // ---------- Without Data ----------
 
     // ---------- Now ----------
     DashboardCard {
+        // ---------- Properties ----------
         visible: page.weather !== null
         width: parent.width
         height: 142
+        // ---------- Properties ----------
+        // ---------- On Clicked ----------
         onClicked: page.settingsRequested()
+        // ---------- On Clicked ----------
 
+        // ---------- Place ----------
         Label {
             id: place
             width: parent.width - 100
             elide: Text.ElideRight
             text: (WeatherStore.place?.name ?? "") + " · " + TimeText.time(WeatherStore.updated)
         }
+        // ---------- Place ----------
 
+        // ---------- Temperature ----------
         SettingsText {
             id: temperature
             anchors {
@@ -78,7 +100,9 @@ Column {
             font.pixelSize: 46
             font.weight: Font.Bold
         }
+        // ---------- Temperature ----------
 
+        // ---------- Weather Description ----------
         SettingsText {
             anchors {
                 left: temperature.right
@@ -93,7 +117,9 @@ Column {
             elide: Text.ElideRight
             font.weight: Font.DemiBold
         }
+        // ---------- Weather Description ----------
 
+        // ---------- Symbol ----------
         Glyph {
             id: symbol
             anchors {
@@ -104,13 +130,17 @@ Column {
                 ? WeatherStore.icon(page.weather.current.weather_code, page.weather.current.is_day === 1) : ""
             font.pixelSize: 64
         }
+        // ---------- Symbol ----------
 
+        // ---------- Feels Like ----------
         Label {
             anchors.bottom: parent.bottom
             text: page.weather ? "Feels like " + page.degrees(page.weather.current.apparent_temperature)
                 + " · Humidity " + page.weather.current.relative_humidity_2m + "%" : ""
         }
+        // ---------- Feels Like ----------
 
+        // ---------- High and Low ----------
         Label {
             anchors {
                 right: parent.right
@@ -119,14 +149,19 @@ Column {
             text: page.weather ? "↑ " + page.degrees(page.weather.daily.temperature_2m_max[0])
                 + "  ↓ " + page.degrees(page.weather.daily.temperature_2m_min[0]) : ""
         }
+        // ---------- High and Low ----------
     }
+    // ---------- Now ----------
 
     // ---------- Rain, Wind and Sun ----------
     Row {
+        // ---------- Properties ----------
         visible: page.weather !== null
         width: parent.width
         spacing: 10
+        // ---------- Properties ----------
 
+        // ---------- Rain, Wind and Sun Values ----------
         Repeater {
             model: page.weather ? [
                 {
@@ -185,7 +220,9 @@ Column {
                 }
             }
         }
+        // ---------- Rain, Wind and Sun Values ----------
     }
+    // ---------- Rain, Wind and Sun ----------
 
     // ---------- Next Hours ----------
     Rectangle {
@@ -242,25 +279,36 @@ Column {
             }
         }
     }
+    // ---------- Next Hours ----------
 
     // ---------- Five Days ----------
     Rectangle {
+        // ---------- Properties ----------
         visible: page.weather !== null
         width: parent.width
         height: days.height + 20
         radius: Theme.corner(20)
         color: Theme.surface
+        // ---------- Properties ----------
 
+        // ---------- Days ----------
         Column {
+            // ---------- Properties ----------
             id: days
             x: 16
             y: 10
             width: parent.width - 32
+            // ---------- Properties ----------
 
+            // ---------- Day ----------
             Repeater {
+                // ---------- Properties ----------
                 model: page.dayCount
+                // ---------- Properties ----------
 
+                // ---------- Day ----------
                 Item {
+                    // ---------- Properties ----------
                     id: day
                     required property int index
                     readonly property var daily: page.weather.daily
@@ -274,27 +322,35 @@ Column {
                     }
                     width: days.width
                     height: 32
+                    // ---------- Properties ----------
 
+                    // ---------- Day Name ----------
                     SettingsText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: day.index === 0 ? "Today" : page.names.dayName(day.date.getDay(), Locale.ShortFormat)
                         font.weight: day.index === 0 ? Font.Bold : Font.Normal
                     }
+                    // ---------- Day Name ----------
 
+                    // ---------- Day Icon ----------
                     Glyph {
                         x: 58
                         anchors.verticalCenter: parent.verticalCenter
                         text: WeatherStore.icon(day.daily.weather_code[day.index], true)
                         font.pixelSize: 20
                     }
+                    // ---------- Day Icon ----------
 
+                    // ---------- Rain Chance ----------
                     Label {
                         x: 90
                         anchors.verticalCenter: parent.verticalCenter
                         visible: day.rain > 0
                         text: day.rain + "%"
                     }
+                    // ---------- Rain Chance ----------
 
+                    // ---------- Low Temperature ----------
                     Label {
                         anchors {
                             right: range.left
@@ -303,7 +359,9 @@ Column {
                         }
                         text: page.degrees(day.low)
                     }
+                    // ---------- Low Temperature ----------
 
+                    // ---------- Range ----------
                     // From the coldest to the warmest temperature of all days
                     Rectangle {
                         id: range
@@ -323,7 +381,9 @@ Column {
                             color: Theme.accent
                         }
                     }
+                    // ---------- Range ----------
 
+                    // ---------- High Temperature ----------
                     SettingsText {
                         anchors {
                             right: parent.right
@@ -333,10 +393,15 @@ Column {
                         font.pixelSize: Theme.fontSizeSmall
                         font.weight: Font.DemiBold
                     }
+                    // ---------- High Temperature ----------
                 }
+                // ---------- Day ----------
             }
+            // ---------- Day ----------
         }
+        // ---------- Days ----------
     }
+    // ---------- Five Days ----------
 
     // ---------- Source ----------
     Item {
@@ -361,4 +426,5 @@ Column {
             onClicked: WeatherStore.refresh(true)
         }
     }
+    // ---------- Source ----------
 }

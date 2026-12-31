@@ -2,19 +2,26 @@
 // Own activity on GitHub: one square per day of the last year, the more the
 // brighter, and the repositories that were changed last. A click opens the page.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar.popouts
 import qs.settings.controls
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: page
     signal opened()                     // something in the browser
     readonly property int spacing: 12
     property var pointed: null          // day below the mouse
+    // ---------- Properties ----------
 
+    // ---------- On Completed ----------
     Component.onCompleted: GitHubActivity.refresh()
+    // ---------- On Completed ----------
 
+    // ---------- Functions ----------
     function open(url) {
         Qt.openUrlExternally(url);
         opened();
@@ -36,14 +43,20 @@ Item {
             return Math.floor(minutes / 60) + " h ago";
         return count(Math.floor(minutes / 1440), "day") + " ago";
     }
+    // ---------- Functions ----------
 
     // ---------- Year ----------
     DashboardCard {
+        // ---------- Properties ----------
         id: year
         width: parent.width
         height: 226
+        // ---------- Properties ----------
+        // ---------- On Clicked ----------
         onClicked: page.open("https://github.com/" + GitHubActivity.login)
+        // ---------- On Clicked ----------
 
+        // ---------- Total ----------
         SettingsText {
             id: total
             text: GitHubActivity.total
@@ -51,7 +64,9 @@ Item {
             font.pixelSize: 36
             font.weight: Font.Bold
         }
+        // ---------- Total ----------
 
+        // ---------- Settings Text: contributions in the last year ----------
         SettingsText {
             anchors {
                 left: total.right
@@ -61,7 +76,9 @@ Item {
             text: "contributions in the last year"
             color: Theme.textMuted
         }
+        // ---------- Settings Text: contributions in the last year ----------
 
+        // ---------- Totals ----------
         Row {
             anchors {
                 right: parent.right
@@ -94,6 +111,7 @@ Item {
                 }
             }
         }
+        // ---------- Totals ----------
 
         // ---------- Squares ----------
         Item {
@@ -156,6 +174,7 @@ Item {
                 }
             }
         }
+        // ---------- Squares ----------
 
         // ---------- Day or Problem ----------
         SettingsText {
@@ -173,10 +192,13 @@ Item {
             color: GitHubActivity.error !== "" ? Theme.error : Theme.textMuted
             font.pixelSize: Theme.fontSizeSmall
         }
+        // ---------- Day or Problem ----------
     }
+    // ---------- Year ----------
 
     // ---------- Repositories ----------
     Grid {
+        // ---------- Properties ----------
         id: grid
         anchors {
             top: year.bottom
@@ -186,17 +208,27 @@ Item {
         width: parent.width
         columns: 2
         spacing: page.spacing
+        // ---------- Properties ----------
 
+        // ---------- Repository ----------
         Repeater {
+            // ---------- Properties ----------
             model: GitHubActivity.repositories
+            // ---------- Properties ----------
 
+            // ---------- Repository ----------
             DashboardCard {
+                // ---------- Properties ----------
                 id: repository
                 required property var modelData
                 width: (grid.width - page.spacing) / 2
                 height: (grid.height - page.spacing) / 2
+                // ---------- Properties ----------
+                // ---------- On Clicked ----------
                 onClicked: page.open(modelData.url)
+                // ---------- On Clicked ----------
 
+                // ---------- Icon ----------
                 SettingsText {
                     id: icon
                     text: repository.modelData.hidden ? "\uf023" : "\uf09b"     // lock, GitHub
@@ -204,7 +236,9 @@ Item {
                     font.family: Theme.fontIcon
                     font.pixelSize: Theme.fontSizeLarge
                 }
+                // ---------- Icon ----------
 
+                // ---------- Repository Name ----------
                 SettingsText {
                     anchors {
                         left: icon.right
@@ -218,7 +252,9 @@ Item {
                     textFormat: Text.PlainText
                     font.weight: Font.Bold
                 }
+                // ---------- Repository Name ----------
 
+                // ---------- Time ----------
                 SettingsText {
                     id: time
                     anchors {
@@ -229,7 +265,9 @@ Item {
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSizeSmall
                 }
+                // ---------- Time ----------
 
+                // ---------- Commit Message ----------
                 SettingsText {
                     anchors {
                         left: parent.left
@@ -243,7 +281,9 @@ Item {
                     color: Theme.textDim
                     font.pixelSize: Theme.fontSizeSmall
                 }
+                // ---------- Commit Message ----------
 
+                // ---------- Language ----------
                 SettingsText {
                     id: language
                     anchors {
@@ -254,7 +294,11 @@ Item {
                     color: Theme.accent
                     font.pixelSize: Theme.fontSizeSmall
                 }
+                // ---------- Language ----------
             }
+            // ---------- Repository ----------
         }
+        // ---------- Repository ----------
     }
+    // ---------- Repositories ----------
 }

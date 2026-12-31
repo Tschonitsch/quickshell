@@ -2,19 +2,24 @@
 // Animated stack of popup cards, newest on top. Cards that leave "popups"
 // slide out first and are removed afterwards.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
 import qs.notifications
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: stack
+    // ---------- Properties ----------
 
     // ---------- Interface ----------
     property var popups: []             // newest first
     property int defaultTimeout: 5000
     signal expired(var notif)
     signal opened(var notif, var card)
+    // ---------- Interface ----------
 
     // ---------- Cards ----------
     // Everything on screen, including cards that are still sliding out.
@@ -32,6 +37,7 @@ Column {
 
     onPopupsChanged: addNewCards()
     Component.onCompleted: addNewCards()
+    // ---------- Cards ----------
 
     // ---------- Layout ----------
     // A column always uses the real card heights, so the gaps stay equal even
@@ -46,10 +52,13 @@ Column {
     }
 
     Repeater {
+        // ---------- Slot ----------
         model: ScriptModel {
             values: stack.cards
         }
+        // ---------- Slot ----------
 
+        // ---------- Slot ----------
         Item {
             id: slot
             required property var modelData
@@ -106,6 +115,9 @@ Column {
                     slideIn.start();
                 }
             }
+            // ---------- Slide In and Out ----------
         }
+        // ---------- Slot ----------
     }
+    // ---------- Layout ----------
 }

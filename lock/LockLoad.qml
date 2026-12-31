@@ -1,17 +1,22 @@
 // LockLoad.qml
 // Load of processor, graphics card and memory in rings.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar
 import qs.lock
 import qs.settings.controls
+// ---------- Imports ----------
 
 LockTile {
+    // ---------- Properties ----------
     id: tile
     required property var load          // SystemLoad
     implicitHeight: 146
+    // ---------- Properties ----------
 
+    // ---------- Load Values ----------
     Row {
         anchors.fill: parent
 
@@ -52,4 +57,5 @@ LockTile {
             }
         }
     }
+    // ---------- Load Values ----------
 }

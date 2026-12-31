@@ -1,10 +1,13 @@
 // SettingsDropdown.qml
 // Setting with many options [{ label, value }]. The list opens below the row.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: dropdown
     property string icon
     property string label
@@ -16,6 +19,7 @@ Column {
 
     width: parent ? parent.width : implicitWidth
     spacing: 8
+    // ---------- Properties ----------
 
     // ---------- Current Option ----------
     SettingsRow {
@@ -29,6 +33,7 @@ Column {
             onClicked: dropdown.open = !dropdown.open
         }
     }
+    // ---------- Current Option ----------
 
     // ---------- List ----------
     Rectangle {
@@ -77,4 +82,5 @@ Column {
             }
         }
     }
+    // ---------- List ----------
 }

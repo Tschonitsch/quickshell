@@ -3,11 +3,14 @@
 // and their log. Changes to system services are authorized by polkit, which
 // asks for the password in its own window.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: store
     property string scope: "system"     // or "user"
 
@@ -16,7 +19,9 @@ Scope {
     property string error
     property string message             // result of the last action
     readonly property bool busy: runner.running
+    // ---------- Properties ----------
 
+    // ---------- On Scope Changed ----------
     onScopeChanged: {
         services = [];
         error = "";
@@ -24,6 +29,7 @@ Scope {
         closeLog();
         refresh();
     }
+    // ---------- On Scope Changed ----------
 
     // ---------- Reading ----------
     // Loaded services know their state, the files also contain those that were
@@ -102,6 +108,7 @@ Scope {
         triggeredOnStart: true
         onTriggered: store.refresh()
     }
+    // ---------- Reading ----------
 
     // ---------- Actions ----------
     // verb is start, stop, restart, enable or disable
@@ -127,6 +134,7 @@ Scope {
                 logReader.running = true;
         }
     }
+    // ---------- Actions ----------
 
     // ---------- Log ----------
     property string logUnit             // empty while no log is open
@@ -157,4 +165,5 @@ Scope {
             }
         }
     }
+    // ---------- Log ----------
 }

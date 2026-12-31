@@ -2,15 +2,20 @@
 // Every time of day the shell shows, in 24 or 12 hours as set under Appearance.
 // Typing times, e.g. of an appointment, stays in 24 hours.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import qs.config
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     readonly property bool half: Config.appearance.hour12
+    // ---------- Properties ----------
 
+    // ---------- Functions ----------
     function two(number) {
         return String(number).padStart(2, "0");
     }
@@ -53,4 +58,5 @@ Singleton {
         return String(text).replace(/\b(\d{1,2})(?::(\d\d))?\s?([ap])m\b/gi, (found, hours, minutes, half_) =>
             of(Number(hours) % 12 + (half_.toLowerCase() === "p" ? 12 : 0), Number(minutes ?? 0)));
     }
+    // ---------- Functions ----------
 }

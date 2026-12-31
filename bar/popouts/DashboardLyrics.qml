@@ -2,12 +2,15 @@
 // Lyrics with the line being sung in the middle, by default with one line above
 // and one below. A click on a line jumps there.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar.popouts
 import qs.settings.controls
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: root
     property var player: null           // MprisPlayer
     property real position: 0           // seconds
@@ -27,13 +30,18 @@ Rectangle {
     implicitHeight: 3 * lineHeight + 24
     radius: Theme.corner(24)
     color: Theme.surface
+    // ---------- Properties ----------
 
+    // ---------- Lyrics ----------
     SongLyrics {
         id: lyrics
         player: root.player
     }
+    // ---------- Lyrics ----------
 
+    // ---------- View ----------
     Item {
+        // ---------- Properties ----------
         id: view
         anchors {
             fill: parent
@@ -42,6 +50,7 @@ Rectangle {
             rightMargin: 24
         }
         clip: true
+        // ---------- Properties ----------
 
         // ---------- With Times ----------
         Column {
@@ -90,6 +99,7 @@ Rectangle {
                 }
             }
         }
+        // ---------- With Times ----------
 
         // ---------- Without Times ----------
         // Cannot follow the song, so it is scrolled with the mouse wheel.
@@ -109,6 +119,7 @@ Rectangle {
                 text: lyrics.plain
             }
         }
+        // ---------- Without Times ----------
 
         // ---------- Nothing ----------
         SettingsText {
@@ -118,5 +129,7 @@ Rectangle {
                 : lyrics.error || "No lyrics found"
             color: Theme.textMuted
         }
+        // ---------- Nothing ----------
     }
+    // ---------- View ----------
 }

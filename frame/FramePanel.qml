@@ -4,15 +4,19 @@
 // that edge and be as large as implicitWidth and implicitHeight. It opens like
 // the panels of the bar, see PanelMotion.qml.
 
+// ---------- Imports ----------
 import QtQuick
 import QtQuick.Shapes
 import qs
 import qs.bar
 import qs.config
 import qs.frame
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: panel
+    // ---------- Properties ----------
 
     // ---------- Interface ----------
     // Without one of these, it is at the right edge.
@@ -23,6 +27,7 @@ Item {
     property real contentHeight: 100
     default property alias content: slot.data
     signal closed()                     // completely back in the frame
+    // ---------- Interface ----------
 
     // ---------- Geometry ----------
     // "along" runs parallel to the edge, "out" is the distance from it.
@@ -42,6 +47,7 @@ Item {
 
     implicitWidth: atBottom ? alongSize : outSize + Theme.frameWidth
     implicitHeight: atBottom ? outSize + Theme.frameWidth : alongSize
+    // ---------- Geometry ----------
 
     // ---------- Animation ----------
     property string style: Config.bar.animation
@@ -68,6 +74,7 @@ Item {
                 panel.closed();
         }
     }
+    // ---------- Animation ----------
 
     // ---------- Shape ----------
     function at(along, distance) {
@@ -81,10 +88,13 @@ Item {
     readonly property int outward: atBottom || atLeft ? PathArc.Clockwise : PathArc.Counterclockwise
 
     Shape {
+        // ---------- Properties ----------
         anchors.fill: parent
         visible: panel.progress > 0 && !panel.shaping
         preferredRendererType: Shape.CurveRenderer
+        // ---------- Properties ----------
 
+        // ---------- Fill Path ----------
         ShapePath {
             strokeWidth: -1
             fillColor: Theme.bg
@@ -117,6 +127,7 @@ Item {
             }
             FrameLine { to: panel.at(panel.alongSize - panel.curve + panel.curveNow, 0) }
         }
+        // ---------- Fill Path ----------
 
         // ---------- Line ----------
         // Same way without the side at the frame, on the filled side of the edge
@@ -160,7 +171,9 @@ Item {
                 direction: panel.inward
             }
         }
+        // ---------- Line ----------
     }
+    // ---------- Shape ----------
 
     // ---------- Outline on the Way ----------
     // Drawn as if the edge were above, then turned to where the edge is.
@@ -199,6 +212,7 @@ Item {
             }
         }
     }
+    // ---------- Outline on the Way ----------
 
     // ---------- Content ----------
     // Moves with the outer edge, so it is pushed out of the frame.
@@ -213,4 +227,5 @@ Item {
         width: panel.contentWidth
         height: panel.contentHeight
     }
+    // ---------- Content ----------
 }

@@ -3,6 +3,7 @@
 // bar for each day and every program of the chosen day or of all of them. A
 // click on a day picks it, one on a program shows its window.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
@@ -10,10 +11,13 @@ import qs.bar
 import qs.bar.popouts
 import qs.launcher
 import qs.settings.controls
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 12
+    // ---------- Properties ----------
 
     // ---------- State ----------
     property int chosen: 6              // day in "week", 6 is today
@@ -59,6 +63,7 @@ Column {
         id: view
         visible: false
     }
+    // ---------- State ----------
 
     // ---------- Today ----------
     SettingsCard {
@@ -101,12 +106,16 @@ Column {
             }
         }
     }
+    // ---------- Today ----------
 
     // ---------- Days ----------
     SettingsCard {
+        // ---------- Properties ----------
         icon: "\udb82\ude33"
         title: "Last 7 days"
+        // ---------- Properties ----------
 
+        // ---------- Chart ----------
         Row {
             id: chart
             width: parent.width
@@ -166,7 +175,9 @@ Column {
                 }
             }
         }
+        // ---------- Chart ----------
 
+        // ---------- Week Total ----------
         Item {
             width: parent.width
             height: 32
@@ -187,28 +198,42 @@ Column {
                 onClicked: panel.everything = !panel.everything
             }
         }
+        // ---------- Week Total ----------
     }
+    // ---------- Days ----------
 
     // ---------- Programs ----------
     SettingsCard {
+        // ---------- Properties ----------
         icon: "\udb80\udc3b"
         title: "Programs, " + (panel.everything ? "last 7 days"
             : panel.chosen === 6 ? "today" : panel.dayName(panel.chosen))
+        // ---------- Properties ----------
 
+        // ---------- Settings Text: Nothing counted ----------
         SettingsText {
             visible: panel.programs.length === 0
             text: "Nothing counted"
             color: Theme.textMuted
         }
+        // ---------- Settings Text: Nothing counted ----------
 
+        // ---------- Program Rows ----------
         // A number as model, so the rows stay while the times grow.
         Column {
+            // ---------- Properties ----------
             width: parent.width
+            // ---------- Properties ----------
 
+            // ---------- Program Row ----------
             Repeater {
+                // ---------- Properties ----------
                 model: panel.programs.length
+                // ---------- Properties ----------
 
+                // ---------- Row Content ----------
                 Rectangle {
+                    // ---------- Properties ----------
                     id: row
                     required property int index
                     readonly property var entry: panel.programs[index] ?? { id: "", name: "", seconds: 0 }
@@ -216,7 +241,9 @@ Column {
                     height: 40
                     radius: Theme.corner(12)
                     color: mouse.containsMouse ? Theme.surfaceHi : "transparent"
+                    // ---------- Properties ----------
 
+                    // ---------- Icon ----------
                     TintedIcon {
                         id: icon
                         x: 8
@@ -226,7 +253,9 @@ Column {
                         source: IconIndex.source(DesktopEntries.heuristicLookup(row.entry.id)?.icon
                             ?? row.entry.id.replace(/^steam_app_/, "steam_icon_"))
                     }
+                    // ---------- Icon ----------
 
+                    // ---------- Fallback Icon ----------
                     // Without an icon: a controller for games, otherwise a window
                     SettingsText {
                         anchors.centerIn: icon
@@ -236,7 +265,9 @@ Column {
                         font.family: Theme.fontIcon
                         font.pixelSize: 16
                     }
+                    // ---------- Fallback Icon ----------
 
+                    // ---------- Program Name ----------
                     SettingsText {
                         anchors {
                             left: icon.right
@@ -249,7 +280,9 @@ Column {
                         text: row.entry.name
                         textFormat: Text.PlainText
                     }
+                    // ---------- Program Name ----------
 
+                    // ---------- Share ----------
                     // Share of the longest one
                     Rectangle {
                         id: share
@@ -270,7 +303,9 @@ Column {
                             color: Theme.accent
                         }
                     }
+                    // ---------- Share ----------
 
+                    // ---------- Time ----------
                     SettingsText {
                         id: time
                         anchors {
@@ -283,7 +318,9 @@ Column {
                         text: view.duration(row.entry.seconds) + " · "
                             + Math.round(row.entry.seconds / Math.max(1, panel.total) * 100) + "%"
                     }
+                    // ---------- Time ----------
 
+                    // ---------- Mouse ----------
                     MouseArea {
                         id: mouse
                         anchors.fill: parent
@@ -291,10 +328,15 @@ Column {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: view.show(row.entry.id)
                     }
+                    // ---------- Mouse ----------
                 }
+                // ---------- Row Content ----------
             }
+            // ---------- Program Row ----------
         }
+        // ---------- Program Rows ----------
 
+        // ---------- Privacy Note ----------
         SettingsText {
             width: parent.width
             wrapMode: Text.Wrap
@@ -302,5 +344,7 @@ Column {
             color: Theme.textMuted
             font.pixelSize: Theme.fontSizeSmall
         }
+        // ---------- Privacy Note ----------
     }
+    // ---------- Programs ----------
 }

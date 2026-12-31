@@ -2,13 +2,16 @@
 // All shortcuts in two tabs: those of Hyprland and those of Quickshell. The
 // search looks through both of them.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.settings
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 14
     property int tab: 0
@@ -16,14 +19,19 @@ Column {
     readonly property bool nothingFound: searching && store.error === ""
         && !store.binds.some(bind => store.matches(bind, bind.group, field.text))
         && !store.windowKeys.some(group => found(group.binds, group.title).length > 0)
+    // ---------- Properties ----------
 
+    // ---------- Found ----------
     function found(binds, title) {
         return searching ? binds.filter(bind => store.matches(bind, title, field.text)) : binds;
     }
+    // ---------- Found ----------
 
+    // ---------- Store ----------
     KeybindStore {
         id: store
     }
+    // ---------- Store ----------
 
     // ---------- Search ----------
     SearchField {
@@ -31,6 +39,7 @@ Column {
         width: parent.width
         placeholder: "Search keybinds, e.g. volume or super shift"
     }
+    // ---------- Search ----------
 
     // ---------- Tabs ----------
     Row {
@@ -61,6 +70,7 @@ Column {
         text: "Nothing found"
         color: Theme.textMuted
     }
+    // ---------- Tabs ----------
 
     // ---------- Hyprland ----------
     Column {
@@ -79,6 +89,7 @@ Column {
             }
         }
     }
+    // ---------- Hyprland ----------
 
     // ---------- Quickshell ----------
     Column {
@@ -104,4 +115,5 @@ Column {
             }
         }
     }
+    // ---------- Quickshell ----------
 }

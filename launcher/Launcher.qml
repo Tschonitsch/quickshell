@@ -4,12 +4,15 @@
 //
 //   qs ipc call launcher toggle | open | close
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Io
 import qs.frame
 import qs.launcher
+// ---------- Imports ----------
 
 EdgeMenu {
+    // ---------- Properties ----------
     id: root
 
     // Emitted when the gear is clicked (empty page) or a settings page is chosen.
@@ -20,7 +23,9 @@ EdgeMenu {
     edge: "bottom"
     // Only if opened by hover and nothing has been typed yet.
     closeOnLeave: openedByHover && (item?.query ?? "") === ""
+    // ---------- Properties ----------
 
+    // ---------- Content ----------
     content: Component {
         LauncherPanel {
             color: "transparent"        // drawn by the frame panel
@@ -36,6 +41,7 @@ EdgeMenu {
             }
         }
     }
+    // ---------- Content ----------
 
     // ---------- IPC ----------
     IpcHandler {
@@ -53,4 +59,5 @@ EdgeMenu {
             root.close();
         }
     }
+    // ---------- IPC ----------
 }

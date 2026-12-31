@@ -3,15 +3,19 @@
 // off when the shell starts, only the volumes are saved. The recordings are in
 // sounds/, see there where they come from.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import QtMultimedia
 import Quickshell
 import qs.config
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: store
+    // ---------- Properties ----------
 
     // ---------- Sounds ----------
     // id is the name of the file, the icon a code of the Nerd Font
@@ -26,6 +30,7 @@ Singleton {
         { id: "fire", name: "Fire", icon: 0xF0238 },
         { id: "crickets", name: "Crickets", icon: 0xF00E4 }
     ]
+    // ---------- Sounds ----------
 
     // ---------- State ----------
     property var playing: ({})          // id -> true
@@ -46,6 +51,7 @@ Singleton {
     function stopAll() {
         playing = {};
     }
+    // ---------- State ----------
 
     // ---------- Players ----------
     // A player only exists while its sound is on.
@@ -69,4 +75,5 @@ Singleton {
             }
         }
     }
+    // ---------- Players ----------
 }

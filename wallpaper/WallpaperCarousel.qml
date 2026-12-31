@@ -2,11 +2,14 @@
 // Horizontal carousel: the selected wallpaper is large in the middle, the
 // others get smaller towards both sides.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Widgets
 import qs
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: carousel
     property var wallpapers: []
     property string currentPath: ""         // marked with a check
@@ -16,6 +19,7 @@ Item {
     signal applied(string path)
     signal favoriteToggled(var wallpaper)
     signal moved()                          // selected by the user
+    // ---------- Properties ----------
 
     // ---------- Geometry ----------
     // Size of a tile by its distance to the middle, relative to the big tile
@@ -50,6 +54,7 @@ Item {
         const upper = Math.min(lower + 1, reach);
         return steps[lower] + (steps[upper] - steps[lower]) * (distance - lower);
     }
+    // ---------- Geometry ----------
 
     // ---------- Selection ----------
     // Follows selectedIndex smoothly.
@@ -85,6 +90,7 @@ Item {
         duration: 320
         easing.type: Easing.OutCubic
     }
+    // ---------- Selection ----------
 
     // ---------- Mouse Wheel ----------
     // Touchpads send many small steps, so they are added up.
@@ -107,9 +113,13 @@ Item {
     // wallpaper once it leaves the visible range.
 
     Repeater {
+        // ---------- Properties ----------
         model: carousel.reach * 2 + 1
+        // ---------- Properties ----------
 
+        // ---------- Tile ----------
         Item {
+            // ---------- Properties ----------
             id: tile
             required property int index
 
@@ -136,6 +146,7 @@ Item {
             y: (carousel.height - height) / 2
             // The outermost step is invisible: tiles fade there and are swapped.
             opacity: Math.max(0, Math.min(1, carousel.reach - distance))
+            // ---------- Properties ----------
 
             // ---------- Picture ----------
             ClippingRectangle {
@@ -170,6 +181,7 @@ Item {
                     }
                 }
             }
+            // ---------- Picture ----------
 
             // ---------- Current Wallpaper ----------
             Rectangle {
@@ -192,6 +204,7 @@ Item {
                     font.pixelSize: 14
                 }
             }
+            // ---------- Current Wallpaper ----------
 
             // ---------- Click ----------
             // The middle applies the wallpaper, a side tile moves there.
@@ -207,6 +220,7 @@ Item {
                         carousel.select(tile.wallpaperIndex);
                 }
             }
+            // ---------- Click ----------
 
             // ---------- Favorite ----------
             // A button on the selected tile, only a mark on the side tiles.
@@ -242,6 +256,10 @@ Item {
                     onClicked: carousel.favoriteToggled(tile.wallpaper)
                 }
             }
+            // ---------- Favorite ----------
         }
+        // ---------- Tile ----------
     }
+    // ---------- Tiles ----------
+    // ---------- Mouse Wheel ----------
 }

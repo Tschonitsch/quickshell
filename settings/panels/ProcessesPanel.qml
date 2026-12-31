@@ -3,25 +3,33 @@
 // searched and sorted. The selected process can be closed, killed or paused,
 // those of root and other users after a question and with the password.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
 import qs.settings
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 12
     property bool onlyOwn: true
+    // ---------- Properties ----------
 
+    // ---------- Store ----------
     ProcessStore {
         id: store
     }
+    // ---------- Store ----------
 
+    // ---------- Stats ----------
     SystemStats {
         id: stats
     }
+    // ---------- Stats ----------
 
     // ---------- Usage ----------
     property var cpuHistory: []
@@ -65,6 +73,7 @@ Column {
             minimumScale: 0.2
         }
     }
+    // ---------- Usage ----------
 
     // ---------- Filter ----------
     readonly property var shown: {
@@ -76,21 +85,28 @@ Column {
             return words.every(word => text.includes(word));
         });
     }
+    // ---------- Filter ----------
 
     // ---------- List ----------
     Rectangle {
+        // ---------- Properties ----------
         width: parent.width
         height: content.height + 32
         radius: Theme.corner(24)
         color: Theme.surface
+        // ---------- Properties ----------
 
+        // ---------- Content ----------
         Column {
+            // ---------- Properties ----------
             id: content
             x: 16
             y: 16
             width: parent.width - 32
             spacing: 10
+            // ---------- Properties ----------
 
+            // ---------- Field ----------
             Item {
                 width: parent.width
                 height: field.height
@@ -116,7 +132,9 @@ Column {
                     onSelected: value => panel.onlyOwn = value
                 }
             }
+            // ---------- Field ----------
 
+            // ---------- Table ----------
             SettingsTable {
                 id: table
                 width: parent.width
@@ -143,6 +161,7 @@ Column {
                       format: process => (process.cpu * 100).toFixed(1) + "%" }
                 ]
             }
+            // ---------- Table ----------
 
             // ---------- Actions ----------
             SettingsActionBar {
@@ -205,6 +224,9 @@ Column {
                         || "Kill " + actions.target + "? Unsaved data will be lost.")
                 }
             }
+            // ---------- Actions ----------
         }
+        // ---------- Content ----------
     }
+    // ---------- List ----------
 }

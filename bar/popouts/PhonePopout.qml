@@ -2,6 +2,7 @@
 // The phone as a small phone: its signal, charge, music and notifications, which
 // can be answered, and below them what can be done with it. Files, links and text can be dropped anywhere on it.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
@@ -9,8 +10,10 @@ import qs.config
 import qs.bar
 import qs.bar.popouts
 import qs.settings.controls
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: page
     signal closeRequested()
     // The notification that is answered, null for none
@@ -19,7 +22,9 @@ Item {
     // Also while writing and a moment after a drop, so that the answer is seen
     readonly property bool keepOpen: target.containsDrag || PhoneStore.message !== ""
         || replyTo !== null && answer.text !== ""
+    // ---------- Properties ----------
 
+    // ---------- Send ----------
     function send() {
         if (answer.text.trim() === "")
             return;
@@ -27,15 +32,21 @@ Item {
         replyTo = null;
         answer.text = "";
     }
+    // ---------- Send ----------
 
+    // ---------- Properties ----------
     width: 360
     implicitHeight: screen.implicitHeight + 32
+    // ---------- Properties ----------
 
+    // ---------- Clock ----------
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
+    // ---------- Clock ----------
 
+    // ---------- Window Search Timer ----------
     // The window can be closed any time, so it is looked for while the panel is open.
     Timer {
         interval: 1000
@@ -44,13 +55,16 @@ Item {
         triggeredOnStart: true
         onTriggered: PhoneStore.checkMirror()
     }
+    // ---------- Window Search Timer ----------
 
+    // ---------- Target ----------
     DropArea {
         id: target
         anchors.fill: parent
         enabled: PhoneStore.reachable
         onDropped: drop => PhoneStore.sendDrop(drop.urls, drop.text)
     }
+    // ---------- Target ----------
 
     // ---------- Device ----------
     Rectangle {
@@ -62,11 +76,13 @@ Item {
     }
 
     Column {
+        // ---------- Properties ----------
         id: screen
         x: 16
         y: 16
         width: parent.width - 32
         spacing: 14
+        // ---------- Properties ----------
 
         // ---------- Status Bar ----------
         Item {
@@ -126,8 +142,10 @@ Item {
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSizeNormal
                 }
+                // ---------- Signal ----------
             }
         }
+        // ---------- Status Bar ----------
 
         // ---------- Clock ----------
         Column {
@@ -155,6 +173,7 @@ Item {
                 font.pixelSize: Theme.fontSizeNormal
             }
         }
+        // ---------- Clock ----------
 
         // ---------- Not There ----------
         Column {
@@ -187,15 +206,19 @@ Item {
                 }
             }
         }
+        // ---------- Not There ----------
 
         // ---------- Music ----------
         Rectangle {
+            // ---------- Properties ----------
             visible: PhoneStore.reachable && PhoneStore.media !== null
             width: parent.width
             height: music.implicitHeight + 24
             radius: Theme.corner(14)
             color: Theme.surface
+            // ---------- Properties ----------
 
+            // ---------- Music ----------
             Column {
                 id: music
                 x: 14
@@ -251,7 +274,9 @@ Item {
                     }
                 }
             }
+            // ---------- Music ----------
         }
+        // ---------- Music ----------
 
         // ---------- Notifications ----------
         SettingsText {
@@ -265,6 +290,7 @@ Item {
         }
 
         ListView {
+            // ---------- Properties ----------
             visible: PhoneStore.reachable && count > 0
             width: parent.width
             height: Math.min(contentHeight, PhoneStore.media ? 200 : 310)
@@ -272,19 +298,26 @@ Item {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: PhoneStore.notifications
+            // ---------- Properties ----------
 
+            // ---------- Card ----------
             delegate: Rectangle {
+                // ---------- Properties ----------
                 id: card
                 required property var modelData
                 width: ListView.view.width
                 height: lines.implicitHeight + 22
                 radius: Theme.corner(14)
                 color: Theme.surface
+                // ---------- Properties ----------
 
+                // ---------- Over ----------
                 HoverHandler {
                     id: over
                 }
+                // ---------- Over ----------
 
+                // ---------- Picture ----------
                 Image {
                     id: picture
                     x: 14
@@ -295,7 +328,9 @@ Item {
                     source: card.modelData.icon ? "file://" + card.modelData.icon : ""
                     visible: status === Image.Ready
                 }
+                // ---------- Picture ----------
 
+                // ---------- Bell Icon ----------
                 BarText {
                     visible: !picture.visible
                     x: 14
@@ -305,7 +340,9 @@ Item {
                     text: "\uf0f3"
                     color: Theme.accent
                 }
+                // ---------- Bell Icon ----------
 
+                // ---------- Lines ----------
                 Column {
                     id: lines
                     x: 52
@@ -341,6 +378,7 @@ Item {
                         font.pixelSize: Theme.fontSizeNormal
                     }
                 }
+                // ---------- Lines ----------
 
                 // ---------- Reply ----------
                 BarText {
@@ -366,6 +404,7 @@ Item {
                         }
                     }
                 }
+                // ---------- Reply ----------
 
                 // ---------- Dismiss ----------
                 BarText {
@@ -388,8 +427,11 @@ Item {
                         onClicked: PhoneStore.dismiss(card.modelData.id)
                     }
                 }
+                // ---------- Dismiss ----------
             }
+            // ---------- Card ----------
         }
+        // ---------- Notifications ----------
 
         // ---------- Answer ----------
         Rectangle {
@@ -447,6 +489,7 @@ Item {
                 }
             }
         }
+        // ---------- Answer ----------
 
         // ---------- Drop ----------
         Rectangle {
@@ -471,19 +514,26 @@ Item {
                 font.pixelSize: Theme.fontSizeNormal
             }
         }
+        // ---------- Drop ----------
 
         // ---------- Dock ----------
         Rectangle {
+            // ---------- Properties ----------
             visible: PhoneStore.reachable
             width: parent.width
             height: 64
             radius: Theme.corner(height / 2)
             color: Theme.surface
+            // ---------- Properties ----------
 
+            // ---------- Mirror Button ----------
             Row {
+                // ---------- Properties ----------
                 anchors.centerIn: parent
                 spacing: 5
+                // ---------- Properties ----------
 
+                // ---------- Mirror Button ----------
                 ToolButton {
                     id: mirrorButton
                     visible: PhoneStore.canMirror
@@ -503,7 +553,9 @@ Item {
                         }
                     }
                 }
+                // ---------- Mirror Button ----------
 
+                // ---------- Clipboard Button ----------
                 ToolButton {
                     id: clipboardButton
                     icon: "\uf0ea"
@@ -514,7 +566,9 @@ Item {
                     hoverInk: Theme.accentText
                     onClicked: PhoneStore.sendClipboard()
                 }
+                // ---------- Clipboard Button ----------
 
+                // ---------- File Button ----------
                 ToolButton {
                     id: fileButton
                     visible: PhoneStore.picker
@@ -529,7 +583,9 @@ Item {
                         PhoneStore.chooseFiles();
                     }
                 }
+                // ---------- File Button ----------
 
+                // ---------- Browse Button ----------
                 ToolButton {
                     id: browseButton
                     icon: "\uf07c"
@@ -543,7 +599,9 @@ Item {
                         PhoneStore.browse();
                     }
                 }
+                // ---------- Browse Button ----------
 
+                // ---------- Messages Button ----------
                 ToolButton {
                     id: messagesButton
                     icon: "\uf075"
@@ -557,7 +615,11 @@ Item {
                         PhoneStore.openMessages();
                     }
                 }
+                // ---------- Messages Button ----------
             }
+            // ---------- Mirror Button ----------
         }
+        // ---------- Dock ----------
     }
+    // ---------- Device ----------
 }

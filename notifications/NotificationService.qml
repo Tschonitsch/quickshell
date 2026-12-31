@@ -9,6 +9,7 @@
 // stays in the center until it is dismissed. A click on a popup leaves a copy
 // there, because the original is gone after its action.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
@@ -17,12 +18,15 @@ import Quickshell.Hyprland
 import Quickshell.Services.Notifications
 import qs.config
 import qs.notifications
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: root
 
     // Asks the notification center window to open.
     signal centerRequested()
+    // ---------- Properties ----------
 
     // ---------- State ----------
     readonly property var notifications: [...server.trackedNotifications.values, ...kept]
@@ -42,6 +46,7 @@ Singleton {
         property string keptJson: "[]"
         onLoaded: root.kept = JSON.parse(keptJson).map(record => root.createKept(record))
     }
+    // ---------- State ----------
 
     // ---------- Actions ----------
     function setPopupIds(ids) {
@@ -58,6 +63,7 @@ Singleton {
         if (notif.transient)
             notif.expire();
     }
+    // ---------- Actions ----------
 
     // ---------- Clicked Popups ----------
     Component {
@@ -156,6 +162,7 @@ Singleton {
         }
         root.setPopupIds([]);
     }
+    // ---------- Clicked Popups ----------
 
     // ---------- Covered Corner ----------
     // On these screens a panel of the bar is open where the popups would be. So
@@ -169,6 +176,7 @@ Singleton {
                 root.expirePopup(notif);
         }
     }
+    // ---------- Covered Corner ----------
 
     // ---------- Do Not Disturb ----------
     readonly property real dndUntil: Config.notifications.doNotDisturbUntil
@@ -227,6 +235,7 @@ Singleton {
         for (const notif of [...root.notifications])
             notif.dismiss();
     }
+    // ---------- Do Not Disturb ----------
 
     // ---------- Queries ----------
     // Popups of one monitor, newest first.
@@ -263,6 +272,7 @@ Singleton {
     function targetScreen() {
         return Screens.pick(Config.notifications.monitor)?.name ?? "";
     }
+    // ---------- Queries ----------
 
     // ---------- Sound ----------
     readonly property bool soundOn: Config.notifications.sound !== "" && !Config.notifications.soundMuted
@@ -290,6 +300,7 @@ Singleton {
         id: soundPause
         interval: 300
     }
+    // ---------- Sound ----------
 
     // ---------- Hidden ----------
     // Rules from the settings, see config/Config.qml. Upper and lower case do not
@@ -304,6 +315,7 @@ Singleton {
             return same(notif.summary).startsWith(text) || same(notif.body).startsWith(text);
         });
     }
+    // ---------- Hidden ----------
 
     // ---------- Receiving ----------
     NotificationServer {
@@ -358,6 +370,7 @@ Singleton {
             Qt.callLater(root.trimPopups);
         }
     }
+    // ---------- Receiving ----------
 
     // ---------- Cleanup ----------
     Connections {
@@ -367,4 +380,5 @@ Singleton {
                 root.hidePopup(notif.id);
         }
     }
+    // ---------- Cleanup ----------
 }

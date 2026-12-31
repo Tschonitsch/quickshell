@@ -1,18 +1,23 @@
 // ClaudePopout.qml
 // All plan limits of Claude with the time they start again.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.settings.panels
 import qs.bar
 import qs.bar.popouts
 import qs.config
+// ---------- Imports ----------
 
 PopoutPage {
+    // ---------- Properties ----------
     id: page
     title: "Claude Usage"
     icon: "\udb81\udea9"
+    // ---------- Properties ----------
 
+    // ---------- Limit ----------
     Repeater {
         model: ClaudeUsage.limits
 
@@ -51,11 +56,15 @@ PopoutPage {
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSizeSmall
             }
+            // ---------- Usage Bar ----------
         }
     }
+    // ---------- Limit ----------
 
+    // ---------- Last Update ----------
     PopoutRow {
         label: ClaudeUsage.error !== "" ? "Could not refresh" : "Updated"
         value: TimeText.time(ClaudeUsage.updated)
     }
+    // ---------- Last Update ----------
 }

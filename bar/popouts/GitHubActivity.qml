@@ -3,14 +3,18 @@
 // GitHub account. Read with the GitHub CLI, which keeps the login to itself. The
 // last answer is saved, so something is there at once and without internet.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: store
+    // ---------- Properties ----------
 
     // ---------- State ----------
     property string login
@@ -40,6 +44,7 @@ Singleton {
         if (Date.now() - updated > 30000)
             reader.running = true;
     }
+    // ---------- State ----------
 
     // ---------- Reading ----------
     readonly property string query: `{ viewer { login
@@ -105,4 +110,5 @@ Singleton {
             }
         }
     }
+    // ---------- Reading ----------
 }

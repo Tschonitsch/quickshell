@@ -2,14 +2,17 @@
 // Large player: cover, title, progress, buttons and the lyrics below, which get
 // the remaining height. Above it the choice between several players. A click on the cover shows the app that plays.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Widgets
 import qs
 import qs.bar
 import qs.bar.popouts
 import qs.settings.controls
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: card
     property var player: null           // MprisPlayer
     property var players: []            // all that can be picked
@@ -18,11 +21,14 @@ Rectangle {
 
     radius: Theme.corner(20)
     color: Theme.surface
+    // ---------- Properties ----------
 
+    // ---------- Time ----------
     PlayerPosition {
         id: time
         player: card.player
     }
+    // ---------- Time ----------
 
     // ---------- Player Choice ----------
     // Only when there is something to choose. "Auto" shows what plays.
@@ -61,6 +67,7 @@ Rectangle {
             }
         }
     }
+    // ---------- Player Choice ----------
 
     // ---------- Cover ----------
     ClippingRectangle {
@@ -100,6 +107,7 @@ Rectangle {
             onClicked: card.clicked()
         }
     }
+    // ---------- Cover ----------
 
     // ---------- Title ----------
     Column {
@@ -131,9 +139,11 @@ Rectangle {
             color: Theme.textMuted
         }
     }
+    // ---------- Title ----------
 
     // ---------- Progress ----------
     Item {
+        // ---------- Properties ----------
         id: progress
         anchors {
             top: names.bottom
@@ -143,7 +153,9 @@ Rectangle {
         }
         height: 26
         opacity: time.length > 0 ? 1 : 0.4
+        // ---------- Properties ----------
 
+        // ---------- Passed ----------
         SettingsText {
             id: passed
             anchors.verticalCenter: parent.verticalCenter
@@ -151,7 +163,9 @@ Rectangle {
             color: Theme.textMuted
             font.pixelSize: Theme.fontSizeSmall
         }
+        // ---------- Passed ----------
 
+        // ---------- Track ----------
         Rectangle {
             id: track
             anchors {
@@ -172,7 +186,9 @@ Rectangle {
                 color: Theme.accent
             }
         }
+        // ---------- Track ----------
 
+        // ---------- Total ----------
         SettingsText {
             id: total
             anchors {
@@ -183,7 +199,9 @@ Rectangle {
             color: Theme.textMuted
             font.pixelSize: Theme.fontSizeSmall
         }
+        // ---------- Total ----------
 
+        // ---------- Seek ----------
         MouseArea {
             anchors {
                 left: track.left
@@ -195,7 +213,9 @@ Rectangle {
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: event => time.seek(event.x / width * time.length)
         }
+        // ---------- Seek ----------
     }
+    // ---------- Progress ----------
 
     // ---------- Playback ----------
     Row {
@@ -235,6 +255,7 @@ Rectangle {
 
         HoverGlide {}
     }
+    // ---------- Playback ----------
 
     // ---------- Lyrics ----------
     DashboardLyrics {
@@ -253,6 +274,7 @@ Rectangle {
         position: time.position
         onSeekRequested: seconds => time.seek(seconds)
     }
+    // ---------- Lyrics ----------
 
     // ---------- Source of the Lyrics ----------
     SettingsText {
@@ -268,4 +290,5 @@ Rectangle {
         color: Theme.textMuted
         font.pixelSize: Theme.fontSizeSmall
     }
+    // ---------- Source of the Lyrics ----------
 }

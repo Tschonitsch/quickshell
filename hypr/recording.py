@@ -8,24 +8,30 @@ After a recording it also moves the files that the plugin leaves next to the
 video to the trash. There is no setting for them.
 """
 
+# ---------- Imports ----------
 import json
 import os
 import socket
 import subprocess
 import time
 from pathlib import Path
+# ---------- Imports ----------
 
+# ---------- Constants ----------
 PATH = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "hyprcapture/recording.sock")
 LOG = ".audio.jsonl"
 TOGETHER = 1_000_000    # microseconds, a dropped start is that close to the real one
+# ---------- Constants ----------
 
 
+# ---------- Ask ----------
 def ask():
     with socket.socket(socket.AF_UNIX) as client:
         client.settimeout(1)
         client.connect(PATH)
         with client.makefile() as answer:
             return json.loads(answer.readline())
+# ---------- Ask ----------
 
 
 # ---------- Leftovers ----------
@@ -67,6 +73,7 @@ def tidy(folder):
             subprocess.run(["gio", "trash", "--", *found], check=False)
     except (OSError, ValueError, KeyError):
         pass                        # they only stay where they are
+# ---------- Leftovers ----------
 
 
 # ---------- State ----------
@@ -93,7 +100,10 @@ def main():
             print(now, flush=True)
             last = now
         time.sleep(pause)
+# ---------- State ----------
 
 
+# ---------- Start ----------
 if __name__ == "__main__":
     main()
+# ---------- Start ----------

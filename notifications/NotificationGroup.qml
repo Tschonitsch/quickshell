@@ -2,15 +2,19 @@
 // All notifications of one app. Folded up it shows the newest one on a stack,
 // a click opens all of them below each other.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.notifications
 import qs.settings.controls
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: group
+    // ---------- Properties ----------
 
     // ---------- Interface ----------
     property var notifs: []             // newest first
@@ -26,6 +30,7 @@ Item {
     readonly property int layers: stacked ? Math.min(2, notifs.length - 1) : 0
 
     implicitHeight: box.height + layers * 7
+    // ---------- Interface ----------
 
     // ---------- Stack ----------
     Repeater {
@@ -45,19 +50,24 @@ Item {
     }
 
     Rectangle {
+        // ---------- Properties ----------
         id: box
         width: parent.width
         height: header.height + cards.height + group.padding * 2 + (group.open ? 6 : -8)
         radius: Theme.corner(20)
         color: Theme.surface
         clip: true
+        // ---------- Properties ----------
 
+        // ---------- Height Animation ----------
         Behavior on height {
             NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
         }
+        // ---------- Height Animation ----------
 
         // ---------- Header ----------
         Item {
+            // ---------- Properties ----------
             id: header
             anchors {
                 top: parent.top
@@ -66,14 +76,18 @@ Item {
                 margins: group.padding
             }
             height: 38
+            // ---------- Properties ----------
 
+            // ---------- Unfold on Click ----------
             MouseArea {
                 anchors.fill: parent
                 enabled: group.foldable
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: group.unfolded = !group.unfolded
             }
+            // ---------- Unfold on Click ----------
 
+            // ---------- Badge ----------
             Rectangle {
                 id: badge
                 width: 38
@@ -81,7 +95,9 @@ Item {
                 radius: Theme.corner(19)
                 color: Theme.surfaceHi
             }
+            // ---------- Badge ----------
 
+            // ---------- Icon ----------
             IconImage {
                 id: icon
                 anchors.centerIn: badge
@@ -89,7 +105,9 @@ Item {
                 height: 22
                 source: NotificationInfo.icon(group.notifs[0])
             }
+            // ---------- Icon ----------
 
+            // ---------- Fallback Icon ----------
             // Fallback without an icon: bell
             Text {
                 anchors.centerIn: icon
@@ -99,7 +117,9 @@ Item {
                 font.family: Theme.fontIcon
                 font.pixelSize: Theme.fontSizeLarge
             }
+            // ---------- Fallback Icon ----------
 
+            // ---------- App Name ----------
             SettingsText {
                 anchors {
                     left: badge.right
@@ -113,7 +133,9 @@ Item {
                 elide: Text.ElideRight
                 font.weight: Font.DemiBold
             }
+            // ---------- App Name ----------
 
+            // ---------- Buttons ----------
             Row {
                 id: buttons
                 anchors {
@@ -139,7 +161,9 @@ Item {
                     }
                 }
             }
+            // ---------- Buttons ----------
         }
+        // ---------- Header ----------
 
         // ---------- Notifications ----------
         Column {
@@ -179,6 +203,7 @@ Item {
                 }
             }
         }
+        // ---------- Notifications ----------
 
         // ---------- Remove Strip ----------
         // A single notification: as high as the whole box, not only its card.
@@ -197,5 +222,7 @@ Item {
             corner: box.radius
             onClicked: group.notifs[0]?.dismiss()
         }
+        // ---------- Remove Strip ----------
     }
+    // ---------- Stack ----------
 }

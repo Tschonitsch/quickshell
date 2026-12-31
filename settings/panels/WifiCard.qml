@@ -2,17 +2,21 @@
 // Turns Wi-Fi on and off and lists the networks nearby. Works through
 // NetworkManager, which also stores the passwords.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Networking
 import qs
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 SettingsCard {
+    // ---------- Properties ----------
     id: card
     icon: "\udb81\udda9"
     title: "Wi-Fi"
+    // ---------- Properties ----------
 
     // ---------- State ----------
     readonly property var device:
@@ -25,6 +29,7 @@ SettingsCard {
         .sort((a, b) => b.connected - a.connected || b.known - a.known
             || Math.round(b.signalStrength * 4) - Math.round(a.signalStrength * 4)
             || a.name.localeCompare(b.name))
+    // ---------- State ----------
 
     // ---------- Search ----------
     // Only while this card exists, because searching slows the connection down.
@@ -46,6 +51,7 @@ SettingsCard {
         if (scanned)
             scanned.scannerEnabled = false;
     }
+    // ---------- Search ----------
 
     // ---------- Adapter ----------
     SettingsRow {
@@ -60,6 +66,7 @@ SettingsCard {
             onToggled: Networking.wifiEnabled = !card.powered
         }
     }
+    // ---------- Adapter ----------
 
     // ---------- Networks ----------
     Repeater {
@@ -78,4 +85,5 @@ SettingsCard {
         text: "Searching…"
         color: Theme.textMuted
     }
+    // ---------- Networks ----------
 }

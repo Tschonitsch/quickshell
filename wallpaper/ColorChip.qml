@@ -2,10 +2,13 @@
 // Round filter button with a color dot or an icon. The selected one widens and
 // shows name and count.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: chip
     property string name
     property int count: 0
@@ -19,14 +22,20 @@ Rectangle {
     radius: Theme.corner(16)
     color: selected || mouse.containsMouse ? Theme.surfaceHi : "transparent"
     clip: true
+    // ---------- Properties ----------
 
+    // ---------- Width Animation ----------
     Behavior on width {
         NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
     }
+    // ---------- Width Animation ----------
+    // ---------- Dot ----------
     Behavior on color {
         ColorAnimation { duration: Theme.animMed }
     }
+    // ---------- Dot ----------
 
+    // ---------- Dot ----------
     Rectangle {
         id: dot
         x: 6
@@ -44,7 +53,9 @@ Rectangle {
             font.pixelSize: 18
         }
     }
+    // ---------- Dot ----------
 
+    // ---------- Chip Label ----------
     Text {
         id: label
         anchors {
@@ -63,7 +74,9 @@ Rectangle {
             NumberAnimation { duration: Theme.animMed }
         }
     }
+    // ---------- Chip Label ----------
 
+    // ---------- Mouse ----------
     MouseArea {
         id: mouse
         anchors.fill: parent
@@ -71,4 +84,5 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onClicked: chip.clicked()
     }
+    // ---------- Mouse ----------
 }

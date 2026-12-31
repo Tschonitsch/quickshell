@@ -2,12 +2,16 @@
 // Settings of Mullvad VPN, read and changed with its command line program.
 // Nothing is shown here, see VpnPopout.qml.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Io
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: root
     visible: false
+    // ---------- Properties ----------
 
     // ---------- Values ----------
     property bool known: false          // false until the first answer
@@ -26,6 +30,7 @@ Item {
     signal changed()                    // after every command
 
     readonly property var blockable: ["ads", "trackers", "malware", "adult content", "gambling", "social media"]
+    // ---------- Values ----------
 
     // ---------- Change ----------
     // One command after the other, "arguments" as for mullvad itself.
@@ -64,6 +69,7 @@ Item {
         id: writer
         onExited: root.next()
     }
+    // ---------- Change ----------
 
     // ---------- Read ----------
     Process {
@@ -93,6 +99,7 @@ Item {
         country = words.find(word => /^[a-z]{2}$/.test(word)) ?? "any";
         city = words.find(word => /^[a-z]{3}$/.test(word) && word !== "any") ?? "any";
     }
+    // ---------- Read ----------
 
     // ---------- Locations ----------
     Process {
@@ -115,4 +122,5 @@ Item {
             }
         }
     }
+    // ---------- Locations ----------
 }

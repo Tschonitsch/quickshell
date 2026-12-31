@@ -5,13 +5,16 @@
 // Add a setting: declare a property with its default value below, then use it
 // anywhere through Config.<section>.<property>.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     readonly property alias notifications: adapter.notifications
     readonly property alias wallpaper: adapter.wallpaper
     readonly property alias bar: adapter.bar
@@ -22,12 +25,17 @@ Singleton {
     readonly property alias nightLight: adapter.nightLight
     readonly property alias battery: adapter.battery
     readonly property alias sounds: adapter.sounds
+    // ---------- Properties ----------
 
+    // ---------- File ----------
     FileView {
+        // ---------- Properties ----------
         id: file
         path: Quickshell.shellPath("config.json")
         blockLoading: true
         watchChanges: true
+        // ---------- Properties ----------
+        // ---------- Handlers ----------
         onFileChanged: reload()
         // Once for all changes made together: written one by one, reloading the
         // first write can undo the second change.
@@ -39,9 +47,13 @@ Singleton {
             else
                 console.warn("Config: cannot read config.json: " + FileViewError.toString(error));
         }
+        // ---------- Handlers ----------
 
+        // ---------- Adapter ----------
         JsonAdapter {
+            // ---------- Properties ----------
             id: adapter
+            // ---------- Properties ----------
 
             // ---------- Appearance ----------
             // Read through Theme.qml, never directly.
@@ -54,6 +66,7 @@ Singleton {
                 // Times as 2:05 PM instead of 14:05
                 property bool hour12: false
             }
+            // ---------- Appearance ----------
 
             // ---------- Notifications ----------
             property JsonObject notifications: JsonObject {
@@ -80,6 +93,7 @@ Singleton {
                     { app: "HyprCapture", text: "gpu-screen-recorder" }
                 ]
             }
+            // ---------- Notifications ----------
 
             // ---------- Bar ----------
             property JsonObject bar: JsonObject {
@@ -105,12 +119,14 @@ Singleton {
                     "darkMode", "nightLight", "statusBar", "doNotDisturb", "gameMode",
                     "wallpaper", "settings"]
             }
+            // ---------- Bar ----------
 
             // ---------- Displays ----------
             property JsonObject displays: JsonObject {
                 // Names of the monitors with nothing but the frame, see Screens.qml
                 property list<string> off: []
             }
+            // ---------- Displays ----------
 
             // ---------- Wallpaper ----------
             property JsonObject wallpaper: JsonObject {
@@ -122,6 +138,7 @@ Singleton {
                 // Paths relative to the folder above
                 property list<string> favorites: []
             }
+            // ---------- Wallpaper ----------
 
             // ---------- Lock Screen ----------
             property JsonObject lock: JsonObject {
@@ -130,6 +147,7 @@ Singleton {
                 // Not while a program keeps the screen awake
                 property bool waitForVideos: true
             }
+            // ---------- Lock Screen ----------
 
             // ---------- Night Light ----------
             property JsonObject battery: JsonObject {
@@ -148,12 +166,14 @@ Singleton {
                 property int forced: -1
                 property bool forcedInTimes: false
             }
+            // ---------- Night Light ----------
 
             // ---------- Sounds ----------
             property JsonObject sounds: JsonObject {
                 // Volume from 0 to 100 per sound, 60 if not set
                 property var volumes: ({})
             }
+            // ---------- Sounds ----------
 
             // ---------- Weather ----------
             property JsonObject weather: JsonObject {
@@ -161,6 +181,9 @@ Singleton {
                 // public IP address. One value, so it is always saved as a whole.
                 property var place: null
             }
+            // ---------- Weather ----------
         }
+        // ---------- Adapter ----------
     }
+    // ---------- File ----------
 }

@@ -3,13 +3,16 @@
 // packages and their details. Installing and removing runs in a terminal of its
 // own, which asks for the password and survives a reload of the shell.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: store
 
     // mode is "repo", "aur" or "remove", which lists the installed packages
@@ -20,7 +23,9 @@ Singleton {
     property var errors: ({ repo: "", aur: "", remove: "" })
     property var marked: ({ repo: [], aur: [], remove: [] })
     property var terminal: ["kitty", "--title", "Packages", "-e"]
+    // ---------- Properties ----------
 
+    // ---------- List and Set Error ----------
     function list(mode) {
         return mode === "repo" ? repo : mode === "aur" ? aur : installed;
     }
@@ -28,6 +33,7 @@ Singleton {
     function setError(mode, text) {
         errors = Object.assign({}, errors, { [mode]: text });
     }
+    // ---------- List and Set Error ----------
 
     // ---------- Lists ----------
     // Kept from the last time while they are read again.
@@ -85,6 +91,7 @@ Singleton {
             store.prune();
         }
     }
+    // ---------- Lists ----------
 
     // ---------- Marks ----------
     function toggle(mode, name) {
@@ -106,6 +113,7 @@ Singleton {
         if (Object.keys(next).some(mode => next[mode].length !== marked[mode].length))
             marked = next;
     }
+    // ---------- Marks ----------
 
     // ---------- Details ----------
     property string details
@@ -138,6 +146,7 @@ Singleton {
                     || "No information";
         }
     }
+    // ---------- Details ----------
 
     // ---------- Removal Preview ----------
     // Everything that would be removed, including dependencies nothing else
@@ -171,6 +180,7 @@ Singleton {
                 + (reasons.length > 2 ? "; and " + (reasons.length - 2) + " more" : "");
         }
     }
+    // ---------- Removal Preview ----------
 
     // ---------- Running ----------
     function run(mode) {
@@ -184,4 +194,5 @@ Singleton {
             + 'printf "Press Enter to close "; read -r _';
         Quickshell.execDetached([...terminal, "sh", "-c", script, "sh", ...names]);
     }
+    // ---------- Running ----------
 }

@@ -2,6 +2,7 @@
 // Live usage (SystemStats), monitors, and system information
 // from fastfetch. Serial numbers, IP addresses and the like are not shown.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -9,14 +10,17 @@ import Quickshell.Io
 import qs
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 12
 
     // [{ title, rows: [{ label, value, fraction? }] }]
     property var groups: []
     property string message: "Loading system information …"
+    // ---------- Properties ----------
 
     // ---------- Formatting ----------
     function formatUptime(milliseconds) {
@@ -44,6 +48,7 @@ Column {
             temperature >= 0 ? Math.round(temperature) + " °C" : ""
         ].filter(part => part !== "").join(" · ");
     }
+    // ---------- Formatting ----------
 
     // ---------- Prepare fastfetch Data ----------
     function buildGroups(modules) {
@@ -96,6 +101,7 @@ Column {
             { icon: "\udb80\udeca", title: "Storage", rows: storage }
         ].filter(group => group.rows.length > 0);
     }
+    // ---------- Prepare fastfetch Data ----------
 
     // ---------- Run fastfetch ----------
     Process {
@@ -126,6 +132,7 @@ Column {
         repeat: true
         onTriggered: fetcher.running = true
     }
+    // ---------- Run fastfetch ----------
 
     // ---------- Usage ----------
     SystemStats {
@@ -169,6 +176,7 @@ Column {
             fraction: usage.fraction
         }
     }
+    // ---------- Usage ----------
 
     // ---------- Monitors ----------
     SettingsCard {
@@ -190,6 +198,7 @@ Column {
             }
         }
     }
+    // ---------- Monitors ----------
 
     // ---------- Message without Data ----------
     Text {
@@ -200,6 +209,7 @@ Column {
         font.family: Theme.fontMono
         font.pixelSize: Theme.fontSizeNormal
     }
+    // ---------- Message without Data ----------
 
     // ---------- Cards ----------
     Repeater {
@@ -224,4 +234,5 @@ Column {
             }
         }
     }
+    // ---------- Cards ----------
 }

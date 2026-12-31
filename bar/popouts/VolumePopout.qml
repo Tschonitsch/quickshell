@@ -1,12 +1,15 @@
 // VolumePopout.qml
 // Output device with a volume slider.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar.popouts
 import qs.settings.controls
+// ---------- Imports ----------
 
 PopoutPage {
+    // ---------- Properties ----------
     id: page
     property var sink: null
     readonly property bool muted: sink?.audio?.muted ?? false
@@ -15,18 +18,24 @@ PopoutPage {
     title: "Volume"
     icon: muted ? "\udb81\udf5f" : "\uf028"
     keepOpen: moving.running
+    // ---------- Properties ----------
 
+    // ---------- Moving ----------
     // The mouse may leave the panel while the slider is dragged.
     Timer {
         id: moving
         interval: 600
     }
+    // ---------- Moving ----------
 
+    // ---------- Popout Row: Output ----------
     PopoutRow {
         label: "Output"
         value: page.sink?.description || page.sink?.name || "None"
     }
+    // ---------- Popout Row: Output ----------
 
+    // ---------- Settings Slider ----------
     SettingsSlider {
         implicitHeight: 32
         value: Math.min(100, page.percent)
@@ -46,11 +55,15 @@ PopoutPage {
             font.family: Theme.fontIcon
             font.pixelSize: 16
         }
+        // ---------- Icon ----------
     }
+    // ---------- Settings Slider ----------
 
+    // ---------- Mute Button ----------
     SettingsButton {
         text: page.muted ? "Unmute" : "Mute"
         enabled: page.sink?.audio ? true : false
         onClicked: page.sink.audio.muted = !page.muted
     }
+    // ---------- Mute Button ----------
 }

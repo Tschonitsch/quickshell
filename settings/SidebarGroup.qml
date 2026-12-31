@@ -2,10 +2,13 @@
 // Small heading above the pages of a category in the sidebar. A click folds
 // them in, then it shows whether the open page is among them.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: group
     property string title
     property bool expanded: true
@@ -15,7 +18,9 @@ Item {
         : mouse.containsMouse ? Theme.text : Theme.textMuted
 
     height: 32
+    // ---------- Properties ----------
 
+    // ---------- Group Title ----------
     Text {
         anchors {
             left: parent.left
@@ -30,6 +35,7 @@ Item {
         font.weight: Font.Bold
         font.letterSpacing: 1
     }
+    // ---------- Group Title ----------
 
     // ---------- Arrow ----------
     Text {
@@ -61,4 +67,5 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: group.clicked()
     }
+    // ---------- Arrow ----------
 }

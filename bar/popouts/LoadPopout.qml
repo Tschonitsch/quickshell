@@ -2,14 +2,17 @@
 // Details about the load of processor, graphics card or memory: the last
 // minute, its values and the programs that need the most.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar
 import qs.bar.popouts
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 PopoutPage {
+    // ---------- Properties ----------
     id: page
     property var load: null             // SystemLoad
     property string kind
@@ -18,6 +21,7 @@ PopoutPage {
     readonly property bool hasProcesses: kind !== "gpu"
 
     title: ({ cpu: "Processor", gpu: "Graphics card", memory: "Memory" })[kind] ?? ""
+    // ---------- Properties ----------
 
     // ---------- Formatting ----------
     function percent(fraction) {
@@ -33,6 +37,7 @@ PopoutPage {
         const unit = 1024 ** 3;
         return total > 0 ? (used / unit).toFixed(1) + " of " + (total / unit).toFixed(1) + " GiB" : "";
     }
+    // ---------- Formatting ----------
 
     // ---------- Last Minute ----------
     SettingsGraph {
@@ -41,6 +46,7 @@ PopoutPage {
         spacing: 3
         values: page.load?.history[page.kind] ?? []
     }
+    // ---------- Last Minute ----------
 
     // ---------- Values ----------
     PopoutRow {
@@ -69,6 +75,7 @@ PopoutPage {
         label: "Video memory"
         value: page.stats && page.kind === "gpu" ? page.amount(page.stats.vramUsed, page.stats.vramTotal) : ""
     }
+    // ---------- Values ----------
 
     // ---------- Programs ----------
     Loader {
@@ -115,4 +122,5 @@ PopoutPage {
             }
         }
     }
+    // ---------- Programs ----------
 }

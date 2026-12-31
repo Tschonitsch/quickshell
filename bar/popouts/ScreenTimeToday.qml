@@ -3,6 +3,7 @@
 // today with one bar that has a part per program, below it a list of the
 // programs. A click on one shows its window.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
@@ -10,18 +11,26 @@ import qs.bar
 import qs.bar.popouts
 import qs.launcher
 import qs.settings.controls
+// ---------- Imports ----------
 
 ScreenTimeView {
+    // ---------- Properties ----------
     id: page
     property int pointed: -1            // row below the mouse
+    // ---------- Properties ----------
 
     // ---------- Today ----------
     DashboardCard {
+        // ---------- Properties ----------
         id: today
         width: parent.width
         height: 118
+        // ---------- Properties ----------
+        // ---------- On Clicked ----------
         onClicked: page.settingsRequested()
+        // ---------- On Clicked ----------
 
+        // ---------- Used ----------
         SettingsText {
             id: used
             text: page.duration(page.total)
@@ -29,7 +38,9 @@ ScreenTimeView {
             font.pixelSize: 30
             font.weight: Font.Bold
         }
+        // ---------- Used ----------
 
+        // ---------- Settings Text: used today ----------
         SettingsText {
             anchors {
                 left: used.right
@@ -39,7 +50,9 @@ ScreenTimeView {
             text: "used today"
             color: Theme.textMuted
         }
+        // ---------- Settings Text: used today ----------
 
+        // ---------- Computer On ----------
         SettingsText {
             anchors {
                 top: used.bottom
@@ -54,7 +67,9 @@ ScreenTimeView {
                 + " · uptime " + page.longDuration(ScreenTime.uptime)
             color: Theme.textMuted
         }
+        // ---------- Computer On ----------
 
+        // ---------- Split ----------
         Row {
             id: split
             anchors.bottom: parent.bottom
@@ -88,10 +103,13 @@ ScreenTimeView {
                 }
             }
         }
+        // ---------- Split ----------
     }
+    // ---------- Today ----------
 
     // ---------- Programs ----------
     Rectangle {
+        // ---------- Properties ----------
         anchors {
             top: today.bottom
             topMargin: page.spacing
@@ -102,25 +120,36 @@ ScreenTimeView {
             12 + Math.max(1, page.parts.length) * 66)
         radius: Theme.corner(20)
         color: Theme.surface
+        // ---------- Properties ----------
 
+        // ---------- Settings Text: Nothing used yet today ----------
         SettingsText {
             visible: page.parts.length === 0
             anchors.centerIn: parent
             text: "Nothing used yet today"
             color: Theme.textMuted
         }
+        // ---------- Settings Text: Nothing used yet today ----------
 
+        // ---------- Rows ----------
         Column {
+            // ---------- Properties ----------
             id: rows
             anchors {
                 fill: parent
                 margins: 6
             }
+            // ---------- Properties ----------
 
+            // ---------- Share Bar ----------
             Repeater {
+                // ---------- Properties ----------
                 model: page.parts.length
+                // ---------- Properties ----------
 
+                // ---------- Part ----------
                 Rectangle {
+                    // ---------- Properties ----------
                     id: row
                     required property int index
                     readonly property var entry: page.parts[index] ?? { id: "", name: "", seconds: 0 }
@@ -128,10 +157,13 @@ ScreenTimeView {
                     height: Math.min(66, rows.height / page.parts.length)
                     radius: Theme.corner(14)
                     color: mouse.containsMouse ? Theme.surfaceHi : "transparent"
+                    // ---------- Properties ----------
 
+                    // ---------- Color Fade ----------
                     Behavior on color {
                         ColorAnimation { duration: Theme.animMed }
                     }
+                    // ---------- Color Fade ----------
 
                     // ---------- Separator ----------
                     Rectangle {
@@ -141,6 +173,7 @@ ScreenTimeView {
                         height: 1
                         color: Theme.surfaceHi
                     }
+                    // ---------- Separator ----------
 
                     // ---------- Icon ----------
                     Item {
@@ -171,6 +204,7 @@ ScreenTimeView {
                             font.pixelSize: 18
                         }
                     }
+                    // ---------- Icon ----------
 
                     // ---------- Name ----------
                     SettingsText {
@@ -198,6 +232,7 @@ ScreenTimeView {
                         text: page.duration(row.entry.seconds)
                         font.weight: Font.Bold
                     }
+                    // ---------- Name ----------
 
                     // ---------- Share of the Longest ----------
                     Rectangle {
@@ -246,8 +281,13 @@ ScreenTimeView {
                                 page.pointed = -1;
                         }
                     }
+                    // ---------- Share of the Longest ----------
                 }
+                // ---------- Part ----------
             }
+            // ---------- Share Bar ----------
         }
+        // ---------- Rows ----------
     }
+    // ---------- Programs ----------
 }

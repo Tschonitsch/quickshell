@@ -3,16 +3,21 @@
 // time. While the shell records it also shows the time, a click then stops the
 // recording.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.hypr
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: indicator
     readonly property bool recording: ScreenCapture.recording
 
     implicitWidth: row.width
+    // ---------- Properties ----------
 
+    // ---------- Device Icons ----------
     Row {
         id: row
         height: parent.height
@@ -48,7 +53,9 @@ Item {
             text: "\uf04d"
         }
     }
+    // ---------- Device Icons ----------
 
+    // ---------- Mouse ----------
     MouseArea {
         id: mouse
         anchors.fill: parent
@@ -57,10 +64,13 @@ Item {
         cursorShape: indicator.recording ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: ScreenCapture.stop()
     }
+    // ---------- Mouse ----------
 
+    // ---------- Icon ----------
     component Icon: BarText {
         height: parent.height
         color: Theme.error
         font.pixelSize: Theme.fontSizeBar + 3
     }
+    // ---------- Icon ----------
 }

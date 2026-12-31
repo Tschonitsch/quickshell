@@ -1,6 +1,7 @@
 // BatteryPanel.qml
 // All batteries of the computer and of connected devices, e.g. the mouse.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -8,8 +9,10 @@ import Quickshell.Services.UPower
 import qs
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 14
 
@@ -18,6 +21,7 @@ Column {
         .filter(device => device.type !== UPowerDeviceType.LinePower && device.isPresent)
         .sort((a, b) => b.isLaptopBattery - a.isLaptopBattery || a.percentage - b.percentage)
     property var history: ({})          // by native path
+    // ---------- Properties ----------
 
     // ---------- History ----------
     Process {
@@ -41,6 +45,7 @@ Column {
         repeat: true
         onTriggered: reader.running = true
     }
+    // ---------- History ----------
 
     // ---------- Batteries ----------
     Repeater {
@@ -67,4 +72,5 @@ Column {
             color: Theme.textMuted
         }
     }
+    // ---------- Batteries ----------
 }

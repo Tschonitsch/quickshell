@@ -7,10 +7,12 @@ The process behind the bus name or one of its parents owns the window. MPD has
 none, there rmpc is shown or started. Exits with 1 when nothing was found.
 """
 
+# ---------- Imports ----------
 import json
 import subprocess
 import sys
 from pathlib import Path
+# ---------- Imports ----------
 
 
 # ---------- Processes ----------
@@ -41,6 +43,7 @@ def named(name):
         except OSError:
             continue
     return found
+# ---------- Processes ----------
 
 
 # ---------- Windows ----------
@@ -59,6 +62,7 @@ def find_window(windows, pids, title, entry):
     # A browser with several windows shows the title of the song in one of them.
     matches.sort(key=lambda window: (not (title and title in window["title"]), window["focusHistoryID"]))
     return matches[0] if matches else None
+# ---------- Windows ----------
 
 
 # ---------- Main ----------
@@ -76,7 +80,10 @@ def main():
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     else:
         sys.exit(1)
+# ---------- Main ----------
 
 
+# ---------- Start ----------
 if __name__ == "__main__":
     main()
+# ---------- Start ----------

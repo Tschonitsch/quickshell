@@ -1,14 +1,17 @@
 // ClockPanel.qml
 // Local time and a globe to turn, with the time in large capitals on it.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
 import qs.settings.panels
 import qs.config
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: panel
     readonly property var names: Qt.locale("en_US")
 
@@ -16,6 +19,7 @@ Item {
     title: "Clock"
 
     implicitHeight: 400
+    // ---------- Properties ----------
 
     // ---------- Capitals ----------
     readonly property var capitals: [
@@ -44,6 +48,7 @@ Item {
         { name: "Brasília", zone: "America/Sao_Paulo", lat: -15.8, lon: -47.9 },
         { name: "Buenos Aires", zone: "America/Argentina/Buenos_Aires", lat: -34.6, lon: -58.4 }
     ]
+    // ---------- Capitals ----------
 
     // ---------- Time Zones ----------
     // QML knows only the local zone, so the system tells the current offsets
@@ -97,6 +102,7 @@ Item {
             label: city.name + " " + time
         };
     })
+    // ---------- Time Zones ----------
 
     // ---------- Selection ----------
     property string selected: "Berlin"
@@ -106,6 +112,7 @@ Item {
         selected = name;
         globe.turnTo(city.lat, city.lon);
     }
+    // ---------- Selection ----------
 
     // ---------- Globe ----------
     Rectangle {
@@ -144,5 +151,7 @@ Item {
                 font.pixelSize: Theme.fontSizeSmall
             }
         }
+        // ---------- Local Time ----------
     }
+    // ---------- Globe ----------
 }

@@ -5,20 +5,24 @@
 //   tiles   two columns with several lines of each text
 //   groups  sorted into colors, links, paths and texts
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
 import qs.config
 import qs.quick
 import qs.settings.controls
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: card
     signal copied()
     readonly property int padding: 14
     readonly property string design: Config.notifications.clipboardDesign
     radius: Theme.corner(20)
     color: Theme.surface
+    // ---------- Properties ----------
 
     // ---------- Title ----------
     Item {
@@ -70,6 +74,7 @@ Rectangle {
         text: "Nothing copied yet"
         color: Theme.textMuted
     }
+    // ---------- Title ----------
 
     // ---------- Texts ----------
     Loader {
@@ -84,13 +89,19 @@ Rectangle {
         sourceComponent: card.design === "tiles" ? tiles
             : card.design === "groups" ? groups : focused
     }
+    // ---------- Texts ----------
 
     // ---------- Focus ----------
     Component {
+        // ---------- Properties ----------
         id: focused
+        // ---------- Properties ----------
 
+        // ---------- Newest ----------
         Item {
+            // ---------- Newest ----------
             ClipboardEntry {
+                // ---------- Properties ----------
                 id: newest
                 visible: value !== ""
                 value: ClipboardStore.entries[0] ?? ""
@@ -98,8 +109,12 @@ Rectangle {
                 height: 170
                 base: Theme.surfaceHi
                 cornerRemove: true
+                // ---------- Properties ----------
+                // ---------- On Copied ----------
                 onCopied: card.copied()
+                // ---------- On Copied ----------
 
+                // ---------- Newest Preview ----------
                 Rectangle {
                     x: 8
                     y: 12
@@ -108,7 +123,9 @@ Rectangle {
                     radius: 2
                     color: Theme.accent
                 }
+                // ---------- Newest Preview ----------
 
+                // ---------- Preview Text ----------
                 SettingsText {
                     anchors {
                         top: parent.top
@@ -125,7 +142,9 @@ Rectangle {
                     elide: Text.ElideRight
                     clip: true
                 }
+                // ---------- Preview Text ----------
 
+                // ---------- Color Sample ----------
                 Rectangle {
                     visible: newest.kind === "Color"
                     anchors {
@@ -138,7 +157,9 @@ Rectangle {
                     radius: Theme.corner(14)
                     color: visible ? newest.swatch : "transparent"
                 }
+                // ---------- Color Sample ----------
 
+                // ---------- Info ----------
                 SettingsText {
                     id: info
                     anchors {
@@ -152,9 +173,13 @@ Rectangle {
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSizeBadge
                 }
+                // ---------- Info ----------
             }
+            // ---------- Newest ----------
 
+            // ---------- View ----------
             ListView {
+                // ---------- Properties ----------
                 id: view
                 anchors {
                     top: newest.bottom
@@ -165,6 +190,8 @@ Rectangle {
                 }
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
+                // ---------- Properties ----------
+                // ---------- Scroll to Newest ----------
                 // A new copy is at the start, so show that.
                 Connections {
                     target: ClipboardStore
@@ -172,10 +199,14 @@ Rectangle {
                         Qt.callLater(view.positionViewAtBeginning);
                     }
                 }
+                // ---------- Scroll to Newest ----------
+                // ---------- Older ----------
                 model: ScriptModel {
                     values: ClipboardStore.entries.slice(1)
                 }
+                // ---------- Older ----------
 
+                // ---------- Older ----------
                 delegate: ClipboardEntry {
                     id: older
                     required property string modelData
@@ -223,36 +254,53 @@ Rectangle {
                         font.pixelSize: Theme.fontSizeSmall
                     }
                 }
+                // ---------- Older ----------
             }
+            // ---------- View ----------
         }
+        // ---------- Newest ----------
     }
+    // ---------- Focus ----------
 
     // ---------- Tiles ----------
     Component {
+        // ---------- Properties ----------
         id: tiles
+        // ---------- Properties ----------
 
+        // ---------- Tile Grid ----------
         GridView {
+            // ---------- Properties ----------
             id: grid
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             cellWidth: width / 2
             cellHeight: 120
+            // ---------- Properties ----------
+            // ---------- Store Changes ----------
             Connections {
                 target: ClipboardStore
                 function onCurrentChanged() {
                     Qt.callLater(grid.positionViewAtBeginning);
                 }
             }
+            // ---------- Store Changes ----------
+            // ---------- Cell ----------
             model: ScriptModel {
                 values: ClipboardStore.entries
             }
+            // ---------- Cell ----------
 
+            // ---------- Cell ----------
             delegate: Item {
+                // ---------- Properties ----------
                 id: cell
                 required property string modelData
                 width: GridView.view.cellWidth
                 height: GridView.view.cellHeight
+                // ---------- Properties ----------
 
+                // ---------- Tile ----------
                 ClipboardEntry {
                     id: tile
                     value: cell.modelData
@@ -314,35 +362,52 @@ Rectangle {
                         }
                     }
                 }
+                // ---------- Tile ----------
             }
+            // ---------- Cell ----------
         }
+        // ---------- Tile Grid ----------
     }
+    // ---------- Tiles ----------
 
     // ---------- Groups ----------
     Component {
+        // ---------- Properties ----------
         id: groups
+        // ---------- Properties ----------
 
+        // ---------- Flick ----------
         Flickable {
+            // ---------- Properties ----------
             id: flick
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             contentHeight: sections.height
+            // ---------- Properties ----------
+            // ---------- Store Changes ----------
             Connections {
                 target: ClipboardStore
                 function onCurrentChanged() {
                     flick.contentY = 0;
                 }
             }
+            // ---------- Store Changes ----------
 
+            // ---------- Of Kind ----------
             function ofKind(kind) {
                 return ClipboardStore.entries.filter(text => ClipboardStore.kind(text) === kind);
             }
+            // ---------- Of Kind ----------
 
+            // ---------- Sections ----------
             Column {
+                // ---------- Properties ----------
                 id: sections
                 width: parent.width
                 spacing: 12
+                // ---------- Properties ----------
 
+                // ---------- Color Palette ----------
                 // Colors as a palette
                 Column {
                     visible: colors.count > 0
@@ -405,15 +470,20 @@ Rectangle {
                         }
                     }
                 }
+                // ---------- Color Palette ----------
 
+                // ---------- Lists ----------
                 // Everything else as lists
                 Repeater {
+                    // ---------- Properties ----------
                     model: [
                         { kind: "Link", title: "Links" },
                         { kind: "Path", title: "Paths" },
                         { kind: "Text", title: "Texts" }
                     ]
+                    // ---------- Properties ----------
 
+                    // ---------- Section ----------
                     Column {
                         id: section
                         required property var modelData
@@ -468,8 +538,13 @@ Rectangle {
                             }
                         }
                     }
+                    // ---------- Section ----------
                 }
+                // ---------- Lists ----------
             }
+            // ---------- Sections ----------
         }
+        // ---------- Flick ----------
     }
+    // ---------- Groups ----------
 }

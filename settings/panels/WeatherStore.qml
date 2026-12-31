@@ -4,18 +4,23 @@
 // geojs.io. Requests are only made while the bar, which shows the temperature,
 // or a page with the weather is open.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import qs.config
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: store
+    // ---------- Properties ----------
 
     // ---------- Options ----------
     readonly property int maxAge: 15 * 60 * 1000
     readonly property int timeout: 10 * 1000
+    // ---------- Options ----------
 
     // ---------- State ----------
     readonly property bool automatic: !Config.weather.place?.name
@@ -44,6 +49,7 @@ Singleton {
         id: clock
         precision: SystemClock.Minutes
     }
+    // ---------- State ----------
 
     // ---------- Requests ----------
     function request(url, onDone, onError) {
@@ -95,6 +101,7 @@ Singleton {
             part[name] = week[name].slice(start, start + 24);
         return part;
     }
+    // ---------- Requests ----------
 
     // ---------- Weather ----------
     function refresh(force) {
@@ -154,6 +161,7 @@ Singleton {
                 latitude: latitude, longitude: longitude });
         }, () => fail("Your location could not be estimated, please choose a place"));
     }
+    // ---------- Weather ----------
 
     // ---------- Place ----------
     function search(text) {
@@ -198,6 +206,7 @@ Singleton {
         matches = [];
         searchError = "";
     }
+    // ---------- Place ----------
 
     // ---------- Icons and Names ----------
     // WMO weather codes, see open-meteo.com/en/docs
@@ -232,4 +241,5 @@ Singleton {
             : 0xf0592;                                              // hail
         return String.fromCodePoint(glyph);
     }
+    // ---------- Icons and Names ----------
 }

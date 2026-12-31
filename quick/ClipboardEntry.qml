@@ -2,12 +2,15 @@
 // One copied text in QuickClipboard. Gets lighter under the mouse,
 // a click copies it again, the x removes it. The content is set inside.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.quick
 import qs.settings.controls
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: entry
     required property string value
     property color base: "transparent"
@@ -15,6 +18,7 @@ Rectangle {
     property bool cornerRemove: false
     readonly property bool current: value === ClipboardStore.current
     signal copied()
+    // ---------- Properties ----------
 
     // ---------- What it is ----------
     readonly property string line: value.slice(0, 300).trim().replace(/\s+/g, " ")
@@ -38,6 +42,7 @@ Rectangle {
             entry.copied();
         }
     }
+    // ---------- What it is ----------
 
     // ---------- Remove ----------
     Rectangle {
@@ -70,4 +75,5 @@ Rectangle {
             onClicked: ClipboardStore.remove(entry.value)
         }
     }
+    // ---------- Remove ----------
 }

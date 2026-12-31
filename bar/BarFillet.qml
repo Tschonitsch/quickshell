@@ -2,18 +2,23 @@
 // Fills the corner between the bar and the side of the frame with a curve. The
 // thin line of both follows it.
 
+// ---------- Imports ----------
 import QtQuick
 import QtQuick.Shapes
 import qs
+// ---------- Imports ----------
 
 Shape {
+    // ---------- Properties ----------
     id: fillet
     property real size: Theme.frameRadius
     property bool onLeft: true
 
     preferredRendererType: Shape.CurveRenderer
     transform: Scale { xScale: fillet.onLeft ? 1 : -1 }
+    // ---------- Properties ----------
 
+    // ---------- Corner Shape ----------
     ShapePath {
         strokeWidth: -1
         fillColor: Theme.bg
@@ -31,6 +36,7 @@ Shape {
         }
         PathLine { x: -1; y: fillet.size }
     }
+    // ---------- Corner Shape ----------
 
     // ---------- Line ----------
     // Lies on the filled side of the curve
@@ -52,4 +58,5 @@ Shape {
             direction: PathArc.Counterclockwise
         }
     }
+    // ---------- Line ----------
 }

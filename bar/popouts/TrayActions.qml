@@ -2,27 +2,36 @@
 // Menu of a tray icon, as the program offers it. Submenus replace the content
 // and get a "Back" entry.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs.bar
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: menu
     required property var handle        // menu of the tray item
     property var path: [handle]         // opened menus, the last one is shown
     signal done()       // an entry was chosen
+    // ---------- Properties ----------
 
+    // ---------- Opener ----------
     QsMenuOpener {
         id: opener
         menu: menu.path[menu.path.length - 1] ?? null
     }
+    // ---------- Opener ----------
 
+    // ---------- Menu Entry ----------
     MenuEntry {
         visible: menu.path.length > 1
         label: "\uf104  Back"
         onClicked: menu.path = menu.path.slice(0, -1)
     }
+    // ---------- Menu Entry ----------
 
+    // ---------- Menu Rows ----------
     Repeater {
         model: opener.children
 
@@ -54,4 +63,5 @@ Column {
             }
         }
     }
+    // ---------- Menu Rows ----------
 }

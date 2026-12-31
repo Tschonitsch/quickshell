@@ -1,10 +1,13 @@
 // SidebarEntry.qml
 // One page in the sidebar of the settings window.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: entry
     property string title
     property string icon
@@ -16,10 +19,13 @@ Rectangle {
     height: 48
     radius: Theme.corner(height / 2)
     color: selected ? Theme.accent : "transparent"
+    // ---------- Properties ----------
 
+    // ---------- Color Fade ----------
     Behavior on color {
         ColorAnimation { duration: Theme.animMed }
     }
+    // ---------- Color Fade ----------
 
     // ---------- Icon and Title ----------
     Row {
@@ -72,4 +78,5 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onClicked: entry.clicked()
     }
+    // ---------- Icon and Title ----------
 }

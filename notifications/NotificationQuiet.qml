@@ -3,20 +3,25 @@
 // messages came. With "bell" it is a bell in a ring with one part per app
 // instead, the background while there are no notifications.
 
+// ---------- Imports ----------
 import QtQuick
 import QtQuick.Shapes
 import qs
 import qs.bar
 import qs.notifications
 import qs.settings.controls
+// ---------- Imports ----------
 
 Flickable {
+    // ---------- Properties ----------
     id: quiet
     property bool bell: false
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     contentHeight: column.height
+    // ---------- Properties ----------
 
+    // ---------- Parts ----------
     // The three with the most, everything else together
     readonly property var parts: {
         const all = NotificationStats.apps;
@@ -27,20 +32,27 @@ Flickable {
                 count: rest.reduce((sum, entry) => sum + entry.count, 0) });
         return first;
     }
+    // ---------- Parts ----------
 
+    // ---------- Ink ----------
     // Only colors of the theme, as for the screen time
     function ink(index) {
         const step = Theme.bg.hslLightness < 0.5 ? 0.16 : 0.12;
         return Qt.tint(Theme.accent, Qt.alpha(Theme.bg, index * step));
     }
+    // ---------- Ink ----------
 
+    // ---------- Column ----------
     Column {
+        // ---------- Properties ----------
         id: column
         width: parent.width
         spacing: 10
+        // ---------- Properties ----------
 
         // ---------- Bell ----------
         Item {
+            // ---------- Properties ----------
             id: ring
             visible: quiet.bell
             anchors.horizontalCenter: parent.horizontalCenter
@@ -50,6 +62,8 @@ Flickable {
             readonly property real radius: (width - thickness) / 2
             // Round ends reach over the end of a part, so that much is left free.
             readonly property real gap: quiet.parts.length > 1 ? thickness / radius * 180 / Math.PI + 5 : 0
+            // ---------- Properties ----------
+            // ---------- Angles ----------
             readonly property var angles: {
                 const free = 360 - quiet.parts.length * gap;
                 let start = -90 + gap / 2;
@@ -60,7 +74,9 @@ Flickable {
                     return found;
                 });
             }
+            // ---------- Angles ----------
 
+            // ---------- Center Area ----------
             Rectangle {
                 anchors.centerIn: parent
                 width: 180
@@ -68,7 +84,9 @@ Flickable {
                 radius: width / 2
                 color: Theme.surface
             }
+            // ---------- Center Area ----------
 
+            // ---------- Empty Ring ----------
             // Without messages today an empty ring
             Rectangle {
                 anchors.fill: parent
@@ -78,7 +96,9 @@ Flickable {
                 border.width: ring.thickness
                 border.color: Theme.surfaceHi
             }
+            // ---------- Empty Ring ----------
 
+            // ---------- Arc ----------
             Repeater {
                 model: ring.angles.length
 
@@ -105,7 +125,9 @@ Flickable {
                     }
                 }
             }
+            // ---------- Arc ----------
 
+            // ---------- Bell Icon ----------
             SettingsText {
                 anchors.centerIn: parent
                 text: "\uf0f3"
@@ -113,33 +135,47 @@ Flickable {
                 font.family: Theme.fontIcon
                 font.pixelSize: 80
             }
+            // ---------- Bell Icon ----------
         }
+        // ---------- Bell ----------
 
         // ---------- Apps ----------
         Rectangle {
+            // ---------- Properties ----------
             visible: !quiet.bell && quiet.parts.length > 0
             width: parent.width
             height: apps.height + 24
             radius: Theme.corner(20)
             color: Theme.surface
+            // ---------- Properties ----------
 
+            // ---------- Apps ----------
             Column {
+                // ---------- Properties ----------
                 id: apps
                 x: 14
                 y: 12
                 width: parent.width - 28
                 spacing: 10
+                // ---------- Properties ----------
 
+                // ---------- App ----------
                 Repeater {
+                    // ---------- Properties ----------
                     model: quiet.parts.length
+                    // ---------- Properties ----------
 
+                    // ---------- App ----------
                     Item {
+                        // ---------- Properties ----------
                         id: app
                         required property int index
                         readonly property var entry: quiet.parts[index] ?? { name: "", count: 0, icon: "" }
                         width: apps.width
                         height: 34
+                        // ---------- Properties ----------
 
+                        // ---------- Circle ----------
                         Rectangle {
                             id: circle
                             width: 34
@@ -164,7 +200,9 @@ Flickable {
                                 font.pixelSize: 15
                             }
                         }
+                        // ---------- Circle ----------
 
+                        // ---------- App Name ----------
                         SettingsText {
                             anchors {
                                 left: circle.right
@@ -176,7 +214,9 @@ Flickable {
                             text: app.entry.name
                             textFormat: Text.PlainText
                         }
+                        // ---------- App Name ----------
 
+                        // ---------- Share Bar ----------
                         // Share of the app with the most
                         Rectangle {
                             x: circle.width + 12
@@ -188,7 +228,9 @@ Flickable {
                             radius: Theme.corner(3)
                             color: quiet.ink(app.index)
                         }
+                        // ---------- Share Bar ----------
 
+                        // ---------- Count ----------
                         SettingsText {
                             id: count
                             anchors {
@@ -198,10 +240,15 @@ Flickable {
                             text: app.entry.count
                             color: Theme.textMuted
                         }
+                        // ---------- Count ----------
                     }
+                    // ---------- App ----------
                 }
+                // ---------- App ----------
             }
+            // ---------- Apps ----------
         }
+        // ---------- Apps ----------
 
         // ---------- Over the Day ----------
         Rectangle {
@@ -261,5 +308,7 @@ Flickable {
                 }
             }
         }
+        // ---------- Over the Day ----------
     }
+    // ---------- Column ----------
 }

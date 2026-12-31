@@ -2,12 +2,16 @@
 // Button with the current Matugen scheme. A click opens the list of all schemes
 // below it.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.settings.controls
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: picker
+    // ---------- Properties ----------
 
     // ---------- Interface ----------
     property var schemes: []
@@ -23,6 +27,7 @@ Item {
 
     width: button.width
     height: button.height
+    // ---------- Interface ----------
 
     // ---------- Button ----------
     SettingsButton {
@@ -31,6 +36,7 @@ Item {
         selected: picker.open
         onClicked: picker.open = !picker.open
     }
+    // ---------- Button ----------
 
     // ---------- List ----------
     Rectangle {
@@ -72,4 +78,5 @@ Item {
             }
         }
     }
+    // ---------- List ----------
 }

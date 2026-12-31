@@ -2,13 +2,17 @@
 // Line with a text on the left and buttons on the right. Actions that can do
 // harm are asked for first with ask(), the buttons are replaced meanwhile.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: bar
     property string text
     default property alias buttons: actions.data
+    // ---------- Properties ----------
 
     // ---------- Confirmation ----------
     property string question
@@ -28,6 +32,7 @@ Item {
 
     width: parent ? parent.width : implicitWidth
     height: 36
+    // ---------- Confirmation ----------
 
     // ---------- Text ----------
     SettingsText {
@@ -44,6 +49,7 @@ Item {
         color: bar.asking ? Theme.error : Theme.textDim
         font.pixelSize: Theme.fontSizeSmall
     }
+    // ---------- Text ----------
 
     // ---------- Buttons ----------
     Row {
@@ -80,4 +86,5 @@ Item {
             }
         }
     }
+    // ---------- Buttons ----------
 }

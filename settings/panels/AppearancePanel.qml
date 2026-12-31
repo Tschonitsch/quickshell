@@ -2,15 +2,19 @@
 // Settings for the look of the desktop. Add further ones as another
 // SettingsRow, or as a new SettingsCard for a new topic.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.config
 import qs.hypr
 import qs.settings.controls
 import qs.wallpaper
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     spacing: 12
+    // ---------- Properties ----------
 
     // ---------- Colors ----------
     SettingsCard {
@@ -54,12 +58,16 @@ Column {
             }
         }
     }
+    // ---------- Colors ----------
 
     // ---------- Top Bar ----------
     SettingsCard {
+        // ---------- Properties ----------
         title: "Top Bar"
         icon: "\udb85\udd13"
+        // ---------- Properties ----------
 
+        // ---------- Settings Row: Rings ----------
         SettingsRow {
             icon: "\udb82\udea2"
             label: "Rings"
@@ -70,7 +78,9 @@ Column {
                 onToggled: Config.bar.rings = !Config.bar.rings
             }
         }
+        // ---------- Settings Row: Rings ----------
 
+        // ---------- Settings Row: Numbers ----------
         SettingsRow {
             icon: "\udb80\udfa0"
             label: "Numbers"
@@ -81,7 +91,9 @@ Column {
                 onToggled: Config.bar.numbers = !Config.bar.numbers
             }
         }
+        // ---------- Settings Row: Numbers ----------
 
+        // ---------- Settings Row: Windows of all monitors ----------
         SettingsRow {
             icon: "\udb80\udf79"
             label: "Windows of all monitors"
@@ -92,13 +104,17 @@ Column {
                 onToggled: Config.bar.allWindows = !Config.bar.allWindows
             }
         }
+        // ---------- Settings Row: Windows of all monitors ----------
 
+        // ---------- Settings Row: Menu animation ----------
         SettingsRow {
             icon: "\udb81\udc0a"
             label: "Menu animation"
             description: "How the panels of the bar, the side menus and the launcher open."
         }
+        // ---------- Settings Row: Menu animation ----------
 
+        // ---------- Animation Choices ----------
         Flow {
             width: parent.width
             spacing: 6
@@ -122,7 +138,9 @@ Column {
                 }
             }
         }
+        // ---------- Animation Choices ----------
 
+        // ---------- Settings Row: Animation speed ----------
         SettingsRow {
             icon: "\udb81\udcc5"
             label: "Animation speed"
@@ -135,7 +153,9 @@ Column {
                 onSelected: value => Config.bar.animationSpeed = value
             }
         }
+        // ---------- Settings Row: Animation speed ----------
     }
+    // ---------- Top Bar ----------
 
     // ---------- Clock ----------
     SettingsCard {
@@ -154,6 +174,7 @@ Column {
             }
         }
     }
+    // ---------- Clock ----------
 
     // ---------- Game Mode ----------
     SettingsCard {
@@ -173,6 +194,7 @@ Column {
             }
         }
     }
+    // ---------- Game Mode ----------
 
     // ---------- Text ----------
     SettingsCard {
@@ -228,6 +250,7 @@ Column {
             color: Theme.textMuted
         }
     }
+    // ---------- Text ----------
 
     // ---------- Shapes ----------
     SettingsCard {
@@ -251,4 +274,5 @@ Column {
             }
         }
     }
+    // ---------- Shapes ----------
 }

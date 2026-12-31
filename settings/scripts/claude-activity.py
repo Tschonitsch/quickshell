@@ -6,11 +6,13 @@ JSON: {"days": [{"date", "requests", "input", "cached", "output"}, ...],
 "models": {name: output}}, for the last seven days, oldest first.
 """
 
+# ---------- Imports ----------
 import json
 import os
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
+# ---------- Imports ----------
 
 DAYS = 7
 
@@ -43,6 +45,7 @@ for path in root.rglob("*.jsonl"):
                     continue
     except OSError:
         continue
+# ---------- Collect ----------
 
 # ---------- Sum Up ----------
 models = {}
@@ -58,3 +61,4 @@ for date, model, usage in requests.values():
     models[model] = models.get(model, 0) + output
 
 print(json.dumps({"days": [{"date": date, **day} for date, day in days.items()], "models": models}))
+# ---------- Sum Up ----------

@@ -7,16 +7,20 @@ UPower records it by itself, also for mice and keyboards. Output:
                          "left": 172800 } }              seconds, 0 if unknown
 """
 
+# ---------- Imports ----------
 import json
 import subprocess
 import time
+# ---------- Imports ----------
 
+# ---------- Constants ----------
 SERVICE = "org.freedesktop.UPower"
 DAYS = 7
 SLOTS = 56                      # three hours each
 CHARGING = (1, 4)               # states of UPower: charging, fully charged
 MINIMUM_SPAN = 6 * 3600         # shorter times say nothing about the use
 MINIMUM_DROP = 3                # percent
+# ---------- Constants ----------
 
 
 # ---------- UPower ----------
@@ -38,6 +42,7 @@ def history(path):
     points = call(path, SERVICE + ".Device", "GetHistory",
                   "suu", "charge", str(DAYS * 86400), "1000")
     return sorted((moment, float(percent), state) for moment, percent, state in points if state != 0)
+# ---------- UPower ----------
 
 
 # ---------- Evaluation ----------
@@ -90,10 +95,13 @@ def main():
         except (subprocess.SubprocessError, KeyError, ValueError):
             continue            # e.g. disconnected in the meantime
     print(json.dumps(result))
+# ---------- Evaluation ----------
 
 
+# ---------- Start ----------
 if __name__ == "__main__":
     try:
         main()
     except (OSError, subprocess.SubprocessError, KeyError, ValueError):
         print("{}")
+# ---------- Start ----------

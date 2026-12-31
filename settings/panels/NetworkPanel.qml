@@ -1,17 +1,23 @@
 // NetworkPanel.qml
 // Connection status, Wi-Fi networks, live traffic, addresses and network devices.
 
+// ---------- Imports ----------
 import QtQuick
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 12
+    // ---------- Properties ----------
 
+    // ---------- Network ----------
     NetworkStats {
         id: network
     }
+    // ---------- Network ----------
 
     // ---------- Formatting ----------
     function formatSpeed(megabits) {
@@ -25,6 +31,7 @@ Column {
             return "Wi-Fi";
         return entry.virtual ? "Virtual" : "Ethernet";
     }
+    // ---------- Formatting ----------
 
     // ---------- Connection ----------
     SettingsCard {
@@ -74,9 +81,11 @@ Column {
             value: network.vpn ? "Active (" + network.vpn.name + ")" : "Not active"
         }
     }
+    // ---------- Connection ----------
 
     // ---------- Wi-Fi ----------
     WifiCard {}
+    // ---------- Wi-Fi ----------
 
     // ---------- Traffic ----------
     SettingsCard {
@@ -116,6 +125,7 @@ Column {
                 + Format.bytes(network.uploadTotal) + " sent"
         }
     }
+    // ---------- Traffic ----------
 
     // ---------- Addresses ----------
     SettingsCard {
@@ -158,6 +168,7 @@ Column {
             value: network.active?.mac ?? ""
         }
     }
+    // ---------- Addresses ----------
 
     // ---------- Devices ----------
     SettingsCard {
@@ -176,4 +187,5 @@ Column {
             }
         }
     }
+    // ---------- Devices ----------
 }

@@ -3,17 +3,22 @@
 // where it belongs: the others make room, and the order is saved as priorities
 // when it is let go.
 
+// ---------- Imports ----------
 import QtQuick
 import qs.calendar
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: list
     readonly property int open: Calcurse.todos.filter(todo => !todo.done).length
     property int from: -1               // dragged row, -1 for none
     property int to: -1                 // where it would land
     property real start: 0              // pointer when it was grabbed
     property real offset: 0             // how far it has been dragged
+    // ---------- Properties ----------
 
+    // ---------- Functions ----------
     function release() {
         from = -1;
         to = -1;
@@ -52,7 +57,9 @@ Column {
         notes.splice(target, 0, ...notes.splice(source, 1));
         Calcurse.reorder(notes);
     }
+    // ---------- Functions ----------
 
+    // ---------- Rows ----------
     Repeater {
         id: rows
         model: Calcurse.todos
@@ -106,4 +113,5 @@ Column {
             onRemoved: Calcurse.remove(modelData.hash)
         }
     }
+    // ---------- Rows ----------
 }

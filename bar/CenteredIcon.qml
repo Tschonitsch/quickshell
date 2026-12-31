@@ -4,13 +4,18 @@
 // that of the text. Measured much larger, because the result is rounded to whole
 // pixels.
 
+// ---------- Imports ----------
 import QtQuick
+// ---------- Imports ----------
 
 BarText {
+    // ---------- Properties ----------
     id: glyph
     readonly property rect ink: shape.tightBoundingRect
     x: (parent?.width ?? 0) / 2 - (ink.x + ink.width / 2) / shape.factor
+    // ---------- Properties ----------
 
+    // ---------- Icon Shape ----------
     TextMetrics {
         id: shape
         readonly property int factor: 20
@@ -18,4 +23,5 @@ BarText {
         font.pixelSize: glyph.font.pixelSize * factor
         text: glyph.text
     }
+    // ---------- Icon Shape ----------
 }

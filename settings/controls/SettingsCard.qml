@@ -1,10 +1,13 @@
 // SettingsCard.qml
 // Rounded card with a title. Children are stacked below each other.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: card
     property string title
     property string icon                 // optional, before the title
@@ -14,6 +17,7 @@ Rectangle {
     implicitHeight: rows.y + rows.implicitHeight + 16
     radius: Theme.corner(24)
     color: Theme.surface
+    // ---------- Properties ----------
 
     // ---------- Highlight ----------
     // Briefly outlines the card, used when jumping to it from a tab.
@@ -40,6 +44,7 @@ Rectangle {
             easing.type: Easing.InCubic
         }
     }
+    // ---------- Highlight ----------
 
     // ---------- Title ----------
     Text {
@@ -52,6 +57,7 @@ Rectangle {
         font.pixelSize: Theme.fontSizeNormal
         font.weight: Font.Bold
     }
+    // ---------- Title ----------
 
     // ---------- Rows ----------
     Column {
@@ -61,4 +67,5 @@ Rectangle {
         width: card.width - 40
         spacing: 10
     }
+    // ---------- Rows ----------
 }

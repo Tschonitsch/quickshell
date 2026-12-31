@@ -3,17 +3,21 @@
 // running Hyprland itself, so the list is always what really works. Read once
 // when it is created.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: store
     property var binds: []          // see parse()
     property string error: ""
     // Plain lines "hl.bind(...)" of the config. They tell which shortcuts belong
     // to Quickshell and name those without a description.
     property var sources: []
+    // ---------- Properties ----------
 
     // ---------- Keys Inside of Quickshell ----------
     // Handled by the windows themselves, so they cannot be read from anywhere.
@@ -47,6 +51,7 @@ Scope {
             { text: "Close", keys: ["Esc"] }
         ] }
     ]
+    // ---------- Keys Inside of Quickshell ----------
 
     // ---------- Groups ----------
     readonly property var groups: ["Apps", "Focus", "Windows", "Resize", "Workspaces", "Audio", "Other"]
@@ -60,6 +65,7 @@ Scope {
         const names = { exec_cmd: "Apps", focus: "Focus", resize: "Resize" };
         return names[action] ?? (action !== "" ? "Windows" : "Other");
     }
+    // ---------- Groups ----------
 
     // ---------- Key Names ----------
     readonly property var modifiers: [[64, "Super"], [128, "AltGr"], [4, "Ctrl"], [8, "Alt"], [1, "Shift"]]
@@ -74,6 +80,7 @@ Scope {
         return [...modifiers.filter(entry => bind.modmask & entry[0]).map(entry => entry[1]),
             keyNames[key] ?? (key.length === 1 ? key.toUpperCase() : key)];
     }
+    // ---------- Key Names ----------
 
     // ---------- Descriptions ----------
     // "SUPER + SHIFT + s" as in keysOf(), to compare both.
@@ -97,6 +104,7 @@ Scope {
         return bind.description !== "" && sources.some(line =>
             /qs ipc call|scripts\/dnd\.sh/.test(line) && line.includes('"' + bind.description + '"'));
     }
+    // ---------- Descriptions ----------
 
     // ---------- Search ----------
     // Other names of keys, also the German ones
@@ -127,6 +135,7 @@ Scope {
     function inSeries(name, digit) {
         return /^\d – \d$/.test(name) && /^\d$/.test(digit);
     }
+    // ---------- Search ----------
 
     // ---------- List ----------
     // The ten shortcuts for workspace 1 to 10 become one line.
@@ -157,6 +166,7 @@ Scope {
         }
         return result;
     }
+    // ---------- List ----------
 
     // ---------- Reading ----------
     Process {
@@ -185,4 +195,5 @@ Scope {
             }
         }
     }
+    // ---------- Reading ----------
 }

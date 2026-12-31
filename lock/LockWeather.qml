@@ -1,24 +1,30 @@
 // LockWeather.qml
 // Weather now and in the next hours.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.lock
 import qs.settings.controls
 import qs.settings.panels
 import qs.config
+// ---------- Imports ----------
 
 LockTile {
+    // ---------- Properties ----------
     id: tile
     readonly property var weather: WeatherStore.weather
     implicitHeight: 210
+    // ---------- Properties ----------
 
+    // ---------- Without Data ----------
     SettingsText {
         visible: tile.weather === null
         anchors.centerIn: parent
         text: WeatherStore.error ? "No weather" : "Loading weather"
         color: Theme.textMuted
     }
+    // ---------- Without Data ----------
 
     // ---------- Now ----------
     Row {
@@ -51,6 +57,7 @@ LockTile {
             }
         }
     }
+    // ---------- Now ----------
 
     // ---------- Next Hours ----------
     Row {
@@ -93,4 +100,5 @@ LockTile {
             }
         }
     }
+    // ---------- Next Hours ----------
 }

@@ -1,6 +1,7 @@
 // BatteryPopout.qml
 // State, charge, power and health of a laptop battery.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Services.UPower
 import qs
@@ -9,18 +10,24 @@ import qs.bar.popouts
 import qs.quick
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 PopoutPage {
+    // ---------- Properties ----------
     id: page
     property var battery: null
     readonly property bool draining: PowerPlans.demo || UPower.onBattery
+    // ---------- Properties ----------
+    // ---------- On Completed ----------
     Component.onCompleted: PowerPlans.refresh()
+    // ---------- On Completed ----------
 
     // ---------- Values from UPower ----------
     readonly property real seconds: page.draining
         ? battery?.timeToEmpty ?? 0 : battery?.timeToFull ?? 0
     readonly property real power: Math.abs(battery?.changeRate ?? 0)
     readonly property real capacity: battery?.energyCapacity ?? 0
+    // ---------- Values from UPower ----------
 
     // ---------- Condition ----------
     // The name differs between laptops (BAT0, BAT1, CMB0 …). The display device
@@ -31,6 +38,7 @@ PopoutPage {
     }
 
     title: PowerPlans.demo ? "Battery (demo)" : "Battery"
+    // ---------- Condition ----------
 
     // ---------- Power Plan ----------
     BarText {
@@ -65,6 +73,7 @@ PopoutPage {
         text: "Needs power-profiles-daemon"
         color: Theme.textMuted
     }
+    // ---------- Power Plan ----------
 
     // ---------- Charge ----------
     PopoutRow {
@@ -84,6 +93,7 @@ PopoutPage {
         label: page.draining ? "Remaining" : "Full in"
         value: page.seconds > 0 ? BatteryInfo.duration(page.seconds) : ""
     }
+    // ---------- Charge ----------
 
     // ---------- Power ----------
     PopoutRow {
@@ -98,6 +108,7 @@ PopoutPage {
         value: page.capacity > 0
             ? (page.battery?.energy ?? 0).toFixed(1) + " / " + page.capacity.toFixed(1) + " Wh" : ""
     }
+    // ---------- Power ----------
 
     // ---------- Condition ----------
     PopoutRow {
@@ -117,4 +128,5 @@ PopoutPage {
         label: "Charge limit"
         value: condition.chargeLimit > 0 && condition.chargeLimit < 100 ? condition.chargeLimit + "%" : ""
     }
+    // ---------- Condition ----------
 }

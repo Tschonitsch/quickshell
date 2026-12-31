@@ -11,6 +11,7 @@ lrclib.net, a free database without an account. Only title, artist, album and
 length are sent there. Its answers are kept in ~/.cache/quickshell/lyrics.
 """
 
+# ---------- Imports ----------
 import hashlib
 import json
 import os
@@ -22,10 +23,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+# ---------- Imports ----------
 
+# ---------- Constants ----------
 API = "https://lrclib.net/api/"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "quickshell/lyrics"
 RETRY_AFTER = 7 * 24 * 3600     # songs without lyrics are asked for again later
+# ---------- Constants ----------
 
 
 # ---------- LRC Format ----------
@@ -53,6 +57,7 @@ def parse_lrc(text):
 def result(text, source):
     synced = parse_lrc(text)
     return {"source": source, "synced": synced, "plain": "" if synced else text.strip()}
+# ---------- LRC Format ----------
 
 
 # ---------- Local Files ----------
@@ -107,6 +112,7 @@ def from_mpd():
         return None
     song = directory / name
     return from_file(song) or from_tags(song)
+# ---------- Local Files ----------
 
 
 # ---------- lrclib.net ----------
@@ -154,6 +160,7 @@ def from_internet(song):
     CACHE.mkdir(parents=True, exist_ok=True)
     file.write_text(json.dumps({"found": found}))
     return found
+# ---------- lrclib.net ----------
 
 
 # ---------- Main ----------
@@ -167,7 +174,10 @@ def main():
         except (OSError, ValueError):
             error = "lrclib.net cannot be reached"
     print(json.dumps(answer or {"source": "", "synced": [], "plain": "", "error": error}))
+# ---------- Main ----------
 
 
+# ---------- Start ----------
 if __name__ == "__main__":
     main()
+# ---------- Start ----------

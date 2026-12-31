@@ -5,14 +5,17 @@
 //
 //   qs ipc call quick toggle | open | close
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.brightness
 import qs.frame
 import qs.quick
+// ---------- Imports ----------
 
 EdgeMenu {
+    // ---------- Properties ----------
     id: root
     signal settingsRequested()
     signal pageRequested(string page)     // title of a settings page
@@ -25,7 +28,9 @@ EdgeMenu {
     edge: "left"
     belowBar: true
     layer: WlrLayer.Top
+    // ---------- Properties ----------
 
+    // ---------- Content ----------
     content: Component {
         QuickPanel {
             implicitHeight: root.panelHeight
@@ -45,6 +50,7 @@ EdgeMenu {
             }
         }
     }
+    // ---------- Content ----------
 
     // ---------- IPC ----------
     IpcHandler {
@@ -62,4 +68,5 @@ EdgeMenu {
             root.close();
         }
     }
+    // ---------- IPC ----------
 }

@@ -6,14 +6,17 @@
 // monitors.lua (see displays.py). A singleton, so the countdown goes on when the
 // settings window is closed.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: root
 
     property var monitors: []           // as Hyprland reports them
@@ -29,6 +32,7 @@ Singleton {
     readonly property bool overlapping: monitors.some(entry =>
         !draft[entry.name]?.disabled && overlaps(entry.name, draft[entry.name]))
     readonly property int activeCount: monitors.filter(entry => !draft[entry.name]?.disabled).length
+    // ---------- Properties ----------
 
     // ---------- Reading ----------
     function refresh() {
@@ -105,6 +109,7 @@ Singleton {
         interval: 400
         onTriggered: root.refresh()
     }
+    // ---------- Reading ----------
 
     // ---------- Geometry ----------
     // Size on the desktop, after rotation and scale
@@ -180,6 +185,7 @@ Singleton {
         }
         return scales;
     }
+    // ---------- Geometry ----------
 
     // ---------- Changing ----------
     function change(name, values) {
@@ -237,6 +243,7 @@ Singleton {
             disabled: values.disabled
         };
     }
+    // ---------- Changing ----------
 
     // ---------- Applying ----------
     function apply() {
@@ -277,6 +284,7 @@ Singleton {
                 root.secondsLeft--;
         }
     }
+    // ---------- Applying ----------
 
     // ---------- Commands ----------
     function run(action, values) {
@@ -299,4 +307,5 @@ Singleton {
         }
         onExited: later.restart()
     }
+    // ---------- Commands ----------
 }

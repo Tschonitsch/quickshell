@@ -2,13 +2,16 @@
 // The warnings of one battery, folded away at first: for each a percentage and
 // what happens then. BatteryGuard.qml carries them out.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar.popouts
 import qs.config
 import qs.settings.controls
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: card
     property string device              // "laptop" or the key of a connected one
     property bool open: false
@@ -18,7 +21,9 @@ Column {
 
     readonly property var rules: Config.battery.rules.filter(rule => rule.device === device)
     readonly property var active: rules.filter(rule => rule.enabled)
+    // ---------- Properties ----------
 
+    // ---------- Change and Add ----------
     // Saved as a whole, so every change writes a new list.
     function change(id, values) {
         Config.battery.rules = Config.battery.rules.map(rule => rule.id === id
@@ -29,12 +34,15 @@ Column {
         Config.battery.rules = [...Config.battery.rules, { id: Date.now(), enabled: false,
             device: device, below: 20, notify: true, profile: -1, brightness: -1, restore: true }];
     }
+    // ---------- Change and Add ----------
 
+    // ---------- Divider ----------
     Rectangle {
         width: parent.width
         height: 1
         color: Theme.surfaceHi
     }
+    // ---------- Divider ----------
 
     // ---------- Open and Close ----------
     SettingsRow {
@@ -57,22 +65,30 @@ Column {
 
     // A number as model, so the rows stay while a value changes.
     Repeater {
+        // ---------- Properties ----------
         model: card.open ? card.rules.length : 0
+        // ---------- Properties ----------
 
+        // ---------- Entry ----------
         Column {
+            // ---------- Properties ----------
             id: entry
             required property int index
             readonly property var rule: card.rules[index] ?? ({})
             width: parent.width
             spacing: 8
+            // ---------- Properties ----------
 
+            // ---------- Entry Divider ----------
             Rectangle {
                 visible: entry.index > 0
                 width: parent.width
                 height: 1
                 color: Theme.surfaceHi
             }
+            // ---------- Entry Divider ----------
 
+            // ---------- Settings Row: Warning ----------
             SettingsRow {
                 icon: "\udb80\udc9c"
                 label: "Warning"
@@ -93,7 +109,9 @@ Column {
                     }
                 }
             }
+            // ---------- Settings Row: Warning ----------
 
+            // ---------- Settings Row: Warn at ----------
             SettingsRow {
                 icon: "\udb80\udc83"
                 label: "Warn at"
@@ -107,7 +125,9 @@ Column {
                     onMoved: value => card.change(entry.rule.id, { below: value })
                 }
             }
+            // ---------- Settings Row: Warn at ----------
 
+            // ---------- Settings Row: Notification ----------
             SettingsRow {
                 icon: "\udb80\udf65"
                 label: "Notification"
@@ -117,7 +137,9 @@ Column {
                     onToggled: card.change(entry.rule.id, { notify: !checked })
                 }
             }
+            // ---------- Settings Row: Notification ----------
 
+            // ---------- Settings Row: Power profile ----------
             SettingsRow {
                 visible: PowerPlans.usable
                 icon: "\udb81\udcc5"
@@ -130,7 +152,9 @@ Column {
                     onSelected: value => card.change(entry.rule.id, { profile: value })
                 }
             }
+            // ---------- Settings Row: Power profile ----------
 
+            // ---------- Settings Row: Lower brightness ----------
             SettingsRow {
                 icon: "\udb80\udcdf"
                 label: "Lower brightness"
@@ -155,7 +179,9 @@ Column {
                     }
                 }
             }
+            // ---------- Settings Row: Lower brightness ----------
 
+            // ---------- Settings Row: Undo when charging ----------
             SettingsRow {
                 icon: "\udb80\udc84"
                 label: "Undo when charging"
@@ -166,7 +192,9 @@ Column {
                     onToggled: card.change(entry.rule.id, { restore: !checked })
                 }
             }
+            // ---------- Settings Row: Undo when charging ----------
         }
+        // ---------- Entry ----------
     }
 
     SettingsButton {
@@ -175,4 +203,5 @@ Column {
         text: "Add warning"
         onClicked: card.add()
     }
+    // ---------- Open and Close ----------
 }

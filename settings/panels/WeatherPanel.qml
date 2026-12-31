@@ -2,14 +2,17 @@
 // Weather of one place: now, every hour of the chosen day and the seven days to
 // choose from.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
 import qs.settings.controls
 import qs.settings.panels
 import qs.config
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     property string title       // for the search of the settings
     title: "Weather"
@@ -19,6 +22,7 @@ Column {
     readonly property var names: Qt.locale("en_US")
     property bool choosing: false
     property int day: 0                     // 0 is today
+    // ---------- Properties ----------
 
     // ---------- Formatting ----------
     function degrees(value) {
@@ -43,26 +47,35 @@ Column {
         triggeredOnStart: true
         onTriggered: WeatherStore.refresh(false)
     }
+    // ---------- Formatting ----------
 
     // ---------- Now and Hours ----------
     Rectangle {
+        // ---------- Properties ----------
         width: parent.width
         height: nowContent.height + 28
         radius: Theme.corner(24)
         color: Theme.surface
+        // ---------- Properties ----------
 
+        // ---------- Now Content ----------
         Column {
+            // ---------- Properties ----------
             id: nowContent
             x: 16
             y: 14
             width: parent.width - 32
             spacing: 10
+            // ---------- Properties ----------
 
             // ---------- Current Weather ----------
             Item {
+                // ---------- Properties ----------
                 width: parent.width
                 height: 48
+                // ---------- Properties ----------
 
+                // ---------- Now Icon ----------
                 SettingsText {
                     id: nowIcon
                     anchors.verticalCenter: parent.verticalCenter
@@ -73,7 +86,9 @@ Column {
                     font.family: Theme.fontIcon
                     font.pixelSize: 44
                 }
+                // ---------- Now Icon ----------
 
+                // ---------- Now Degrees ----------
                 SettingsText {
                     id: nowDegrees
                     anchors {
@@ -85,7 +100,9 @@ Column {
                     font.pixelSize: 36
                     font.weight: Font.Bold
                 }
+                // ---------- Now Degrees ----------
 
+                // ---------- Description and Temperature ----------
                 Column {
                     anchors {
                         left: nowDegrees.right
@@ -115,7 +132,9 @@ Column {
                         font.pixelSize: Theme.fontSizeSmall
                     }
                 }
+                // ---------- Description and Temperature ----------
 
+                // ---------- Place Buttons ----------
                 Row {
                     id: placeButtons
                     anchors {
@@ -144,14 +163,19 @@ Column {
                         }
                     }
                 }
+                // ---------- Place Buttons ----------
             }
+            // ---------- Current Weather ----------
 
             // ---------- Place Search ----------
             Column {
+                // ---------- Properties ----------
                 visible: panel.choosing
                 width: parent.width
                 spacing: 8
+                // ---------- Properties ----------
 
+                // ---------- Search Field ----------
                 Rectangle {
                     width: parent.width
                     height: 40
@@ -183,13 +207,17 @@ Column {
                         }
                     }
                 }
+                // ---------- Search Field ----------
 
+                // ---------- Search Error ----------
                 SettingsText {
                     visible: text !== ""
                     text: WeatherStore.searchError
                     color: Theme.textMuted
                 }
+                // ---------- Search Error ----------
 
+                // ---------- Matches ----------
                 Flow {
                     width: parent.width
                     spacing: 6
@@ -218,7 +246,9 @@ Column {
                         }
                     }
                 }
+                // ---------- Matches ----------
             }
+            // ---------- Place Search ----------
 
             // ---------- Error ----------
             SettingsText {
@@ -228,6 +258,7 @@ Column {
                 text: WeatherStore.error
                 color: Theme.error
             }
+            // ---------- Error ----------
 
             // ---------- Chosen Day ----------
             Item {
@@ -259,11 +290,15 @@ Column {
                 today: panel.weather?.daily.time.indexOf(WeatherStore.date) ?? 0
                 currentHour: WeatherStore.hour
             }
+            // ---------- Chosen Day ----------
         }
+        // ---------- Now Content ----------
     }
+    // ---------- Now and Hours ----------
 
     // ---------- Seven Days ----------
     Rectangle {
+        // ---------- Properties ----------
         id: days
         visible: panel.weather !== null
         width: parent.width
@@ -274,17 +309,26 @@ Column {
         // Range of the bars
         readonly property real coldest: panel.weather ? Math.min(...panel.weather.daily.temperature_2m_min) : 0
         readonly property real warmest: panel.weather ? Math.max(...panel.weather.daily.temperature_2m_max) : 1
+        // ---------- Properties ----------
 
+        // ---------- Day List ----------
         Column {
+            // ---------- Properties ----------
             id: dayList
             x: 10
             y: 10
             width: parent.width - 20
+            // ---------- Properties ----------
 
+            // ---------- Day Rows ----------
             Repeater {
+                // ---------- Properties ----------
                 model: panel.weather ? panel.weather.daily.time.length : 0
+                // ---------- Properties ----------
 
+                // ---------- Day Row ----------
                 Rectangle {
+                    // ---------- Properties ----------
                     id: row
                     required property int index
                     readonly property var daily: panel.weather.daily
@@ -296,7 +340,9 @@ Column {
                     height: 30
                     radius: Theme.corner(14)
                     color: chosen ? Theme.accent : dayMouse.containsMouse ? Theme.hovered(Theme.surface) : "transparent"
+                    // ---------- Properties ----------
 
+                    // ---------- Day Name ----------
                     SettingsText {
                         x: 12
                         anchors.verticalCenter: parent.verticalCenter
@@ -304,7 +350,9 @@ Column {
                         color: row.ink
                         font.weight: Font.DemiBold
                     }
+                    // ---------- Day Name ----------
 
+                    // ---------- Day Icon ----------
                     SettingsText {
                         x: 112
                         anchors.verticalCenter: parent.verticalCenter
@@ -313,7 +361,9 @@ Column {
                         font.family: Theme.fontIcon
                         font.pixelSize: 20
                     }
+                    // ---------- Day Icon ----------
 
+                    // ---------- Rain Chance ----------
                     SettingsText {
                         x: 144
                         anchors.verticalCenter: parent.verticalCenter
@@ -321,6 +371,7 @@ Column {
                         color: row.chosen ? row.ink : Theme.textMuted
                         font.pixelSize: Theme.fontSizeSmall
                     }
+                    // ---------- Rain Chance ----------
 
                     // ---------- Temperatures ----------
                     SettingsText {
@@ -370,8 +421,11 @@ Column {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: panel.day = row.index
                     }
+                    // ---------- Temperatures ----------
                 }
+                // ---------- Day Row ----------
             }
+            // ---------- Day Rows ----------
 
             // ---------- Source ----------
             SettingsText {
@@ -382,6 +436,9 @@ Column {
                 color: Theme.textMuted
                 font.pixelSize: 10
             }
+            // ---------- Source ----------
         }
+        // ---------- Day List ----------
     }
+    // ---------- Seven Days ----------
 }

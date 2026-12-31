@@ -3,13 +3,16 @@
 // (template: ~/.config/matugen/templates/quickshell.json). The colors are data
 // instead of code, so they change live, without reloading Quickshell.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     readonly property color background: scheme.background
     readonly property color surface: scheme.surface
     readonly property color surfaceHi: scheme.surfaceHi
@@ -22,6 +25,7 @@ Singleton {
     readonly property color borderSubtle: scheme.borderSubtle
     readonly property color error: scheme.error
     readonly property color errorBright: scheme.errorBright
+    // ---------- Properties ----------
 
     // ---------- Color File ----------
     FileView {
@@ -49,4 +53,5 @@ Singleton {
             property string errorBright: "#ffdad6"
         }
     }
+    // ---------- Color File ----------
 }

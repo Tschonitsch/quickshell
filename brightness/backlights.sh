@@ -4,14 +4,17 @@
 # line, e.g. "eDP-1 intel_backlight". The connector is "-" when the system does
 # not say which screen a device belongs to. Nothing without brightnessctl.
 
+# ---------- Setup ----------
 command -v brightnessctl > /dev/null || exit 0
 sys=${1:-/sys}      # other folder for tests
+# ---------- Setup ----------
 
 # ---------- Connector of a Path ----------
 # ".../drm/card1/card1-eDP-1/..." -> "eDP-1"
 connector() {
     printf '%s\n' "$1" | sed -nE 's|.*/card[0-9]+-([^/]+)(/.*)?$|\1|p'
 }
+# ---------- Connector of a Path ----------
 
 # ---------- Devices ----------
 for device in "$sys"/class/backlight/*; do
@@ -33,3 +36,4 @@ for device in "$sys"/class/backlight/*; do
 
     printf '%s %s\n' "${name:--}" "$(basename "$device")"
 done
+# ---------- Devices ----------

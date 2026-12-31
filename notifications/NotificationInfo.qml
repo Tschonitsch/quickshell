@@ -2,6 +2,7 @@
 // What can be read from a notification: icon and name of its app and the file it
 // is about, e.g. a screenshot or a download.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtCore
@@ -9,9 +10,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.launcher
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: info
+    // ---------- Properties ----------
 
     // ---------- App ----------
     // Quickshell also wraps file paths as image://icon/<path>. The icon provider
@@ -46,6 +50,7 @@ Singleton {
             ToplevelManager.toplevels.values
                 .find(window => DesktopEntries.heuristicLookup(window.appId)?.id === wanted)?.activate();
     }
+    // ---------- App ----------
 
     // ---------- File ----------
     // Path of the file or folder the notification is about, empty without one.
@@ -80,4 +85,5 @@ Singleton {
             "--object-path", "/org/freedesktop/FileManager1",
             "--method", "org.freedesktop.FileManager1.ShowItems", "['" + url + "']", ""]);
     }
+    // ---------- File ----------
 }

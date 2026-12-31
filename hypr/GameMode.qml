@@ -4,15 +4,19 @@
 // or removes a flag file and reloads Hyprland, so the flag is read again after
 // every reload and both ways always show the same state.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: root
+    // ---------- Properties ----------
 
     // ---------- State ----------
     readonly property string script: Quickshell.env("HOME") + "/.config/hypr/scripts/gamemode.sh"
@@ -25,6 +29,7 @@ Singleton {
     function refresh() {
         reader.running = true;
     }
+    // ---------- State ----------
 
     // ---------- Toggle ----------
     // The script only knows "the other state", so it never runs twice at once.
@@ -47,6 +52,7 @@ Singleton {
             root.refresh();
         }
     }
+    // ---------- Toggle ----------
 
     // ---------- Reading ----------
     Process {
@@ -63,4 +69,5 @@ Singleton {
                 root.refresh();
         }
     }
+    // ---------- Reading ----------
 }

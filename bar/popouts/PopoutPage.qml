@@ -1,11 +1,14 @@
 // PopoutPage.qml
 // Common look of all bar popouts: icon and title on top, rows below.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: page
     property string title
     property string icon
@@ -14,6 +17,7 @@ Column {
 
     width: 280
     spacing: 12
+    // ---------- Properties ----------
 
     // ---------- Title ----------
     Row {
@@ -35,6 +39,7 @@ Column {
             font.weight: Font.DemiBold
         }
     }
+    // ---------- Title ----------
 
     // ---------- Rows ----------
     Column {
@@ -42,4 +47,5 @@ Column {
         width: parent.width
         spacing: 8
     }
+    // ---------- Rows ----------
 }

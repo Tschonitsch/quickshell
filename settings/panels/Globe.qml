@@ -2,14 +2,18 @@
 // Wireframe globe that is turned by dragging. Lines on the far side shine
 // through faintly. Places are { name, lat, lon, label }.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: globe
     property var places: []
     property string selectedName
     signal placeClicked(string name)
+    // ---------- Properties ----------
 
     // ---------- View ----------
     // Coordinates in the middle of the visible side
@@ -41,6 +45,7 @@ Item {
             easing.type: Easing.InOutCubic
         }
     }
+    // ---------- View ----------
 
     // ---------- Lines ----------
     function toVector(lat, lon) {
@@ -114,11 +119,16 @@ Item {
     }
 
     Canvas {
+        // ---------- Properties ----------
         id: canvas
         anchors.fill: parent
+        // ---------- Properties ----------
+        // ---------- Handlers ----------
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
+        // ---------- Handlers ----------
 
+        // ---------- Draw Lines ----------
         function drawLines(ctx, lines, front) {
             ctx.beginPath();
             for (const line of lines) {
@@ -136,7 +146,9 @@ Item {
             }
             ctx.stroke();
         }
+        // ---------- Draw Lines ----------
 
+        // ---------- On Paint ----------
         onPaint: {
             const ctx = getContext("2d");
             ctx.reset();
@@ -150,6 +162,7 @@ Item {
             drawLines(ctx, grid, false);
             ctx.strokeStyle = Qt.alpha(Theme.accent, 0.16);
             drawLines(ctx, coast, false);
+            // ---------- Far Side ----------
 
             // ---------- Near Side ----------
             ctx.strokeStyle = Qt.alpha(Theme.text, 0.13);
@@ -161,6 +174,7 @@ Item {
             ctx.beginPath();
             ctx.arc(width / 2, height / 2, globe.radius, 0, 2 * Math.PI);
             ctx.stroke();
+            // ---------- Near Side ----------
 
             // ---------- Places ----------
             // The selected one first, others only where their label has room.
@@ -194,8 +208,11 @@ Item {
                 ctx.fillStyle = selected ? Theme.accentText : Theme.text;
                 ctx.fillText(place.label, box.x + 6, at[1] + 1);
             }
+            // ---------- Places ----------
         }
+        // ---------- On Paint ----------
     }
+    // ---------- Lines ----------
 
     // ---------- Mouse ----------
     MouseArea {
@@ -233,4 +250,5 @@ Item {
                 globe.placeClicked(near.name);
         }
     }
+    // ---------- Mouse ----------
 }

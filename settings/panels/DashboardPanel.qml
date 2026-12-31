@@ -4,17 +4,21 @@
 // The card of the day has a fixed height with room for five notes and more, the
 // calendar, with this month and the next, fills the rest of the left column.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs.settings.panels
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: panel
     readonly property int gap: 12
     readonly property bool wide: width >= 780
     property date day: new Date()
 
     implicitHeight: wide ? Math.max(left.height, right.height) : right.y + right.height
+    // ---------- Properties ----------
 
     // ---------- Clock and Calendar ----------
     Column {
@@ -47,6 +51,7 @@ Item {
             }
         }
     }
+    // ---------- Clock and Calendar ----------
 
     // ---------- Weather and Appointments ----------
     Column {
@@ -68,4 +73,5 @@ Item {
             day: panel.day
         }
     }
+    // ---------- Weather and Appointments ----------
 }

@@ -5,16 +5,20 @@
 // without doing anything. Keybinds come from the KeybindStore, other words for
 // a page from "keywords" in SettingsRegistry.qml.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.settings
 import qs.settings.panels
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: search
     property string query: ""
     readonly property int maximum: 50
+    // ---------- Properties ----------
 
     // ---------- Index ----------
     // { page (index), part (index), section, text, description, keys, words }
@@ -61,6 +65,7 @@ Scope {
                 ...group.binds.map(bind => entry(page, group.title, bind.text, "", bind.keys))], [])
         ];
     }
+    // ---------- Index ----------
 
     // ---------- Matching ----------
     // Lower case and without accents
@@ -82,6 +87,7 @@ Scope {
             .sort((a, b) => a.rank - b.rank || a.index - b.index)
             .slice(0, maximum).map(match => match.entry);
     }
+    // ---------- Matching ----------
 
     // ---------- Reading the Sources ----------
     // Text between quotes; of "Searching…" : "Find devices" the usual one.
@@ -150,4 +156,5 @@ Scope {
             onStreamFinished: search.build(text)
         }
     }
+    // ---------- Reading the Sources ----------
 }

@@ -4,17 +4,21 @@
 // one needs attention. Each has a fixed place, so nothing else moves. The mouse
 // over one opens a small picture of it, a click on either goes there.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import qs
 import qs.bar.popouts
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: workspaces
     required property ShellScreen screen
     property var popouts: null          // BarPopout that shows the picture
     property var hoveredEntry: null     // stays set while the panel closes
+    // ---------- Properties ----------
 
     // ---------- State ----------
     readonly property var monitor: Hyprland.monitorFor(screen)
@@ -24,6 +28,7 @@ Item {
     property var activeEntry: monitor?.activeWorkspace ?? null
     property bool focused: Hyprland.focusedMonitor === monitor
     readonly property int activeIndex: Math.max(0, entries.indexOf(activeEntry))
+    // ---------- State ----------
 
     // ---------- Sizes ----------
     readonly property int slotWidth: 26
@@ -54,14 +59,19 @@ Item {
             onClicked: workspaces.go(workspace)
         }
     }
+    // ---------- Sizes ----------
 
     // ---------- Dots ----------
     Repeater {
+        // ---------- Entry ----------
         model: ScriptModel {
             values: workspaces.entries
         }
+        // ---------- Entry ----------
 
+        // ---------- Entry ----------
         Item {
+            // ---------- Properties ----------
             id: entry
             required property var modelData
             readonly property Component details: preview
@@ -73,7 +83,9 @@ Item {
             x: position * workspaces.slotWidth
             width: workspaces.slotWidth
             height: workspaces.height
+            // ---------- Properties ----------
 
+            // ---------- Hover ----------
             HoverHandler {
                 id: hover
                 cursorShape: Qt.PointingHandCursor
@@ -86,11 +98,15 @@ Item {
                     }
                 }
             }
+            // ---------- Hover ----------
 
+            // ---------- Tap Handler ----------
             TapHandler {
                 onTapped: workspaces.go(entry.modelData)
             }
+            // ---------- Tap Handler ----------
 
+            // ---------- Hover Spot ----------
             // Soft spot behind the one under the mouse
             Rectangle {
                 anchors.centerIn: parent
@@ -108,7 +124,9 @@ Item {
                     NumberAnimation { duration: 220; easing.type: Easing.OutBack }
                 }
             }
+            // ---------- Hover Spot ----------
 
+            // ---------- Dot ----------
             Rectangle {
                 id: dot
                 anchors.centerIn: parent
@@ -134,8 +152,11 @@ Item {
                     NumberAnimation { to: 1; duration: 450; easing.type: Easing.InOutSine }
                 }
             }
+            // ---------- Dot ----------
         }
+        // ---------- Entry ----------
     }
+    // ---------- Dots ----------
 
     // ---------- Active Workspace ----------
     Rectangle {
@@ -157,4 +178,5 @@ Item {
             NumberAnimation { duration: 200 }
         }
     }
+    // ---------- Active Workspace ----------
 }

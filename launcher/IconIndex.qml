@@ -3,17 +3,21 @@
 // this system even though the files exist, so this index reads them directly
 // from the hicolor and pixmaps folders.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: root
 
     // Icon name -> file path of the best variant
     property var paths: ({})
+    // ---------- Properties ----------
 
     // ---------- Search Folders ----------
     readonly property var folders: {
@@ -26,6 +30,7 @@ Singleton {
         }
         return out;
     }
+    // ---------- Search Folders ----------
 
     // ---------- Resolve Icon ----------
     function source(icon) {
@@ -39,6 +44,7 @@ Singleton {
         const path = root.paths[icon.replace(/\.(png|svg)$/, "")];
         return path ? "file://" + path : "";
     }
+    // ---------- Resolve Icon ----------
 
     // ---------- Build Index ----------
     // SVG is best, otherwise the largest bitmap wins.
@@ -85,4 +91,5 @@ Singleton {
             }
         }
     }
+    // ---------- Build Index ----------
 }

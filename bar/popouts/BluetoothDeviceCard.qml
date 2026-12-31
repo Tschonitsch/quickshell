@@ -2,13 +2,16 @@
 // One paired device in the Bluetooth popout: kind, state, charge and a button to
 // connect or disconnect it.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Bluetooth
 import qs
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: card
     required property var device        // BluetoothDevice
     readonly property var kind: BluetoothInfo.kindOf(device)
@@ -22,19 +25,26 @@ Rectangle {
     implicitHeight: content.height + 24
     radius: Theme.corner(20)
     color: Theme.surface
+    // ---------- Properties ----------
 
+    // ---------- Content ----------
     Column {
+        // ---------- Properties ----------
         id: content
         x: 14
         y: 12
         width: parent.width - 28
         spacing: 10
+        // ---------- Properties ----------
 
         // ---------- Name and State ----------
         Item {
+            // ---------- Properties ----------
             width: parent.width
             height: Math.max(38, texts.implicitHeight)
+            // ---------- Properties ----------
 
+            // ---------- Symbol ----------
             SettingsText {
                 id: symbol
                 anchors.verticalCenter: parent.verticalCenter
@@ -45,7 +55,9 @@ Rectangle {
                 font.family: Theme.fontIcon
                 font.pixelSize: 20
             }
+            // ---------- Symbol ----------
 
+            // ---------- Texts ----------
             Column {
                 id: texts
                 anchors {
@@ -76,7 +88,9 @@ Rectangle {
                     font.pixelSize: Theme.fontSizeSmall
                 }
             }
+            // ---------- Texts ----------
 
+            // ---------- Button ----------
             SettingsButton {
                 id: button
                 anchors {
@@ -94,7 +108,9 @@ Rectangle {
                     }
                 }
             }
+            // ---------- Button ----------
         }
+        // ---------- Name and State ----------
 
         // ---------- Charge ----------
         Item {
@@ -133,6 +149,7 @@ Rectangle {
                 font.pixelSize: Theme.fontSizeSmall
             }
         }
+        // ---------- Charge ----------
 
         // ---------- Details ----------
         Item {
@@ -154,5 +171,7 @@ Rectangle {
                 font.pixelSize: Theme.fontSizeSmall
             }
         }
+        // ---------- Details ----------
     }
+    // ---------- Content ----------
 }

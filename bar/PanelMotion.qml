@@ -2,6 +2,7 @@
 // The animations with which the panels of the bar and of the screen frame can
 // open, chosen with Config.bar.animation. "p" runs from 0 (closed) to 1 (open).
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
@@ -9,15 +10,19 @@ import Quickshell
 import qs
 import qs.bar
 import qs.config
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: motion
+    // ---------- Properties ----------
 
     // ---------- Speed ----------
     // A time in ms at the chosen speed
     function time(ms) {
         return Math.round(ms / Math.max(0.25, Config.bar.animationSpeed));
     }
+    // ---------- Speed ----------
 
     // ---------- Per Animation ----------
     function openTime(style) {
@@ -46,6 +51,7 @@ Singleton {
             : style === "capsule" ? capsule(p, w, h, from, size, radii)
             : ink(p, w, h, o, radii);
     }
+    // ---------- Per Animation ----------
 
     // ---------- Blocks ----------
     // Slow at both ends, the same in both directions
@@ -309,4 +315,6 @@ Singleton {
             + " A" + lowRight + " " + lowRight + " 0 0 0 " + x2 + " " + Math.max(curveRight, y2 - lowRight);
         return hanging(x1, x2, curveLeft, curveRight, lower);
     }
+    // ---------- Outlines ----------
+    // ---------- Blocks ----------
 }

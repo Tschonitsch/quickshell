@@ -2,16 +2,21 @@
 // Content of the settings window: sidebar on the left, selected page on the
 // right. Knows no specific page, everything comes from SettingsRegistry.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.settings
 import qs.settings.controls
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: view
+    // ---------- Properties ----------
 
     // ---------- Options ----------
     readonly property int padding: 16
+    // ---------- Options ----------
 
     // ---------- State ----------
     property int currentIndex: 0
@@ -20,6 +25,7 @@ Rectangle {
     readonly property bool hasParts: (currentPage?.parts.length ?? 0) > 0
     // The page or the part of it that is visible
     readonly property SettingsPage shown: hasParts ? currentPage.parts[currentPart] ?? null : currentPage
+    // ---------- State ----------
 
     // ---------- Open ----------
     // Shows a page by its title, or the page with that section.
@@ -46,6 +52,7 @@ Rectangle {
         currentPart = part;
         currentIndex = index;
     }
+    // ---------- Open ----------
 
     // ---------- Search ----------
     readonly property bool searching: field.text.trim() !== ""
@@ -151,6 +158,7 @@ Rectangle {
             marker.mark(target);
         }
     }
+    // ---------- Search ----------
 
     // ---------- Groups ----------
     property var collapsedGroups: []
@@ -176,9 +184,11 @@ Rectangle {
     implicitWidth: 1200
     implicitHeight: 760
     color: Theme.bg
+    // ---------- Groups ----------
 
     // ---------- Sidebar ----------
     Rectangle {
+        // ---------- Properties ----------
         id: sidebar
         anchors {
             top: parent.top
@@ -189,6 +199,7 @@ Rectangle {
         width: 250
         radius: Theme.corner(28)
         color: Theme.surface
+        // ---------- Properties ----------
 
         // ---------- Search ----------
         SearchField {
@@ -204,11 +215,15 @@ Rectangle {
             }
             onAccepted: results.chooseCurrent()
         }
+        // ---------- Search ----------
 
         // ---------- Categories ----------
         // Scrolls if the window is too low for all pages.
         Flickable {
+            // ---------- Properties ----------
             id: sidebarScroller
+            // ---------- Properties ----------
+            // ---------- Anchors ----------
             anchors {
                 top: field.bottom
                 topMargin: 4
@@ -219,10 +234,14 @@ Rectangle {
                 rightMargin: 12
                 bottomMargin: 12
             }
+            // ---------- Anchors ----------
+            // ---------- Properties ----------
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             contentHeight: sidebarList.height
+            // ---------- Properties ----------
 
+            // ---------- Sidebar List ----------
             Column {
                 id: sidebarList
                 width: sidebarScroller.width
@@ -247,6 +266,7 @@ Rectangle {
                             selected: !item.expanded && item.modelData.pages.includes(view.currentIndex)
                             onClicked: view.toggleGroup(item.modelData.group)
                         }
+                        // ---------- Group Header ----------
 
                         // ---------- Pages ----------
                         Item {
@@ -281,11 +301,15 @@ Rectangle {
                                 HoverGlide {}
                             }
                         }
+                        // ---------- Pages ----------
                     }
                 }
             }
+            // ---------- Sidebar List ----------
         }
+        // ---------- Categories ----------
     }
+    // ---------- Sidebar ----------
 
     // ---------- Heading ----------
     Text {
@@ -302,6 +326,7 @@ Rectangle {
         font.pixelSize: 24
         font.weight: Font.Bold
     }
+    // ---------- Heading ----------
 
     // ---------- Sections ----------
     // Every titled card or section of the page becomes a tab, unless the page
@@ -352,6 +377,7 @@ Rectangle {
         duration: 260
         easing.type: Easing.OutCubic
     }
+    // ---------- Sections ----------
 
     // ---------- Tabs ----------
     Row {
@@ -379,6 +405,7 @@ Rectangle {
             }
         }
     }
+    // ---------- Tabs ----------
 
     // ---------- Search Results ----------
     SearchResults {
@@ -406,11 +433,15 @@ Rectangle {
         text: "Nothing found"
         color: Theme.textMuted
     }
+    // ---------- Search Results ----------
 
     // ---------- Page Content (scrollable) ----------
     Flickable {
+        // ---------- Properties ----------
         id: scroller
         visible: !view.searching
+        // ---------- Properties ----------
+        // ---------- Anchors ----------
         anchors {
             top: view.showTabs ? tabs.bottom : heading.bottom
             topMargin: 14
@@ -420,10 +451,14 @@ Rectangle {
             leftMargin: view.padding
             rightMargin: view.padding
         }
+        // ---------- Anchors ----------
+        // ---------- Properties ----------
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         contentWidth: width
         contentHeight: loader.height + view.padding
+        // ---------- Properties ----------
+        // ---------- Handlers ----------
         // The page grew, e.g. because its data arrived: now the chosen section
         // may reach the top.
         onContentHeightChanged: Qt.callLater(view.scrollToClicked)
@@ -431,7 +466,9 @@ Rectangle {
             jump.stop();
             view.clickedSection = "";
         }
+        // ---------- Handlers ----------
 
+        // ---------- Page Loader ----------
         Loader {
             id: loader
             width: scroller.width
@@ -442,6 +479,7 @@ Rectangle {
                 scroller.contentY = 0;
             }
         }
+        // ---------- Page Loader ----------
 
         // ---------- Found Setting ----------
         // Outline that fades out
@@ -472,5 +510,7 @@ Rectangle {
                 easing.type: Easing.InCubic
             }
         }
+        // ---------- Found Setting ----------
     }
+    // ---------- Page Content (scrollable) ----------
 }

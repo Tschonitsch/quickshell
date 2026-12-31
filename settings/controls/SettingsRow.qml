@@ -1,11 +1,14 @@
 // SettingsRow.qml
 // One setting: label and description on the left, a control on the right.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: row
     property string icon                 // optional, in a circle on the left
     property string label
@@ -14,6 +17,7 @@ Item {
 
     width: parent ? parent.width : implicitWidth
     implicitHeight: Math.max(texts.implicitHeight, slot.height, 40)
+    // ---------- Properties ----------
 
     // ---------- Icon ----------
     Rectangle {
@@ -33,6 +37,7 @@ Item {
             font.pixelSize: Theme.fontSizeNormal + 5
         }
     }
+    // ---------- Icon ----------
 
     // ---------- Label ----------
     Column {
@@ -65,6 +70,7 @@ Item {
             font.pixelSize: Theme.fontSizeSmall
         }
     }
+    // ---------- Label ----------
 
     // ---------- Control ----------
     Item {
@@ -76,4 +82,5 @@ Item {
         width: childrenRect.width
         height: childrenRect.height
     }
+    // ---------- Control ----------
 }

@@ -10,6 +10,7 @@ script runs bluetoothctl, which is an agent, for as long as one action takes.
 Prints lines: "show <what to do on the device>", "ok" or "error <reason>".
 """
 
+# ---------- Imports ----------
 import os
 import pty
 import re
@@ -18,7 +19,9 @@ import signal
 import subprocess
 import sys
 import time
+# ---------- Imports ----------
 
+# ---------- Constants ----------
 # Colors and cursor movements of the bluetoothctl prompt
 NOISE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|[\x01\x02]")
 
@@ -38,15 +41,20 @@ REASONS = [
     ("NotReady", "Bluetooth is off or blocked."),
     ("not available", "Device is gone. Search again."),
 ]
+# ---------- Constants ----------
 
 
+# ---------- Failed ----------
 class Failed(Exception):
     pass
+# ---------- Failed ----------
 
 
+# ---------- Control ----------
 class Control:
     """One bluetoothctl session. It needs a terminal to answer line by line."""
 
+    # ---------- Init ----------
     def __init__(self):
         master, slave = pty.openpty()
         self.process = subprocess.Popen(
@@ -56,10 +64,14 @@ class Control:
         self.terminal = master
         self.text = ""
         self.needs_code = False
+    # ---------- Init ----------
 
+    # ---------- Send ----------
     def send(self, line):
         os.write(self.terminal, (line + "\n").encode())
+    # ---------- Send ----------
 
+    # ---------- Read ----------
     def read(self, seconds):
         if not select.select([self.terminal], [], [], seconds)[0]:
             return
@@ -68,7 +80,9 @@ class Control:
             raise Failed("bluetoothctl ended")
         self.text += NOISE.sub("", data.decode(errors="replace"))
         self.answer()
+    # ---------- Read ----------
 
+    # ---------- Answer ----------
     # Questions of BlueZ, they stay open without a line break.
     def answer(self):
         questions = [
@@ -89,7 +103,9 @@ class Control:
                     if match.lastindex:
                         say("show", f"Confirm {match[1]} on the device")
                     self.send(reply)
+    # ---------- Answer ----------
 
+    # ---------- Wait ----------
     def wait(self, good, bad=None, seconds=60):
         """Waits for one of the two answers and returns the good one."""
         end = time.monotonic() + seconds
@@ -101,27 +117,36 @@ class Control:
                 raise Failed(match[0].strip())
             self.read(0.2)
         raise Failed("No answer in time")
+    # ---------- Wait ----------
 
+    # ---------- Run Command ----------
     def run(self, command, good, bad=None, seconds=60):
         self.text = ""
         self.send(command)
         return self.wait(good, bad, seconds)
+    # ---------- Run Command ----------
 
+    # ---------- Close ----------
     def close(self):
         self.send("quit")
         try:
             self.process.wait(2)
         except subprocess.TimeoutExpired:
             self.process.kill()
+    # ---------- Close ----------
+# ---------- Control ----------
 
 
+# ---------- Reason for ----------
 def reason_for(text, needs_code):
     if needs_code:
         return "The device wants a code typed here. Pair it with bluetui."
     return next((reason for part, reason in REASONS if part in text),
                 text.split(": ", 1)[-1])
+# ---------- Reason for ----------
 
 
+# ---------- Main ----------
 def main(kind, address):
     shown = subprocess.run(["bluetoothctl", "show"], capture_output=True,
                            text=True, timeout=10).stdout
@@ -165,15 +190,20 @@ def main(kind, address):
             control.send("pairable off")
         control.close()
     return 0
+# ---------- Main ----------
 
 
+# ---------- Say ----------
 def say(*words):
     print(*words, flush=True)
+# ---------- Say ----------
 
 
+# ---------- Start ----------
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in ("pair", "connect"):
         sys.exit("usage: bluetooth-connect.py pair|connect <device path>")
     # Cancelling runs the clean-up above.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     sys.exit(main(sys.argv[1], sys.argv[2].rsplit("dev_", 1)[-1].replace("_", ":")))
+# ---------- Start ----------

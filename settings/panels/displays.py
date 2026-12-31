@@ -10,6 +10,7 @@ and the rest of the file stay. The version before is kept as monitors.lua.bak.
 The file may be anywhere in the Hyprland config, see find_file().
 """
 
+# ---------- Imports ----------
 import json
 import os
 import re
@@ -17,11 +18,14 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+# ---------- Imports ----------
 
+# ---------- Constants ----------
 CONFIG = Path(os.environ.get("HYPR_CONFIG")
               or Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "hypr")
 KEYS = ("mode", "position", "scale", "transform", "disabled")
 VALUE = r'("[^"\n]*"|\'[^\'\n]*\'|[-\w.]+)'
+# ---------- Constants ----------
 
 
 # ---------- Lua ----------
@@ -50,6 +54,7 @@ def find_call(text, output):
         if name and name[1][1:-1] == output:
             found = call.span()
     return found
+# ---------- Lua ----------
 
 
 # ---------- File ----------
@@ -82,6 +87,7 @@ def change_call(call, values, live):
             call = call[:output.end()] + ",\n" + (output[1] or "\t") + key + " = " + to_lua(values[key]) \
                 + call[output.end():]
     return call
+# ---------- File ----------
 
 
 # ---------- Main ----------
@@ -112,7 +118,11 @@ def main():
     shutil.copymode(target, draft)
     shutil.copy2(target, target.with_name(target.name + ".bak"))
     draft.replace(target)
+    # ---------- Save ----------
+# ---------- Main ----------
 
 
+# ---------- Start ----------
 if __name__ == "__main__":
     main()
+# ---------- Start ----------

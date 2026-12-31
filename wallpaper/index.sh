@@ -8,8 +8,10 @@
 # Prints one line per image, tab separated:
 #   path  thumbnail  color group  lightness (0-1)  main color (hex)
 
+# ---------- Options ----------
 set -uo pipefail
 export LC_ALL=C.UTF-8
+# ---------- Options ----------
 
 # ---------- Color Detection ----------
 # Reads raw RGB pixels and converts each one to OKLCH, a color space modelled
@@ -67,6 +69,7 @@ detect_color() {
                 red[best] / weight[best], green[best] / weight[best], blue[best] / weight[best]
         }'
 }
+# ---------- Color Detection ----------
 
 # ---------- Analyze One Image ----------
 # Reads the image once, writes the thumbnail and analyzes a 64x64 version.
@@ -88,6 +91,7 @@ if [[ "${1:-}" == "--analyze" ]]; then
     analyze "$2" "$3"
     exit 0
 fi
+# ---------- Analyze One Image ----------
 
 # ---------- List All Images ----------
 folder="${1:?wallpaper folder missing}"
@@ -110,6 +114,7 @@ while IFS= read -r -d '' path; do
     fi
 done < <(find "$folder" -type f \( -iname '*.jpg' -o -iname '*.jpeg' \
     -o -iname '*.png' -o -iname '*.webp' \) -printf '%P\0' | sort -z)
+# ---------- List All Images ----------
 
 # ---------- Analyze Missing Images ----------
 if (( ${#missing[@]} > 0 )); then
@@ -117,3 +122,4 @@ if (( ${#missing[@]} > 0 )); then
     printf '%s\0' "${missing[@]}" \
         | xargs -0 -n 2 -P "$(nproc)" bash "${BASH_SOURCE[0]}" --analyze
 fi
+# ---------- Analyze Missing Images ----------

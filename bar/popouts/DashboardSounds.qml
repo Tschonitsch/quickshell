@@ -2,14 +2,18 @@
 // Background sounds: one card per sound. A click turns it on or off, the slider
 // sets how loud it is. They go on playing while the dashboard is closed.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar.popouts
 import qs.settings.controls
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: page
     readonly property int spacing: 10
+    // ---------- Properties ----------
 
     // ---------- Head ----------
     Item {
@@ -34,9 +38,11 @@ Item {
             onClicked: SoundStore.stopAll()
         }
     }
+    // ---------- Head ----------
 
     // ---------- Sounds ----------
     Grid {
+        // ---------- Properties ----------
         id: grid
         anchors {
             top: head.bottom
@@ -46,11 +52,17 @@ Item {
         width: parent.width
         columns: 3
         spacing: page.spacing
+        // ---------- Properties ----------
 
+        // ---------- Card ----------
         Repeater {
+            // ---------- Properties ----------
             model: SoundStore.sounds
+            // ---------- Properties ----------
 
+            // ---------- Card ----------
             Rectangle {
+                // ---------- Properties ----------
                 id: card
                 required property var modelData
                 readonly property bool on: !!SoundStore.playing[modelData.id]
@@ -59,11 +71,15 @@ Item {
                 radius: Theme.corner(20)
                 color: on ? Qt.tint(Theme.surface, Qt.alpha(Theme.accent, mouse.containsMouse ? 0.24 : 0.18))
                     : mouse.containsMouse ? Theme.surfaceHi : Theme.surface
+                // ---------- Properties ----------
 
+                // ---------- Mouse ----------
                 Behavior on color {
                     ColorAnimation { duration: Theme.animMed }
                 }
+                // ---------- Mouse ----------
 
+                // ---------- Mouse ----------
                 MouseArea {
                     id: mouse
                     anchors.fill: parent
@@ -71,7 +87,9 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: SoundStore.toggle(card.modelData.id)
                 }
+                // ---------- Mouse ----------
 
+                // ---------- Symbol ----------
                 SettingsText {
                     id: symbol
                     x: 16
@@ -82,7 +100,9 @@ Item {
                     font.family: Theme.fontIcon
                     font.pixelSize: 26
                 }
+                // ---------- Symbol ----------
 
+                // ---------- Sound Name ----------
                 SettingsText {
                     anchors {
                         left: symbol.right
@@ -92,7 +112,9 @@ Item {
                     text: card.modelData.name
                     font.weight: Font.Bold
                 }
+                // ---------- Sound Name ----------
 
+                // ---------- On or Off ----------
                 SettingsText {
                     anchors {
                         right: parent.right
@@ -103,7 +125,9 @@ Item {
                     color: card.on ? Theme.accent : Theme.textMuted
                     font.pixelSize: Theme.fontSizeSmall
                 }
+                // ---------- On or Off ----------
 
+                // ---------- Settings Slider ----------
                 SettingsSlider {
                     anchors {
                         left: parent.left
@@ -118,7 +142,11 @@ Item {
                     icon: "\uf028"
                     onMoved: value => SoundStore.setLevel(card.modelData.id, value)
                 }
+                // ---------- Settings Slider ----------
             }
+            // ---------- Card ----------
         }
+        // ---------- Card ----------
     }
+    // ---------- Sounds ----------
 }

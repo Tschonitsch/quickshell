@@ -16,20 +16,26 @@
 //   qs ipc call notifications toggleCenterOn <monitor>
 //   qs ipc call notifications apps
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
 import qs.notifications
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: root
     signal pageRequested(string page)     // title of a settings page
+    // ---------- Properties ----------
 
+    // ---------- Hover Open ----------
     // The mouse rests at the right edge of this screen.
     function hoverOpen(screen) {
         center.hoverOpen(screen);
     }
+    // ---------- Hover Open ----------
 
     // ---------- Popups ----------
     Variants {
@@ -57,6 +63,7 @@ Scope {
             }
         }
     }
+    // ---------- Popups ----------
 
     // ---------- Center ----------
     NotificationCenterPopup {
@@ -65,6 +72,7 @@ Scope {
         onStatsRequested: root.pageRequested("Notification Stats")
         onScreenTimeRequested: root.pageRequested("Screen Time")
     }
+    // ---------- Center ----------
 
     // ---------- IPC ----------
     IpcHandler {
@@ -105,4 +113,5 @@ Scope {
                 + ", center " + (center.active ? "open on " + center.screenName : "closed");
         }
     }
+    // ---------- IPC ----------
 }

@@ -9,15 +9,19 @@
 //   Click on the x     -> just close
 // In the center the x is a strip at the right edge, which widens under the mouse.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Widgets
 import qs
 import qs.notifications
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: card
+    // ---------- Properties ----------
 
     // ---------- Interface ----------
     required property var notif
@@ -30,6 +34,7 @@ Rectangle {
     signal expired()
     signal opened()
     signal typingStarted()
+    // ---------- Interface ----------
 
     // ---------- Derived Values ----------
     readonly property int padding: grouped ? 12 : 16
@@ -46,6 +51,7 @@ Rectangle {
     implicitHeight: content.implicitHeight + padding * 2
     radius: Theme.corner(24)
     color: Theme.bg
+    // ---------- Derived Values ----------
 
     // ---------- Text ----------
     // Strip images from the text so no app can load remote content.
@@ -57,6 +63,7 @@ Rectangle {
         if (/^(https?|mailto):/i.test(link))
             Qt.openUrlExternally(link);
     }
+    // ---------- Text ----------
 
     // ---------- Actions ----------
     function run(action) {
@@ -81,6 +88,7 @@ Rectangle {
         if (reply.text.trim() !== "")
             card.notif.sendInlineReply(reply.text.trim());
     }
+    // ---------- Actions ----------
 
     // ---------- Expiry ----------
     HoverHandler {
@@ -106,6 +114,7 @@ Rectangle {
                 NotificationInfo.focusApp(card.notif);
         }
     }
+    // ---------- Expiry ----------
 
     // ---------- App Icon ----------
     Rectangle {
@@ -140,9 +149,11 @@ Rectangle {
             font.pixelSize: Theme.fontSizeXL
         }
     }
+    // ---------- App Icon ----------
 
     // ---------- Content ----------
     Column {
+        // ---------- Properties ----------
         id: content
         anchors {
             top: parent.top
@@ -153,6 +164,7 @@ Rectangle {
             rightMargin: !card.grouped ? card.padding : card.opensGroup ? 12 : 52    // room for the strip
         }
         spacing: 4
+        // ---------- Properties ----------
 
         // ---------- Header ----------
         Item {
@@ -213,13 +225,18 @@ Rectangle {
                     onClicked: card.run(null)
                 }
             }
+            // ---------- Close Button ----------
         }
+        // ---------- Header ----------
 
         // ---------- Text and Preview Image ----------
         Item {
+            // ---------- Properties ----------
             width: parent.width
             implicitHeight: Math.max(texts.implicitHeight, picture.visible ? picture.height : 0)
+            // ---------- Properties ----------
 
+            // ---------- Texts ----------
             Column {
                 id: texts
                 anchors {
@@ -258,7 +275,9 @@ Rectangle {
                     onLinkActivated: link => card.openLink(link)
                 }
             }
+            // ---------- Texts ----------
 
+            // ---------- Picture ----------
             // Only visible once the image has actually loaded.
             ClippingRectangle {
                 id: picture
@@ -278,7 +297,9 @@ Rectangle {
                     asynchronous: true
                 }
             }
+            // ---------- Picture ----------
         }
+        // ---------- Text and Preview Image ----------
 
         // ---------- Action Buttons ----------
         Flow {
@@ -311,13 +332,17 @@ Rectangle {
                 onClicked: NotificationService.centerRequested()
             }
         }
+        // ---------- Action Buttons ----------
 
         // ---------- Reply ----------
         Item {
+            // ---------- Properties ----------
             visible: card.canReply && card.grouped
             width: parent.width
             height: 44
+            // ---------- Properties ----------
 
+            // ---------- Reply Field ----------
             Rectangle {
                 anchors {
                     left: parent.left
@@ -369,7 +394,9 @@ Rectangle {
                     }
                 }
             }
+            // ---------- Reply Field ----------
 
+            // ---------- Send Button ----------
             NotificationButton {
                 id: sendButton
                 anchors {
@@ -380,8 +407,11 @@ Rectangle {
                 text: "Send"
                 onClicked: card.sendReply()
             }
+            // ---------- Send Button ----------
         }
+        // ---------- Reply ----------
     }
+    // ---------- Content ----------
 
     // ---------- Remove Strip ----------
     // Last, so it is above the area that opens the notification.
@@ -396,4 +426,5 @@ Rectangle {
         corner: card.radius
         onClicked: card.run(null)
     }
+    // ---------- Remove Strip ----------
 }

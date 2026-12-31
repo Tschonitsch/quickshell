@@ -3,11 +3,14 @@
 // opens while the mouse is over it. A symbol button shows one icon, in a ring if
 // the rings are on, with an optional value next to it.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.config
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: button
     property alias text: label.text
     property alias color: label.color
@@ -28,7 +31,9 @@ Item {
 
     implicitWidth: (symbol ? glyph.width + (shownValue ? 6 + number.width : 0) : textWidth) + 2 * padding
     implicitHeight: parent ? parent.height : 29
+    // ---------- Properties ----------
 
+    // ---------- Label ----------
     BarText {
         id: label
         visible: !button.symbol
@@ -38,7 +43,9 @@ Item {
         height: parent.height
         opacity: mouse.containsMouse ? 0.75 : 1
     }
+    // ---------- Label ----------
 
+    // ---------- Glyph ----------
     Item {
         id: glyph
         visible: button.symbol
@@ -63,13 +70,17 @@ Item {
             font.pixelSize: Theme.fontSizeBar + 3
         }
     }
+    // ---------- Glyph ----------
 
+    // ---------- Digits ----------
     TextMetrics {
         id: digits
         font: number.font
         text: "100"
     }
+    // ---------- Digits ----------
 
+    // ---------- Number ----------
     BarText {
         id: number
         visible: button.symbol && button.shownValue !== ""
@@ -84,7 +95,9 @@ Item {
         color: label.color
         opacity: label.opacity
     }
+    // ---------- Number ----------
 
+    // ---------- Mouse ----------
     MouseArea {
         id: mouse
         property real collected: 0
@@ -110,4 +123,5 @@ Item {
                 button.scrolled(steps);
         }
     }
+    // ---------- Mouse ----------
 }

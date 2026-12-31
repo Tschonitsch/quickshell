@@ -5,15 +5,19 @@
 //
 //   qs ipc call nightlight toggle
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: night
+    // ---------- Properties ----------
 
     // ---------- State ----------
     readonly property var settings: Config.nightLight
@@ -48,6 +52,7 @@ Singleton {
         id: clock
         precision: SystemClock.Minutes
     }
+    // ---------- State ----------
 
     // ---------- Colors ----------
     // A new temperature goes to the running hyprsunset, so nothing flickers.
@@ -122,4 +127,5 @@ Singleton {
             night.toggle();
         }
     }
+    // ---------- Colors ----------
 }

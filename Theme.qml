@@ -11,15 +11,17 @@
 // and ~/.config/quickshell/wallpaper/apply.sh). Font, text size and corners
 // come from the settings (Appearance page), the rest is fixed here.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import qs
 import qs.config
+// ---------- Imports ----------
 
 Singleton {
-    // ---- Colors (Matugen) ----
+    // ---------- Colors (Matugen) ----------
     readonly property color bg:           Colors.background
     readonly property color surface:      Colors.surface
     readonly property color surfaceHi:    Colors.surfaceHi
@@ -41,8 +43,9 @@ Singleton {
     function hovered(color) {
         return Qt.tint(color, Qt.alpha(text, 0.26));
     }
+    // ---------- Colors (Matugen) ----------
 
-    // ---- Geometry ----
+    // ---------- Geometry ----------
     readonly property int barHeight:  32
     readonly property int radius:     6
     // The panels of the workspaces and the tools, so moving from one to the
@@ -51,8 +54,9 @@ Singleton {
     readonly property int frameWidth: 10     // frame around the screen
     readonly property int frameRadius: Math.round(corner(20)) // its inner corners
     readonly property int borderWidth: 1     // line around it, 0 for none
+    // ---------- Geometry ----------
 
-    // ---- Corners ----
+    // ---------- Corners ----------
     // 1 is fully round, 0 has square corners.
     readonly property real roundness:
         ({ square: 0, small: 0.3, medium: 0.6 })[Config.appearance.corners] ?? 1
@@ -62,11 +66,13 @@ Singleton {
     function corner(radius) {
         return radius * roundness;
     }
+    // ---------- Corners ----------
 
-    // ---- Animations ----
+    // ---------- Animations ----------
     readonly property int animMed:  140
+    // ---------- Animations ----------
 
-    // ---- Fonts ----
+    // ---------- Fonts ----------
     readonly property string fontMono:  Config.appearance.font
     readonly property string fontIcon:  "JetBrainsMono Nerd Font"
     // Nerd Fonts have a variant with icons in their natural width.
@@ -81,4 +87,5 @@ Singleton {
     readonly property int fontSizeXL:     fontSizeNormal + 4
 
     readonly property int iconSize: fontSizeNormal
+    // ---------- Fonts ----------
 }

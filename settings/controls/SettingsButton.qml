@@ -2,10 +2,13 @@
 // Pill button. "selected" keeps it highlighted, e.g. inside SettingsChoice.
 // Under the mouse it gets a little lighter.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: button
     property string text
     property string icon                 // optional, before the text
@@ -21,11 +24,15 @@ Rectangle {
     radius: Theme.corner(height / 2)
     color: enabled && !glides && mouse.containsMouse ? Theme.hovered(base) : base
     opacity: enabled ? 1 : 0.4
+    // ---------- Properties ----------
 
+    // ---------- Color Fade ----------
     Behavior on color {
         ColorAnimation { duration: Theme.animMed }
     }
+    // ---------- Color Fade ----------
 
+    // ---------- Button Text ----------
     Text {
         id: label
         anchors.centerIn: parent
@@ -35,7 +42,9 @@ Rectangle {
         font.pixelSize: Theme.fontSizeSmall
         font.weight: Font.DemiBold
     }
+    // ---------- Button Text ----------
 
+    // ---------- Mouse ----------
     MouseArea {
         id: mouse
         anchors.fill: parent
@@ -43,4 +52,5 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onClicked: button.clicked()
     }
+    // ---------- Mouse ----------
 }

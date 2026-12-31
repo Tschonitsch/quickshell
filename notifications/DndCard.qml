@@ -1,13 +1,16 @@
 // DndCard.qml
 // When Do Not Disturb ends: presets, or moved in steps of 15 minutes.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.config
 import qs.notifications
 import qs.settings.controls
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: card
     readonly property bool on: Config.notifications.doNotDisturb
     readonly property int padding: 12
@@ -15,8 +18,11 @@ Rectangle {
     implicitHeight: content.height + padding * 2
     radius: Theme.corner(20)
     color: Theme.surface
+    // ---------- Properties ----------
 
+    // ---------- Content ----------
     Column {
+        // ---------- Properties ----------
         id: content
         anchors {
             top: parent.top
@@ -25,6 +31,7 @@ Rectangle {
             margins: card.padding
         }
         spacing: 12
+        // ---------- Properties ----------
 
         // ---------- State ----------
         Item {
@@ -77,6 +84,7 @@ Rectangle {
                 }
             }
         }
+        // ---------- State ----------
 
         // ---------- Presets ----------
         Flow {
@@ -109,5 +117,7 @@ Rectangle {
                 onClicked: NotificationService.setDnd(true)
             }
         }
+        // ---------- Presets ----------
     }
+    // ---------- Content ----------
 }

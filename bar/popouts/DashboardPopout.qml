@@ -4,11 +4,14 @@
 // is not shown. Switching moves the line below the tabs like the one of the
 // workspaces and slides the content a little.
 
+// ---------- Imports ----------
 import QtQuick
 import qs.bar.popouts
 import qs.config
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: page
     readonly property var tabs: ["GitHub", "Sounds"]
     readonly property var icons: ["\uf09b", "\uf001"]      // GitHub, note
@@ -16,6 +19,7 @@ Column {
     readonly property int tab: Math.max(0, tabs.indexOf(Config.bar.dashboardTab))
     signal closeRequested()
     readonly property bool usesTab: true    // the bar gives it the keyboard
+    // ---------- Properties ----------
 
     // ---------- Switch ----------
     property int shown: -1              // tab in the loader, follows "tab"
@@ -37,6 +41,7 @@ Column {
 
     width: 780
     spacing: 14
+    // ---------- Switch ----------
 
     // ---------- Tabs ----------
     TabBar {
@@ -47,6 +52,7 @@ Column {
         animated: page.animated
         onSelected: name => page.select(name)
     }
+    // ---------- Tabs ----------
 
     // ---------- Content ----------
     Loader {
@@ -97,4 +103,5 @@ Column {
         id: sounds
         DashboardSounds {}
     }
+    // ---------- Content ----------
 }

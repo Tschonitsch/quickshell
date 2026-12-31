@@ -1,15 +1,19 @@
 // LockMedia.qml
 // Current track with a large cover and playback buttons.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Widgets
 import qs
 import qs.lock
 import qs.settings.controls
+// ---------- Imports ----------
 
 LockTile {
+    // ---------- Properties ----------
     id: tile
     required property var player        // MprisPlayer or null
+    // ---------- Properties ----------
 
     // ---------- Nothing Playing ----------
     Column {
@@ -30,6 +34,7 @@ LockTile {
             color: Theme.textMuted
         }
     }
+    // ---------- Nothing Playing ----------
 
     // ---------- Cover ----------
     ClippingRectangle {
@@ -59,6 +64,7 @@ LockTile {
             asynchronous: true
         }
     }
+    // ---------- Cover ----------
 
     // ---------- Title ----------
     Column {
@@ -89,6 +95,7 @@ LockTile {
             font.pixelSize: Theme.fontSizeSmall
         }
     }
+    // ---------- Title ----------
 
     // ---------- Playback ----------
     Row {
@@ -119,4 +126,5 @@ LockTile {
             onClicked: tile.player.next()
         }
     }
+    // ---------- Playback ----------
 }

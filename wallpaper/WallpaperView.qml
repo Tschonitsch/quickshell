@@ -5,22 +5,28 @@
 // Keys: Left/Right or H/L select, Home/End jump, F marks as favorite,
 //       Enter or Space applies, Escape closes the scheme list, then the window
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.config
 import qs.settings.controls
 import qs.wallpaper
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: view
 
     signal closeRequested()
 
     focus: true
+    // ---------- Properties ----------
 
+    // ---------- Library ----------
     WallpaperLibrary {
         id: library
     }
+    // ---------- Library ----------
 
     // ---------- Filter ----------
     // Color group, "favorites", or empty for all
@@ -61,6 +67,7 @@ Item {
     function apply(path) {
         library.apply(path);
     }
+    // ---------- Filter ----------
 
     // ---------- Keyboard ----------
     Keys.onPressed: event => {
@@ -100,6 +107,7 @@ Item {
         }
         event.accepted = true;
     }
+    // ---------- Keyboard ----------
 
     // ---------- Close ----------
     // Empty areas look like the desktop, so a click there closes as well.
@@ -107,6 +115,7 @@ Item {
         anchors.fill: parent
         onClicked: view.closeRequested()
     }
+    // ---------- Close ----------
 
     // ---------- Close the Scheme List ----------
     // Lies above the carousel and below the bar while the list is open.
@@ -116,12 +125,14 @@ Item {
         enabled: schemePicker.open
         onClicked: schemePicker.open = false
     }
+    // ---------- Close the Scheme List ----------
 
     // ---------- Bar ----------
     // The only background of the window. It takes on a hint of the selected
     // wallpaper's main color: a dark one below light text, a pale one below
     // dark text.
     Rectangle {
+        // ---------- Properties ----------
         id: bar
         z: 2    // the scheme list hangs over the carousel
         anchors {
@@ -135,15 +146,20 @@ Item {
         color: !carousel.selected ? Theme.bg
             : isLight ? Qt.tint(Theme.bg, Qt.alpha(carousel.selected.vivid, 0.2))
             : Qt.tint(Theme.bg, Qt.alpha(Qt.darker(carousel.selected.vivid, 2.8), 0.45))
+        // ---------- Properties ----------
 
+        // ---------- Catch Clicks ----------
         // Clicks between the buttons do not close.
         MouseArea {
             anchors.fill: parent
         }
+        // ---------- Catch Clicks ----------
 
+        // ---------- Color Fade ----------
         Behavior on color {
             ColorAnimation { duration: 350; easing.type: Easing.OutCubic }
         }
+        // ---------- Color Fade ----------
 
         // ---------- Favorites, Colors, Scheme and Mode ----------
         Row {
@@ -188,6 +204,7 @@ Item {
                 height: 20
                 color: Theme.border
             }
+            // ---------- Separator ----------
 
             // ---------- Matugen Scheme ----------
             SchemePicker {
@@ -197,6 +214,7 @@ Item {
                 background: bar.color
                 onPicked: scheme => Appearance.setScheme(scheme)
             }
+            // ---------- Matugen Scheme ----------
 
             // ---------- Light and Dark Mode ----------
             SettingsChoice {
@@ -204,8 +222,11 @@ Item {
                 value: Appearance.mode
                 onSelected: value => Appearance.setMode(value)
             }
+            // ---------- Light and Dark Mode ----------
         }
+        // ---------- Favorites, Colors, Scheme and Mode ----------
     }
+    // ---------- Bar ----------
 
     // ---------- Carousel ----------
     WallpaperCarousel {
@@ -224,6 +245,7 @@ Item {
         onMoved: view.selectedPath = selected?.path ?? ""
         onWallpapersChanged: view.restoreSelection()
     }
+    // ---------- Carousel ----------
 
     // ---------- Empty or Loading ----------
     Text {
@@ -238,6 +260,7 @@ Item {
         layer.enabled: true
         layer.effect: TextShadow {}
     }
+    // ---------- Empty or Loading ----------
 
     // ---------- Details ----------
     Column {
@@ -280,4 +303,5 @@ Item {
             font.pixelSize: Theme.fontSizeNormal
         }
     }
+    // ---------- Details ----------
 }

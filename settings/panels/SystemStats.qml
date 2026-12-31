@@ -2,15 +2,19 @@
 // Live usage values, read directly from /proc and /sys without starting any
 // programs. Only runs while an instance exists. Values are -1 until known.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: root
 
     property int interval: 1000         // ms between two readings
     signal updated()
+    // ---------- Properties ----------
 
     // ---------- Values ----------
     property real cpuUsage: -1          // 0 to 1
@@ -21,6 +25,7 @@ Scope {
     property real memoryTotal: -1
     property real vramUsed: -1
     property real vramTotal: -1
+    // ---------- Values ----------
 
     // ---------- Sensor Files ----------
     property string gpuFolder: ""
@@ -59,6 +64,7 @@ Scope {
             }
         }
     }
+    // ---------- Sensor Files ----------
 
     // ---------- Files ----------
     StatFile { id: cpuFile; path: "/proc/stat" }
@@ -68,6 +74,7 @@ Scope {
     StatFile { id: gpuUsageView; path: root.gpuFolder ? root.gpuFolder + "/gpu_busy_percent" : "" }
     StatFile { id: vramUsedView; path: root.gpuFolder ? root.gpuFolder + "/mem_info_vram_used" : "" }
     StatFile { id: vramTotalView; path: root.gpuFolder ? root.gpuFolder + "/mem_info_vram_total" : "" }
+    // ---------- Files ----------
 
     // ---------- CPU ----------
     // /proc/stat counts time since boot, so usage is the change between reads.
@@ -86,6 +93,7 @@ Scope {
         root.lastTotal = total;
         root.lastIdle = idle;
     }
+    // ---------- CPU ----------
 
     // ---------- Memory ----------
     function updateMemory() {
@@ -97,6 +105,7 @@ Scope {
         root.memoryTotal = Number(total[1]) * 1024;
         root.memoryUsed = root.memoryTotal - Number(available[1]) * 1024;
     }
+    // ---------- Memory ----------
 
     // ---------- Update ----------
     function update() {
@@ -119,4 +128,5 @@ Scope {
         repeat: true
         onTriggered: root.update()
     }
+    // ---------- Update ----------
 }

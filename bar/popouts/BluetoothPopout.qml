@@ -2,12 +2,15 @@
 // Bluetooth on or off, the paired devices with state and charge, and how this
 // computer appears to others.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar.popouts
 import qs.settings.controls
+// ---------- Imports ----------
 
 PopoutPage {
+    // ---------- Properties ----------
     id: page
     signal settingsRequested()
     property var adapter: null          // BluetoothAdapter
@@ -22,6 +25,7 @@ PopoutPage {
     width: 360
     title: "Bluetooth"
     icon: !powered ? "\udb80\udcb2" : connected > 0 ? "\udb80\udcb1" : "\udb80\udcaf"
+    // ---------- Properties ----------
 
     // ---------- On and Off ----------
     SettingsRow {
@@ -35,6 +39,7 @@ PopoutPage {
             onToggled: page.adapter.enabled = !page.powered
         }
     }
+    // ---------- On and Off ----------
 
     // ---------- Devices ----------
     Repeater {
@@ -53,6 +58,7 @@ PopoutPage {
         color: Theme.textMuted
         font.pixelSize: Theme.fontSizeSmall
     }
+    // ---------- Devices ----------
 
     // ---------- This Computer ----------
     PopoutRow {
@@ -69,4 +75,5 @@ PopoutPage {
         text: "Add a device"
         onClicked: page.settingsRequested()
     }
+    // ---------- This Computer ----------
 }

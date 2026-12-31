@@ -7,6 +7,7 @@ Runs until it is stopped, see PhoneStore.qml. It reads over D-Bus with busctl
 and waits for signals with gdbus, so no Python packages are needed.
 """
 
+# ---------- Imports ----------
 import ctypes
 import json
 import select
@@ -15,11 +16,15 @@ import signal
 import subprocess
 import sys
 import time
+# ---------- Imports ----------
 
+# ---------- Constants ----------
 SERVICE = "org.kde.kdeconnect"
 ROOT = "/modules/kdeconnect"
+# ---------- Constants ----------
 
 
+# ---------- Call ----------
 def call(path, interface, method, *args, timeout=5):
     """Answer of a D-Bus method, or None if it fails."""
     try:
@@ -29,13 +34,17 @@ def call(path, interface, method, *args, timeout=5):
         return json.loads(answer.stdout)["data"][0] if answer.returncode == 0 else None
     except (OSError, ValueError, KeyError, IndexError, subprocess.TimeoutExpired):
         return None
+# ---------- Call ----------
 
 
+# ---------- Properties ----------
 def properties(path, interface):
     values = call(path, "org.freedesktop.DBus.Properties", "GetAll", "s", interface)
     return {name: value["data"] for name, value in (values or {}).items()}
+# ---------- Properties ----------
 
 
+# ---------- Devices ----------
 def devices():
     """All paired devices as (path, properties)."""
     found = []
@@ -43,8 +52,10 @@ def devices():
         path = f"{ROOT}/devices/{device}"
         found.append((path, dict(properties(path, SERVICE + ".device"), id=device)))
     return found
+# ---------- Devices ----------
 
 
+# ---------- Notifications ----------
 def notifications(path):
     interface = SERVICE + ".device.notifications"
     found = []
@@ -64,8 +75,10 @@ def notifications(path):
             "replyId": one.get("replyId", ""),
         })
     return found
+# ---------- Notifications ----------
 
 
+# ---------- Media ----------
 def media(path):
     """What plays on the phone, or None without a player."""
     player = properties(path + "/mprisremote", SERVICE + ".device.mprisremote")
@@ -77,8 +90,10 @@ def media(path):
         "artist": player.get("artist", ""),
         "playing": player.get("isPlaying", False),
     }
+# ---------- Media ----------
 
 
+# ---------- Browse ----------
 def browse(device):
     """Mounts the storage of the phone and opens it in the file manager."""
     path = f"{ROOT}/devices/{device}/sftp"
@@ -97,16 +112,20 @@ def browse(device):
     folder = folders[0] if folders else call(path, interface, "mountPoint")
     opener = "dolphin" if shutil.which("dolphin") else "xdg-open"
     subprocess.Popen([opener, folder], start_new_session=True)
+# ---------- Browse ----------
 
 
+# ---------- Adb devices ----------
 def adb_devices():
     """Devices adb can use, and whether one still waits to be allowed."""
     answer = subprocess.run(["adb", "devices"], capture_output=True, text=True, timeout=10)
     entries = [line.split() for line in answer.stdout.splitlines()[1:]]
     ready = [entry[0] for entry in entries if entry[1:] == ["device"]]
     return ready, any(entry[1:] == ["unauthorized"] for entry in entries)
+# ---------- Adb devices ----------
 
 
+# ---------- Adb ----------
 def adb(*args, timeout=10):
     """What an adb command says, empty if it takes too long."""
     try:
@@ -114,8 +133,10 @@ def adb(*args, timeout=10):
                               timeout=timeout).stdout
     except subprocess.TimeoutExpired:
         return ""
+# ---------- Adb ----------
 
 
+# ---------- Wireless ----------
 def wireless(kind, addresses):
     """Where the phone offers wireless debugging: "connect", or "pairing" while
     it shows a pairing code."""
@@ -125,8 +146,10 @@ def wireless(kind, addresses):
                 and parts[2].rsplit(":", 1)[0] in addresses):
             return parts[2]
     return None
+# ---------- Wireless ----------
 
 
+# ---------- Pair ----------
 def pair(address):
     """Asks for the code the phone shows. Needed once for wireless debugging."""
     answer = subprocess.run(
@@ -136,8 +159,10 @@ def pair(address):
     if answer.returncode != 0 or not code:
         return False
     return "Successfully paired" in adb("pair", address, code, timeout=20)
+# ---------- Pair ----------
 
 
+# ---------- Connect ----------
 def connect(device):
     """Name adb uses for the phone, over USB or the network. None if it cannot
     be reached, after saying why."""
@@ -174,8 +199,10 @@ def connect(device):
         return failed("Plug the phone in with a data cable, or turn on Wireless "
                       "debugging in its developer options.")
     return serials[0]
+# ---------- Connect ----------
 
 
+# ---------- Mirror ----------
 def mirror(device):
     """Shows the screen of the phone in a window."""
     serial = connect(device)
@@ -188,8 +215,10 @@ def mirror(device):
                   if "ERROR" in line]
         subprocess.run(["notify-send", "Phone screen",
                         errors[0] if errors else "scrcpy could not show the phone."])
+# ---------- Mirror ----------
 
 
+# ---------- State ----------
 def state():
     result = {
         "installed": shutil.which("kdeconnect-cli") is not None,
@@ -227,13 +256,17 @@ def state():
                       charging=battery.get("isCharging", False),
                       notifications=notifications(path))
     return result
+# ---------- State ----------
 
 
+# ---------- With parent ----------
 def with_parent():
     """In the child: it also ends when this script is killed (PR_SET_PDEATHSIG)."""
     ctypes.CDLL(None).prctl(1, signal.SIGTERM)
+# ---------- With parent ----------
 
 
+# ---------- Main ----------
 def main():
     # Stopped by the shell: "finally" below still ends gdbus.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
@@ -271,8 +304,10 @@ def main():
             report()
     finally:
         monitor.terminate()
+# ---------- Main ----------
 
 
+# ---------- Start ----------
 if __name__ == "__main__":
     try:
         if sys.argv[1:2] == ["browse"]:
@@ -283,3 +318,4 @@ if __name__ == "__main__":
             main()
     except (BrokenPipeError, KeyboardInterrupt):
         pass
+# ---------- Start ----------

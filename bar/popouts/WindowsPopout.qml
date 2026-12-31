@@ -4,6 +4,7 @@
 // window or opens a tray program, middle click closes a window, right click
 // unfolds the menu below the line.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
@@ -12,8 +13,10 @@ import qs
 import qs.bar
 import qs.config
 import qs.launcher
+// ---------- Imports ----------
 
 Flickable {
+    // ---------- Properties ----------
     id: page
     required property ShellScreen screen
     property var current: null          // window named in the bar
@@ -31,15 +34,21 @@ Flickable {
     interactive: contentHeight > height
     boundsBehavior: Flickable.StopAtBounds
     clip: true
+    // ---------- Properties ----------
 
+    // ---------- Unfold ----------
     function unfold(target) {
         unfolded = unfolded === target ? null : target;
     }
+    // ---------- Unfold ----------
 
+    // ---------- List ----------
     Column {
+        // ---------- Properties ----------
         id: list
         width: page.width
         spacing: 2
+        // ---------- Properties ----------
 
         // ---------- Windows ----------
         Heading {
@@ -93,6 +102,7 @@ Flickable {
                 }
             }
         }
+        // ---------- Windows ----------
 
         // ---------- Tray ----------
         Item {
@@ -151,14 +161,19 @@ Flickable {
                 }
             }
         }
+        // ---------- Tray ----------
     }
+    // ---------- List ----------
 
+    // ---------- Heading ----------
     component Heading: BarText {
         height: 24
         color: Theme.textMuted
         font.pixelSize: Theme.fontSizeSmall
     }
+    // ---------- Heading ----------
 
+    // ---------- Line ----------
     // One window or tray program
     component Line: Rectangle {
         id: line
@@ -199,7 +214,9 @@ Flickable {
             onClicked: event => line.clicked(event.button)
         }
     }
+    // ---------- Line ----------
 
+    // ---------- Fold ----------
     // The unfolded menu, indented below its line
     component Fold: Rectangle {
         default property alias content: inner.data
@@ -215,4 +232,5 @@ Flickable {
             width: parent.width - 36
         }
     }
+    // ---------- Fold ----------
 }

@@ -2,11 +2,13 @@
 // Light or dark mode, color scheme and the Matugen call behind them. Used by the settings page
 // and the wallpaper switcher, so both always show the same choice.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import qs.config
+// ---------- Imports ----------
 
 Singleton {
     // ---------- Mode ----------
@@ -24,6 +26,7 @@ Singleton {
         Config.wallpaper.mode = value;
         run("");
     }
+    // ---------- Mode ----------
 
     // ---------- Scheme ----------
     // As accepted by "matugen image --type"
@@ -41,6 +44,7 @@ Singleton {
         Config.wallpaper.scheme = value;
         run("");
     }
+    // ---------- Scheme ----------
 
     // ---------- Matugen ----------
     // Uses the saved scheme and mode. Without a path, only the colors of the
@@ -50,4 +54,5 @@ Singleton {
         Quickshell.execDetached(["bash", Quickshell.shellPath("wallpaper/apply.sh"),
             path, Config.wallpaper.scheme, Config.wallpaper.mode]);
     }
+    // ---------- Matugen ----------
 }

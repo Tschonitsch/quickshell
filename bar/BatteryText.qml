@@ -2,12 +2,15 @@
 // Charge of a laptop battery. Hidden on computers without one. Clicking opens
 // the battery settings.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Services.UPower
 import qs
 import qs.bar.popouts
+// ---------- Imports ----------
 
 BarButton {
+    // ---------- Properties ----------
     id: button
     signal settingsRequested()
     readonly property var battery: PowerPlans.demo ? PowerPlans.demoBattery : UPower.displayDevice
@@ -23,13 +26,20 @@ BarButton {
     ringFraction: percent / 100
     status: percent
     text: icon
+    // ---------- Properties ----------
+    // ---------- Details ----------
     details: Component {
         BatteryPopout {
             battery: button.battery
             icon: button.icon
         }
     }
+    // ---------- Details ----------
+    // ---------- Properties ----------
     color: draining && percent <= 15 ? Theme.error : Theme.accent
+    // ---------- Properties ----------
 
+    // ---------- On Clicked ----------
     onClicked: settingsRequested()
+    // ---------- On Clicked ----------
 }

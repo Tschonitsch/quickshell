@@ -3,14 +3,17 @@
 // to three dots in the corner of a day are its appointments in calcurse, lines
 // are entries on several days, see SpanLines.qml. Used by the dashboard page.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
 import qs.calendar
 import qs.quick
 import qs.settings.controls
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: card
     property string title       // for the search of the settings
     title: "Calendar"
@@ -28,6 +31,7 @@ Rectangle {
     height: implicitHeight
     radius: Theme.corner(20)
     color: Theme.surface
+    // ---------- Properties ----------
 
     // ---------- Month ----------
     SystemClock {
@@ -53,21 +57,29 @@ Rectangle {
     }
 
     Column {
+        // ---------- Properties ----------
         id: content
         x: card.padding
         y: card.padding - 4
         width: parent.width - 2 * card.padding
         spacing: 6
+        // ---------- Properties ----------
 
+        // ---------- Section ----------
         Repeater {
+            // ---------- Properties ----------
             model: card.months
+            // ---------- Properties ----------
 
+            // ---------- Section ----------
             Column {
+                // ---------- Properties ----------
                 id: section
                 required property int index
                 readonly property date first: card.month(index)
                 width: content.width
                 spacing: 6
+                // ---------- Properties ----------
 
                 // ---------- Name and Navigation ----------
                 Item {
@@ -105,8 +117,10 @@ Rectangle {
                 }
 
                 Grid {
+                    // ---------- Properties ----------
                     id: grid
                     columns: 7
+                    // ---------- Properties ----------
 
                     // ---------- Weekdays ----------
                     Repeater {
@@ -122,12 +136,17 @@ Rectangle {
                             font.pixelSize: Theme.fontSizeSmall
                         }
                     }
+                    // ---------- Weekdays ----------
 
                     // ---------- Days ----------
                     Repeater {
+                        // ---------- Properties ----------
                         model: 42       // six weeks, so the height never changes
+                        // ---------- Properties ----------
 
+                        // ---------- Day ----------
                         Item {
+                            // ---------- Properties ----------
                             id: day
                             required property int index
                             readonly property date date: card.cell(section.first, index)
@@ -139,7 +158,9 @@ Rectangle {
                             // With several months the days around one would show twice.
                             opacity: outside && card.months > 1 ? 0 : 1
                             enabled: opacity > 0
+                            // ---------- Properties ----------
 
+                            // ---------- Highlight ----------
                             Rectangle {
                                 id: highlight
                                 anchors.centerIn: parent
@@ -150,7 +171,9 @@ Rectangle {
                                 border.width: day.isSelected && !day.isToday ? 2 : 0
                                 border.color: Theme.accent
                             }
+                            // ---------- Highlight ----------
 
+                            // ---------- Day Number ----------
                             SettingsText {
                                 anchors.centerIn: parent
                                 text: day.date.getDate()
@@ -159,18 +182,24 @@ Rectangle {
                                 font.pixelSize: card.cellHeight < 44 ? Theme.fontSizeSmall : Theme.fontSizeLarge
                                 font.weight: day.isToday ? Font.Bold : Font.Normal
                             }
+                            // ---------- Day Number ----------
 
+                            // ---------- Span Lines ----------
                             SpanLines {
                                 anchors.fill: parent
                                 date: day.date
                                 outline: day.isToday || day.isSelected ? highlight : null
                                 base: (day.height + Math.min(day.height, day.markSize)) / 2
                             }
+                            // ---------- Span Lines ----------
 
+                            // ---------- Properties ----------
                             // Appointments of this day alone are dots in the upper right
                             // corner, those on several days have a line below instead.
                             readonly property var spanned: Calcurse.spans[Calcurse.key(date)] ?? []
                             readonly property real markSize: Math.max(36, Math.min(width - 4, height - 4))
+                            // ---------- Properties ----------
+                            // ---------- Entry Dots ----------
                             Row {
                                 x: (day.width + day.markSize) / 2 - width - 3
                                 y: (day.height - Math.min(day.height, day.markSize)) / 2 + 3
@@ -188,7 +217,9 @@ Rectangle {
                                     }
                                 }
                             }
+                            // ---------- Entry Dots ----------
 
+                            // ---------- Day Mouse ----------
                             MouseArea {
                                 id: dayMouse
                                 anchors.fill: parent
@@ -196,10 +227,17 @@ Rectangle {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: card.dayClicked(day.date)
                             }
+                            // ---------- Day Mouse ----------
                         }
+                        // ---------- Day ----------
                     }
+                    // ---------- Days ----------
                 }
+                // ---------- Name and Navigation ----------
             }
+            // ---------- Section ----------
         }
+        // ---------- Section ----------
     }
+    // ---------- Month ----------
 }

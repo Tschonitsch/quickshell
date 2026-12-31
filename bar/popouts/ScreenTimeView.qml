@@ -2,20 +2,27 @@
 // What the notification center and the settings page of the screen time share: the parts of the day, their colors,
 // how times are written and how a window is shown.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Wayland
 import qs
 import qs.bar.popouts
 import qs.config
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: page
     signal opened()                     // a window
     signal settingsRequested()
     readonly property int spacing: 12
+    // ---------- Properties ----------
 
+    // ---------- On Completed ----------
     Component.onCompleted: ScreenTime.refresh()
+    // ---------- On Completed ----------
 
+    // ---------- Refresh Timer ----------
     // Keeps the open page up to date.
     Timer {
         interval: 10000
@@ -23,6 +30,7 @@ Item {
         repeat: true
         onTriggered: ScreenTime.refresh()
     }
+    // ---------- Refresh Timer ----------
 
     // ---------- Parts ----------
     // The four longest, everything else together. Under a minute is left out,
@@ -81,4 +89,5 @@ Item {
         window.activate();
         opened();
     }
+    // ---------- Parts ----------
 }

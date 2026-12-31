@@ -2,12 +2,15 @@
 // The lock screen of one monitor: a card over the blurred wallpaper. It grows
 // out of a lock and shrinks back into it when the password was right.
 
+// ---------- Imports ----------
 import QtQuick
 import QtQuick.Effects
 import qs
 import qs.lock
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: view
     required property var auth
     required property var info
@@ -18,7 +21,10 @@ Rectangle {
     readonly property int duration: 380
 
     color: Theme.bg
+    // ---------- Properties ----------
+    // ---------- On Completed ----------
     Component.onCompleted: Qt.callLater(() => open = true)
+    // ---------- On Completed ----------
 
     // ---------- Wallpaper ----------
     // Blurred anyway, so a small copy is enough.
@@ -45,9 +51,11 @@ Rectangle {
             NumberAnimation { duration: 250 }
         }
     }
+    // ---------- Wallpaper ----------
 
     // ---------- Card ----------
     Rectangle {
+        // ---------- Properties ----------
         id: card
         readonly property int fullWidth: 1240
         readonly property int fullHeight: 640
@@ -60,16 +68,23 @@ Rectangle {
         radius: Theme.corner(view.grown ? 48 : 70)
         color: Theme.bg
         clip: true
+        // ---------- Properties ----------
 
+        // ---------- Width Animation ----------
         Behavior on width {
             NumberAnimation { duration: view.duration; easing.type: Easing.OutCubic }
         }
+        // ---------- Width Animation ----------
+        // ---------- Height Animation ----------
         Behavior on height {
             NumberAnimation { duration: view.duration; easing.type: Easing.OutCubic }
         }
+        // ---------- Height Animation ----------
+        // ---------- Radius Animation ----------
         Behavior on radius {
             NumberAnimation { duration: view.duration; easing.type: Easing.OutCubic }
         }
+        // ---------- Radius Animation ----------
 
         // ---------- Lock ----------
         Text {
@@ -84,10 +99,12 @@ Rectangle {
                 NumberAnimation { duration: 180 }
             }
         }
+        // ---------- Lock ----------
 
         // ---------- Content ----------
         // Transparent at first, but it takes the password from the beginning.
         Item {
+            // ---------- Properties ----------
             id: content
             anchors.centerIn: parent
             width: card.fullWidth - 48
@@ -97,20 +114,28 @@ Rectangle {
 
             readonly property int gap: 14
             readonly property int side: 330
+            // ---------- Properties ----------
 
+            // ---------- Content Fade ----------
             Behavior on opacity {
                 NumberAnimation { duration: view.leaving ? 120 : view.duration }
             }
+            // ---------- Content Fade ----------
+            // ---------- Weather ----------
             Behavior on scale {
                 NumberAnimation { duration: view.duration; easing.type: Easing.OutCubic }
             }
+            // ---------- Weather ----------
 
+            // ---------- Weather ----------
             LockWeather {
                 id: weather
                 width: content.side
                 height: implicitHeight
             }
+            // ---------- Weather ----------
 
+            // ---------- Lock Media ----------
             LockMedia {
                 anchors {
                     top: weather.bottom
@@ -120,7 +145,9 @@ Rectangle {
                 width: content.side
                 player: view.info.player
             }
+            // ---------- Lock Media ----------
 
+            // ---------- Lock Login ----------
             LockLogin {
                 anchors {
                     top: parent.top
@@ -131,7 +158,9 @@ Rectangle {
                 auth: view.auth
                 face: view.info.face
             }
+            // ---------- Lock Login ----------
 
+            // ---------- Load ----------
             LockLoad {
                 id: load
                 anchors.right: parent.right
@@ -139,7 +168,9 @@ Rectangle {
                 height: implicitHeight
                 load: view.info.load
             }
+            // ---------- Load ----------
 
+            // ---------- Lock Notifications ----------
             LockNotifications {
                 anchors {
                     top: load.bottom
@@ -150,6 +181,9 @@ Rectangle {
                 width: content.side
                 apps: view.info.apps
             }
+            // ---------- Lock Notifications ----------
         }
+        // ---------- Content ----------
     }
+    // ---------- Card ----------
 }

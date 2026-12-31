@@ -2,6 +2,7 @@
 // Second tab of the quick menu: this week with its weather, the appointments of
 // the chosen day, the notes to check off and a button for the dashboard.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
@@ -9,17 +10,22 @@ import qs.calendar
 import qs.settings.controls
 import qs.settings.panels
 import qs.config
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: planner
     signal dashboardRequested()
     readonly property int gap: 14
     readonly property var names: Qt.locale("en_US")
+    // ---------- Properties ----------
 
+    // ---------- Clock ----------
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
+    // ---------- Clock ----------
 
     // ---------- Week ----------
     // Always at noon, so daylight saving never moves a date to another day.
@@ -32,6 +38,7 @@ Item {
     readonly property date day: week[chosen]
     readonly property var entries: Calcurse.on(day)
     property bool help: false            // how to type, opened with the question mark
+    // ---------- Week ----------
 
     // ---------- Weather ----------
     readonly property var weather: WeatherStore.weather
@@ -48,26 +55,37 @@ Item {
             low: Math.round(days.temperature_2m_min[index]) + "°"
         };
     }
+    // ---------- Weather ----------
 
     // ---------- Days ----------
     Rectangle {
+        // ---------- Properties ----------
         radius: Theme.corner(20)
         color: Theme.surface
         id: strip
         width: parent.width
         height: 104
+        // ---------- Properties ----------
 
+        // ---------- Days ----------
         Row {
+            // ---------- Properties ----------
             id: days
             anchors {
                 fill: parent
                 margins: 6
             }
+            // ---------- Properties ----------
 
+            // ---------- Cell ----------
             Repeater {
+                // ---------- Properties ----------
                 model: 7
+                // ---------- Properties ----------
 
+                // ---------- Cell ----------
                 Rectangle {
+                    // ---------- Properties ----------
                     id: cell
                     required property int index
                     readonly property date date: planner.week[index]
@@ -80,7 +98,9 @@ Item {
                     radius: Theme.corner(15)
                     color: "transparent"
                     readonly property bool on: isToday      // more light under the mouse
+                    // ---------- Properties ----------
 
+                    // ---------- Frame ----------
                     // Today is filled, the chosen day outlined. A little smaller
                     // than the cell, so the lines have room for their gap.
                     Rectangle {
@@ -94,7 +114,9 @@ Item {
                         border.width: cell.chosen && !cell.isToday ? 2 : 0
                         border.color: Theme.accent
                     }
+                    // ---------- Frame ----------
 
+                    // ---------- Day Column ----------
                     Column {
                         anchors.centerIn: parent
                         anchors.verticalCenterOffset: -2       // room for the lines
@@ -129,7 +151,9 @@ Item {
                             font.pixelSize: Theme.fontSizeSmall
                         }
                     }
+                    // ---------- Day Column ----------
 
+                    // ---------- Span Lines ----------
                     SpanLines {
                         anchors.fill: parent
                         date: cell.date
@@ -137,9 +161,13 @@ Item {
                         outline: cell.isToday || cell.chosen ? frame : null
                         base: height - 2
                     }
+                    // ---------- Span Lines ----------
 
+                    // ---------- Properties ----------
                     // A dot in the corner for appointments of this day alone
                     readonly property var spanned: Calcurse.spans[Calcurse.key(date)] ?? []
+                    // ---------- Properties ----------
+                    // ---------- Appointment Dot ----------
                     Rectangle {
                         anchors {
                             top: parent.top
@@ -152,21 +180,31 @@ Item {
                         radius: 2.5
                         color: cell.isToday ? Theme.accentText : Theme.accent
                     }
+                    // ---------- Appointment Dot ----------
 
+                    // ---------- Choose Day ----------
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: planner.chosen = cell.index
                     }
+                    // ---------- Choose Day ----------
                 }
+                // ---------- Cell ----------
             }
+            // ---------- Cell ----------
 
+            // ---------- Properties ----------
             HoverGlide { inset: 2 }
+            // ---------- Properties ----------
         }
+        // ---------- Days ----------
     }
+    // ---------- Days ----------
 
     // ---------- Chosen Day and Notes ----------
     Flickable {
+        // ---------- Properties ----------
         anchors {
             top: strip.bottom
             topMargin: planner.gap
@@ -177,26 +215,38 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         contentHeight: content.height
+        // ---------- Properties ----------
 
+        // ---------- Content ----------
         Column {
+            // ---------- Properties ----------
             id: content
             width: parent.width
             spacing: planner.gap
+            // ---------- Properties ----------
 
+            // ---------- Day Weather ----------
             Rectangle {
+                // ---------- Properties ----------
                 radius: Theme.corner(20)
                 color: Theme.surface
                 width: parent.width
                 height: appointments.height + 24
+                // ---------- Properties ----------
 
+                // ---------- Appointments ----------
                 Column {
+                    // ---------- Properties ----------
                     id: appointments
                     x: 12
                     y: 12
                     width: parent.width - 24
                     spacing: 6
+                    // ---------- Properties ----------
 
+                    // ---------- Head ----------
                     Item {
+                        // ---------- Properties ----------
                         id: head
                         readonly property var sky: planner.forecast(planner.day)
                         readonly property bool now: planner.day.getTime() === planner.today.getTime()
@@ -204,7 +254,9 @@ Item {
                         readonly property int code: now ? planner.weather.current.weather_code : sky?.code ?? 0
                         width: parent.width
                         height: 52
+                        // ---------- Properties ----------
 
+                        // ---------- Symbol ----------
                         SettingsText {
                             id: symbol
                             x: 6
@@ -216,7 +268,9 @@ Item {
                             font.family: Theme.fontIcon
                             color: Theme.accent
                         }
+                        // ---------- Symbol ----------
 
+                        // ---------- Degrees ----------
                         SettingsText {
                             id: degrees
                             anchors {
@@ -231,7 +285,9 @@ Item {
                             font.pixelSize: 30
                             font.weight: Font.Bold
                         }
+                        // ---------- Degrees ----------
 
+                        // ---------- Date and Weather ----------
                         Column {
                             anchors {
                                 left: degrees.visible ? degrees.right : parent.left
@@ -257,8 +313,11 @@ Item {
                                 font.pixelSize: Theme.fontSizeSmall
                             }
                         }
+                        // ---------- Date and Weather ----------
                     }
+                    // ---------- Head ----------
 
+                    // ---------- Weather Hours ----------
                     // The hours of the day, as on the weather page of the dashboard
                     WeatherHours {
                         visible: head.sky !== null
@@ -269,7 +328,9 @@ Item {
                         today: planner.weather?.all.time.indexOf(WeatherStore.date) ?? 0
                         currentHour: WeatherStore.hour
                     }
+                    // ---------- Weather Hours ----------
 
+                    // ---------- Appointment Rows ----------
                     Repeater {
                         model: planner.entries
 
@@ -287,16 +348,22 @@ Item {
                             onRemoved: Calcurse.remove(modelData.hash)
                         }
                     }
+                    // ---------- Appointment Rows ----------
 
+                    // ---------- Settings Text: No appointments ----------
                     SettingsText {
                         visible: planner.entries.length === 0
                         x: 10
                         text: "No appointments"
                         color: Theme.textMuted
                     }
+                    // ---------- Settings Text: No appointments ----------
                 }
+                // ---------- Appointments ----------
             }
+            // ---------- Day Weather ----------
 
+            // ---------- To Do ----------
             Rectangle {
                 radius: Theme.corner(20)
                 color: Theme.surface
@@ -330,8 +397,11 @@ Item {
                     }
                 }
             }
+            // ---------- To Do ----------
         }
+        // ---------- Content ----------
     }
+    // ---------- Chosen Day and Notes ----------
 
     // ---------- Help ----------
     // The same examples as in the card of the dashboard, see DayEntries.qml
@@ -386,6 +456,7 @@ Item {
             }
         }
     }
+    // ---------- Help ----------
 
     // ---------- New ----------
     // An appointment goes to the chosen day, "- text" becomes a note.
@@ -431,6 +502,7 @@ Item {
             onClicked: planner.help = !planner.help
         }
     }
+    // ---------- New ----------
 
     // ---------- Dashboard ----------
     // The large calendar with weather and world clock
@@ -442,4 +514,5 @@ Item {
         text: "\uf0e4  Open dashboard"
         onClicked: planner.dashboardRequested()
     }
+    // ---------- Dashboard ----------
 }

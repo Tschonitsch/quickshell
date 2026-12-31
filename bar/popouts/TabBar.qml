@@ -3,12 +3,15 @@
 // line below them moves to the selected one. Tab selects the next one, if the
 // window has the keyboard.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.settings.controls
 import qs.bar
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: bar
     property var tabs: []               // names
     property var icons: []
@@ -18,7 +21,9 @@ Item {
     signal selected(string name)
     readonly property real cellWidth: width / tabs.length
     height: 58
+    // ---------- Properties ----------
 
+    // ---------- Shortcut ----------
     // Not while something is typed, it could be lost with the page.
     Shortcut {
         sequence: "Tab"
@@ -26,10 +31,15 @@ Item {
         enabled: !bar.Window.activeFocusItem?.text
         onActivated: bar.selected(bar.tabs[(bar.tab + 1) % bar.tabs.length])
     }
+    // ---------- Shortcut ----------
 
+    // ---------- Labels ----------
     Row {
+        // ---------- Properties ----------
         id: labels
+        // ---------- Properties ----------
 
+        // ---------- Buttons ----------
         Repeater {
             id: buttons
             model: bar.tabs
@@ -85,12 +95,16 @@ Item {
                 }
             }
         }
+        // ---------- Buttons ----------
 
+        // ---------- Hover Glide ----------
         HoverGlide {
             inset: 4
             round: Theme.corner(16)
         }
+        // ---------- Hover Glide ----------
     }
+    // ---------- Labels ----------
 
     // ---------- Separator ----------
     Rectangle {
@@ -99,6 +113,7 @@ Item {
         height: 1
         color: Theme.surfaceHi
     }
+    // ---------- Separator ----------
 
     // ---------- Selected Tab ----------
     // Moves like the line of the workspaces: one end runs ahead and the
@@ -131,4 +146,5 @@ Item {
             NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
         }
     }
+    // ---------- Selected Tab ----------
 }

@@ -2,19 +2,24 @@
 // Pairs and connects devices and remembers how that went. Kept apart from the
 // rows: a device moves to another list once it is paired.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: actions
 
     // Device path -> { kind: "pair"|"connect"|"", hint, problem }
     property var states: ({})
     property var processes: ({})
+    // ---------- Properties ----------
 
+    // ---------- Functions ----------
     function stateOf(device) {
         return states[device.dbusPath] ?? { kind: "", hint: "", problem: "" };
     }
@@ -55,7 +60,9 @@ Singleton {
         processes[path] = process;
         process.running = true;
     }
+    // ---------- Functions ----------
 
+    // ---------- Runner ----------
     Component {
         id: runner
 
@@ -92,4 +99,5 @@ Singleton {
             }
         }
     }
+    // ---------- Runner ----------
 }

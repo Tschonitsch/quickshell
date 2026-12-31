@@ -7,30 +7,41 @@
 // The bar is a window of its own in the same color, so both look like one shape
 // and the frame stays when the bar is hidden.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs
 import qs.config
 import qs.frame
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: root
     property int barHeight: 42
     signal launcherRequested(var screen)
     signal quickRequested(var screen)
     signal notificationsRequested(var screen)
+    // ---------- Properties ----------
 
+    // ---------- Monitor ----------
     Variants {
+        // ---------- Properties ----------
         model: Quickshell.screens
+        // ---------- Properties ----------
 
+        // ---------- Monitor ----------
         Scope {
+            // ---------- Properties ----------
             id: monitor
             required property var modelData
             readonly property bool full: Screens.has(modelData.name)
+            // ---------- Properties ----------
 
             // ---------- Frame ----------
             PanelWindow {
+                // ---------- Properties ----------
                 id: frame
                 screen: monitor.modelData
                 anchors {
@@ -44,16 +55,22 @@ Scope {
                 WlrLayershell.namespace: "quickshell-frame"
                 WlrLayershell.layer: WlrLayer.Top
                 mask: monitor.full ? strips : nothing
+                // ---------- Properties ----------
 
+                // ---------- Strips ----------
                 Region {
                     id: strips
                     item: bottomEdge
                     Region { item: leftEdge }
                     Region { item: rightEdge }
                 }
+                // ---------- Strips ----------
 
+                // ---------- Properties ----------
                 Region { id: nothing }
+                // ---------- Properties ----------
 
+                // ---------- Inner Edge ----------
                 // Only the inner edge is round, the outer one is off the screen.
                 Rectangle {
                     readonly property int outside: 20
@@ -66,6 +83,7 @@ Scope {
                     border.width: Theme.frameWidth + outside
                     border.color: Theme.bg
                 }
+                // ---------- Inner Edge ----------
 
                 // ---------- Line ----------
                 // On the frame itself, so the bar and the menus cover it where
@@ -80,6 +98,7 @@ Scope {
                     border.width: Theme.borderWidth
                     border.color: Theme.border
                 }
+                // ---------- Line ----------
 
                 // ---------- Hover Strips ----------
                 EdgeTrigger {
@@ -119,7 +138,9 @@ Scope {
                     height: frame.sideHeight
                     onTriggered: root.notificationsRequested(monitor.modelData)
                 }
+                // ---------- Hover Strips ----------
             }
+            // ---------- Frame ----------
 
             // ---------- Reserved Space ----------
             FrameSpace {
@@ -142,6 +163,9 @@ Scope {
                 screen: monitor.modelData
                 anchors.right: true
             }
+            // ---------- Reserved Space ----------
         }
+        // ---------- Monitor ----------
     }
+    // ---------- Monitor ----------
 }

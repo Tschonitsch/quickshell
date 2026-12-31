@@ -1,10 +1,13 @@
 // NotificationButton.qml
 // Pill button on a notification card. Long texts are cut off at "maxWidth".
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: button
     property string text
     property real maxWidth: 400
@@ -14,11 +17,15 @@ Rectangle {
     height: 32
     radius: Theme.corner(height / 2)
     color: mouse.containsMouse ? Theme.hovered(Theme.surfaceHi) : Theme.surfaceHi
+    // ---------- Properties ----------
 
+    // ---------- Color Fade ----------
     Behavior on color {
         ColorAnimation { duration: Theme.animMed }
     }
+    // ---------- Color Fade ----------
 
+    // ---------- Button Text ----------
     Text {
         id: label
         anchors {
@@ -36,7 +43,9 @@ Rectangle {
         font.pixelSize: Theme.fontSizeSmall
         font.weight: Font.DemiBold
     }
+    // ---------- Button Text ----------
 
+    // ---------- Mouse ----------
     MouseArea {
         id: mouse
         anchors.fill: parent
@@ -44,4 +53,5 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onClicked: button.clicked()
     }
+    // ---------- Mouse ----------
 }

@@ -8,14 +8,18 @@
 // How it opens is chosen under Appearance. Everything follows "reveal", which
 // runs from 0 (closed) to 1 (open) and back.
 
+// ---------- Imports ----------
 import QtQuick
 import QtQuick.Shapes
 import qs
 import qs.bar
 import qs.config
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: popout
+    // ---------- Properties ----------
 
     // ---------- Options ----------
     readonly property int padding: 18
@@ -29,6 +33,7 @@ Item {
     readonly property int fadeOut: 80           // the content that is left
     // "slide", "genie", "drop", "rubber", "capsule", "blocks" or "ink"
     readonly property string style: Config.bar.animation
+    // ---------- Options ----------
     
     // ---------- State ----------
     property Item source: null                  // item under the mouse
@@ -44,6 +49,7 @@ Item {
     // The content is in one of two loaders, so the old one can fade out.
     property int slot: 0
     readonly property Loader loader: slot === 0 ? first : second
+    // ---------- State ----------
 
     // ---------- Open and Close ----------
     function enter(item, component) {
@@ -105,6 +111,7 @@ Item {
         if (open)
             split();
     }
+    // ---------- Open and Close ----------
 
     // ---------- Progress ----------
     property real reveal: open ? 1 : 0
@@ -140,6 +147,7 @@ Item {
         enabled: body.height > 1
         NumberAnimation { duration: popout.duration; easing.type: Easing.OutCubic }
     }
+    // ---------- Progress ----------
 
     // ---------- Shape ----------
     // Some draw an outline of their own until they are open.
@@ -158,6 +166,7 @@ Item {
         return PanelMotion.outline(style, reveal, atWidth, atHeight, center - atX,
             itemLeft - atX, source?.width ?? 0, radii);
     }
+    // ---------- Shape ----------
 
     // ---------- Rectangle ----------
     // Only slide and blocks grow it, the others have their full size at once.
@@ -176,12 +185,14 @@ Item {
         : PanelMotion.part(reveal, 0.8, 1)
     // Of the curves to the bar. An outline draws its own until it is open.
     readonly property real joinedTop: !outlined ? joined : shaping ? 0 : 1
+    // ---------- Rectangle ----------
 
     // ---------- Blocks ----------
     function split() {
         if (style === "blocks" && loader.item)
             PanelMotion.split(loader.item, popout);
     }
+    // ---------- Blocks ----------
 
     // ---------- Geometry ----------
     readonly property real fullHeight: (loader.item?.implicitHeight ?? 0) + 2 * padding
@@ -197,6 +208,7 @@ Item {
     readonly property real bodyWidth: pageWidth + (atLeft || atRight ? Theme.frameWidth : 0)
     readonly property real bodyX: atRight ? width - bodyWidth
         : atLeft ? 0 : Math.max(Theme.frameWidth + gap, center - bodyWidth / 2)
+    // ---------- Geometry ----------
 
     // ---------- Sides ----------
     // Space between a side of the panel and the frame, negative while it is over
@@ -229,6 +241,7 @@ Item {
     function bottomCorner(space) {
         return Math.max(0, Math.min(corner, space, body.height / 2));
     }
+    // ---------- Sides ----------
 
     // ---------- Opening ----------
     // Covers the line of the bar, so the panel is open to it: only as far as
@@ -255,9 +268,11 @@ Item {
             PathSvg { path: popout.outline.path }
         }
     }
+    // ---------- Opening ----------
 
     // ---------- Background ----------
     Rectangle {
+        // ---------- Properties ----------
         id: body
         x: popout.atX
         width: popout.atWidth
@@ -267,7 +282,9 @@ Item {
         color: popout.shaping ? "transparent" : Theme.bg
         bottomLeftRadius: popout.bottomCorner(popout.leftSpace)
         bottomRightRadius: popout.bottomCorner(popout.rightSpace)
+        // ---------- Properties ----------
 
+        // ---------- On Height Changed ----------
         // The content is only removed after the panel has closed.
         onHeightChanged: {
             if (height === 0 && !popout.open) {
@@ -276,7 +293,9 @@ Item {
                 second.sourceComponent = null;
             }
         }
+        // ---------- On Height Changed ----------
 
+        // ---------- Hover ----------
         HoverHandler {
             id: hover
             onHoveredChanged: {
@@ -286,6 +305,7 @@ Item {
                     closeTimer.restart();
             }
         }
+        // ---------- Hover ----------
 
         // ---------- Content ----------
         Item {
@@ -307,6 +327,7 @@ Item {
                 onLoaded: popout.split()
             }
         }
+        // ---------- Content ----------
 
         // ---------- Line ----------
         // A side over the frame has none: it is outside and cut off.
@@ -340,7 +361,9 @@ Item {
             height: Theme.borderWidth
             color: Theme.bg
         }
+        // ---------- Line ----------
     }
+    // ---------- Background ----------
 
     // ---------- Transitions ----------
     // To the bar, while there is space beside the panel
@@ -372,4 +395,5 @@ Item {
         size: Theme.frameRadius * popout.rightOver / Theme.frameWidth * popout.joined
         onLeft: false
     }
+    // ---------- Transitions ----------
 }

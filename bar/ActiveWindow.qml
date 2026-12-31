@@ -3,6 +3,7 @@
 // monitor. While the mouse is over it, the panel below lists all windows and
 // the tray.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -10,8 +11,10 @@ import Quickshell.Wayland
 import qs
 import qs.bar.popouts
 import qs.launcher
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: label
     required property ShellScreen screen
     property var popouts: null          // BarPopout that shows the list
@@ -23,15 +26,20 @@ Item {
     readonly property var active: ToplevelManager.activeToplevel
     readonly property var window: windows.find(entry => entry === active)
         ?? windows.find(entry => entry === lastWindow) ?? windows[0] ?? null
+    // ---------- Properties ----------
 
+    // ---------- Remember ----------
     function remember() {
         if (windows.includes(active))
             lastWindow = active;
     }
+    // ---------- Remember ----------
 
+    // ---------- Handlers ----------
     // Later, because "window" itself depends on the remembered one.
     onActiveChanged: Qt.callLater(remember)
     onWindowsChanged: Qt.callLater(remember)
+    // ---------- Handlers ----------
 
     // ---------- Name ----------
     // An empty workspace has no id, and looking that up finds some random program.
@@ -96,4 +104,5 @@ Item {
             font.pixelSize: Theme.fontSizeNormal
         }
     }
+    // ---------- Name ----------
 }

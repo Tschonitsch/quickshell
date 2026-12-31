@@ -3,9 +3,12 @@
 // the original after its action, this stays in the center. It has the same
 // properties, but no actions any more.
 
+// ---------- Imports ----------
 import QtQuick
+// ---------- Imports ----------
 
 QtObject {
+    // ---------- Properties ----------
     required property var record        // plain values, see NotificationService.keep()
     signal dismissed()
 
@@ -23,8 +26,11 @@ QtObject {
     readonly property bool hasInlineReply: false
     readonly property bool resident: false
     readonly property real expireTimeout: -1
+    // ---------- Properties ----------
 
+    // ---------- Dismiss ----------
     function dismiss() {
         dismissed();
     }
+    // ---------- Dismiss ----------
 }

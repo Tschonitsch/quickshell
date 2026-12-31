@@ -2,14 +2,17 @@
 // The phone paired with KDE Connect, read once for all bars by phone.py, and
 // what can be sent to it.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: store
     property var state: ({})
     readonly property bool installed: state.installed ?? false
@@ -27,7 +30,9 @@ Singleton {
     readonly property var media: state.media ?? null            // while a player is there
     // Said after something was sent, empty again shortly after
     property string message
+    // ---------- Properties ----------
 
+    // ---------- Send and Send Clipboard ----------
     function send(option, value, done) {
         const command = ["kdeconnect-cli", "-d", state.id, option];
         Quickshell.execDetached(value === undefined ? command : [...command, value]);
@@ -38,10 +43,14 @@ Singleton {
     function sendClipboard() {
         send("--send-clipboard", undefined, "Clipboard sent");
     }
+    // ---------- Send and Send Clipboard ----------
 
+    // ---------- Properties ----------
     // The window of scrcpy, also one from before the shell was reloaded
     readonly property string mirrorProcess: "^scrcpy .*--window-title Phone mirror"
+    // ---------- Properties ----------
 
+    // ---------- Functions ----------
     function checkMirror() {
         finder.running = true;
     }
@@ -110,19 +119,25 @@ Singleton {
     function search() {
         Quickshell.execDetached(["kdeconnect-cli", "--refresh"]);
     }
+    // ---------- Functions ----------
 
+    // ---------- Finder ----------
     Process {
         id: finder
         command: ["pgrep", "-f", store.mirrorProcess]
         onExited: code => store.mirroring = code === 0
     }
+    // ---------- Finder ----------
 
+    // ---------- Forget ----------
     Timer {
         id: forget
         interval: 2500
         onTriggered: store.message = ""
     }
+    // ---------- Forget ----------
 
+    // ---------- Reader ----------
     Process {
         id: reader
         running: Config.bar.enabled
@@ -137,4 +152,5 @@ Singleton {
             }
         }
     }
+    // ---------- Reader ----------
 }

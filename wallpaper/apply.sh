@@ -6,11 +6,13 @@
 #
 # With an empty image, the wallpaper stays and only its colors are regenerated.
 
+# ---------- Arguments ----------
 set -uo pipefail
 
 image="${1-}"
 scheme="${2:-scheme-neutral}"
 mode="${3:-dark}"
+# ---------- Arguments ----------
 
 # ---------- Wallpaper ----------
 if [[ -n "$image" ]]; then
@@ -21,6 +23,7 @@ else
     image="$(awww query | sed -n 's/^.*displaying: image: //p' | sed -n 1p)"
     [[ -f "$image" ]] || { echo "apply.sh: no current wallpaper found" >&2; exit 1; }
 fi
+# ---------- Wallpaper ----------
 
 # ---------- Colors ----------
 # One run at a time. If several choices were made quickly, only the colors of
@@ -35,3 +38,4 @@ flock 9
 # This does not change the dark one.
 matugen image --type "$scheme" --mode "$mode" --prefer darkness \
     --lightness-light -0.08 "$image" 9>&-
+# ---------- Colors ----------

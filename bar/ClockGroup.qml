@@ -4,12 +4,15 @@
 // screen are in use the background grows to the left and shows them. A panel
 // opens below the time.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
 import qs.config
+// ---------- Imports ----------
 
 BarButton {
+    // ---------- Properties ----------
     id: group
     textWidth: useWidth + time.implicitWidth + gap + date.implicitWidth
     padding: 16
@@ -22,21 +25,28 @@ BarButton {
     readonly property var names: Qt.locale("en_US")
 
     readonly property bool hovered: popouts?.source === group && popouts.sourceHovered
+    // ---------- Properties ----------
 
+    // ---------- Clock ----------
     Behavior on useWidth {
         NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
     }
+    // ---------- Clock ----------
 
+    // ---------- Clock ----------
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
+    // ---------- Clock ----------
 
+    // ---------- Bar Pill ----------
     BarPill {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
         z: -1
     }
+    // ---------- Bar Pill ----------
 
     // ---------- Time ----------
     BarText {
@@ -50,6 +60,7 @@ BarButton {
         font.pixelSize: Theme.fontSizeNormal * 2
         font.weight: Font.ExtraBold
     }
+    // ---------- Time ----------
 
     // ---------- In Use ----------
     // Hides the icons until the background has made room for them
@@ -66,6 +77,7 @@ BarButton {
             height: parent.height
         }
     }
+    // ---------- In Use ----------
 
     // ---------- Date ----------
     Row {
@@ -104,4 +116,5 @@ BarButton {
             }
         }
     }
+    // ---------- Date ----------
 }

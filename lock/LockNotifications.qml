@@ -2,18 +2,23 @@
 // Which apps have sent notifications and how many. Anyone can see the lock
 // screen, so nothing of what is written in them.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.lock
 import qs.settings.controls
+// ---------- Imports ----------
 
 LockTile {
+    // ---------- Properties ----------
     id: tile
     required property var apps          // [{ name, count }]
     readonly property int total: apps.reduce((sum, app) => sum + app.count, 0)
     readonly property int rowHeight: 48
     readonly property int fitting: Math.max(0, Math.floor((height - 2 * padding - title.height - 6) / (rowHeight + 8)))
+    // ---------- Properties ----------
 
+    // ---------- Title ----------
     SettingsText {
         id: title
         visible: tile.total > 0
@@ -21,6 +26,7 @@ LockTile {
         color: Theme.textDim
         font.weight: Font.DemiBold
     }
+    // ---------- Title ----------
 
     // ---------- Empty ----------
     Column {
@@ -41,6 +47,7 @@ LockTile {
             color: Theme.textMuted
         }
     }
+    // ---------- Empty ----------
 
     // ---------- Apps ----------
     Column {
@@ -99,4 +106,5 @@ LockTile {
             }
         }
     }
+    // ---------- Apps ----------
 }

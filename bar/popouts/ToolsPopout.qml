@@ -2,20 +2,27 @@
 // One row of tools: photo or video, then what to take. The color picker is only
 // there when hyprpicker is installed.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.hypr
 import qs.settings.controls
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: page
     signal done()       // a tool was chosen
 
     // As wide as the preview of a workspace, with the tools in the middle.
     implicitWidth: Math.max(Theme.leftPanelWidth, row.implicitWidth)
     implicitHeight: row.implicitHeight
+    // ---------- Properties ----------
+    // ---------- On Completed ----------
     Component.onCompleted: ScreenCapture.lookForPicker()
+    // ---------- On Completed ----------
 
+    // ---------- Row ----------
     Row {
         id: row
         anchors.horizontalCenter: parent.horizontalCenter
@@ -42,6 +49,7 @@ Item {
         }
 
         Divider {}
+        // ---------- Photo or Video ----------
 
         // ---------- What ----------
         Repeater {
@@ -60,6 +68,7 @@ Item {
                 }
             }
         }
+        // ---------- What ----------
 
         // ---------- Color ----------
         Divider {
@@ -74,8 +83,11 @@ Item {
                 ScreenCapture.pick();
             }
         }
+        // ---------- Color ----------
     }
+    // ---------- Row ----------
 
+    // ---------- Divider ----------
     // Not enabled, so the light under the mouse skips it.
     component Divider: Item {
         enabled: false
@@ -89,4 +101,5 @@ Item {
             color: Theme.border
         }
     }
+    // ---------- Divider ----------
 }

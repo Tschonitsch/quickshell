@@ -2,6 +2,7 @@
 // Locks the screen, on request or after a while without input. The lock screen
 // itself is lock.qml.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
@@ -9,9 +10,12 @@ import Quickshell
 import Quickshell.Wayland
 import qs.config
 import qs.hypr
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: root
+    // ---------- Properties ----------
 
     // ---------- Lock ----------
     // Does nothing if the screen is already locked. A process of its own, so the
@@ -19,6 +23,7 @@ Singleton {
     function lock() {
         Quickshell.execDetached(["quickshell", "--no-duplicate", "--path", Quickshell.shellPath("lock.qml")]);
     }
+    // ---------- Lock ----------
 
     // ---------- Automatic ----------
     // A controller does not count as input, so never while game mode is on.
@@ -31,4 +36,5 @@ Singleton {
                 root.lock();
         }
     }
+    // ---------- Automatic ----------
 }

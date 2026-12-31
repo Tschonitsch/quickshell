@@ -4,15 +4,19 @@
 //
 //   qs ipc call battery demo
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: plans
+    // ---------- Properties ----------
 
     // ---------- Demo ----------
     property bool demo: false
@@ -35,6 +39,7 @@ Singleton {
             plans.demo = !plans.demo;
         }
     }
+    // ---------- Demo ----------
 
     // ---------- Plans ----------
     property bool installed: false
@@ -63,4 +68,5 @@ Singleton {
         command: ["sh", "-c", "command -v powerprofilesctl >/dev/null && powerprofilesctl get >/dev/null 2>&1"]
         onExited: code => plans.installed = code === 0
     }
+    // ---------- Plans ----------
 }

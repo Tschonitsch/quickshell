@@ -3,14 +3,18 @@
 // color with hyprpicker. Also knows about recordings started with a key, see
 // recording.py.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: capture
+    // ---------- Properties ----------
 
     // ---------- State ----------
     property bool video: false              // what the tools take next
@@ -22,6 +26,7 @@ Singleton {
         const hours = Math.floor(seconds / 3600);
         return (hours > 0 ? hours + ":" : "") + two(Math.floor(seconds / 60) % 60) + ":" + two(seconds % 60);
     }
+    // ---------- State ----------
 
     // ---------- Actions ----------
     // Mode is "region", "window" or "fullscreen".
@@ -50,6 +55,7 @@ Singleton {
         interval: 400
         onTriggered: Quickshell.execDetached(capture.waiting)
     }
+    // ---------- Actions ----------
 
     // ---------- Color Picker ----------
     function lookForPicker() {
@@ -62,6 +68,7 @@ Singleton {
         command: ["sh", "-c", "command -v hyprpicker"]
         onExited: code => capture.canPick = code === 0
     }
+    // ---------- Color Picker ----------
 
     // ---------- Recording ----------
     Process {
@@ -75,4 +82,5 @@ Singleton {
             }
         }
     }
+    // ---------- Recording ----------
 }

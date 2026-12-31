@@ -8,11 +8,14 @@
 //     format      row => text, without it the value itself is shown
 //   rows: [{ id, muted, ... }], the id has to be unique and stay the same
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: table
     property var columns: []
     property var rows: []
@@ -25,6 +28,7 @@ Item {
     readonly property int headerHeight: 30
     readonly property int sidePadding: 12
     readonly property int gap: 12
+    // ---------- Properties ----------
 
     // ---------- Sorting ----------
     readonly property var sorted: {
@@ -56,6 +60,7 @@ Item {
         selectedId = sorted[next].id;
         list.positionViewAtIndex(next, ListView.Contain);
     }
+    // ---------- Sorting ----------
 
     // ---------- Column Widths ----------
     readonly property real fillWidth: {
@@ -64,6 +69,7 @@ Item {
         return Math.max(60, (width - sidePadding * 2 - gap * (columns.length - 1) - fixed)
             / Math.max(1, flexible));
     }
+    // ---------- Column Widths ----------
 
     // ---------- Header ----------
     Row {
@@ -98,6 +104,7 @@ Item {
             }
         }
     }
+    // ---------- Header ----------
 
     // ---------- Rows ----------
     ListView {
@@ -164,4 +171,5 @@ Item {
         text: table.emptyText
         color: Theme.textMuted
     }
+    // ---------- Rows ----------
 }

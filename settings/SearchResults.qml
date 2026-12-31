@@ -1,28 +1,40 @@
 // SearchResults.qml
 // Matches of the search: name, where it is and the keys of a keybind.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.settings
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 ListView {
+    // ---------- Properties ----------
     id: list
     signal chosen(var entry)
+    // ---------- Properties ----------
 
+    // ---------- Choose Current ----------
     function chooseCurrent() {
         if (currentIndex >= 0 && currentIndex < count)
             chosen(model[currentIndex]);
     }
+    // ---------- Choose Current ----------
 
+    // ---------- Properties ----------
     clip: true
     spacing: 6
     boundsBehavior: Flickable.StopAtBounds
     highlightMoveDuration: 0
+    // ---------- Properties ----------
+    // ---------- On Model Changed ----------
     onModelChanged: currentIndex = 0
+    // ---------- On Model Changed ----------
 
+    // ---------- Result ----------
     delegate: Rectangle {
+        // ---------- Properties ----------
         id: result
         required property var modelData
         required property int index
@@ -34,7 +46,9 @@ ListView {
         height: 58
         radius: Theme.corner(20)
         color: selected ? Theme.surfaceHi : Theme.surface
+        // ---------- Properties ----------
 
+        // ---------- Icon ----------
         Text {
             id: icon
             x: 20
@@ -46,7 +60,9 @@ ListView {
             font.family: Theme.fontIcon
             font.pixelSize: Theme.fontSizeXL
         }
+        // ---------- Icon ----------
 
+        // ---------- Title and Path ----------
         Column {
             anchors {
                 left: icon.right
@@ -75,7 +91,9 @@ ListView {
                 font.pixelSize: Theme.fontSizeSmall
             }
         }
+        // ---------- Title and Path ----------
 
+        // ---------- Keys ----------
         KeybindRow {
             id: keys
             anchors {
@@ -86,7 +104,9 @@ ListView {
             width: keysWidth
             keys: result.modelData.keys
         }
+        // ---------- Keys ----------
 
+        // ---------- Row Mouse ----------
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
@@ -94,5 +114,7 @@ ListView {
             onPositionChanged: list.currentIndex = result.index
             onClicked: list.chosen(result.modelData)
         }
+        // ---------- Row Mouse ----------
     }
+    // ---------- Result ----------
 }

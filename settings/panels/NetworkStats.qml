@@ -3,12 +3,16 @@
 // instance exists. The only packets sent are pings to the own router; no
 // external service is contacted.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: root
+    // ---------- Properties ----------
 
     // ---------- Interfaces ----------
     // [{ name, up, wifi, virtual, vpn, mac, ipv4, ipv6 }]
@@ -19,12 +23,14 @@ Scope {
     readonly property var active:
         interfaces.find(entry => entry.name === activeName) ?? null
     readonly property var vpn: interfaces.find(entry => entry.vpn && entry.up) ?? null
+    // ---------- Interfaces ----------
 
     // ---------- Link ----------
     property int linkSpeed: -1          // Mbit/s, wired only
     property string wifiName: ""
     property int wifiSignal: -1         // percent
     property real latency: -1           // ms to the router
+    // ---------- Link ----------
 
     // ---------- Traffic ----------
     readonly property int historyLength: 60
@@ -34,6 +40,7 @@ Scope {
     property real uploadTotal: -1
     property var downloadHistory: []
     property var uploadHistory: []
+    // ---------- Traffic ----------
 
     // ---------- Read Interfaces ----------
     function parseInterfaces(output) {
@@ -112,6 +119,7 @@ Scope {
         repeat: true
         onTriggered: reader.running = true
     }
+    // ---------- Read Interfaces ----------
 
     // ---------- Wi-Fi ----------
     // Name and signal only; "--rescan no" uses what NetworkManager knows.
@@ -128,6 +136,7 @@ Scope {
             }
         }
     }
+    // ---------- Wi-Fi ----------
 
     // ---------- Router Latency ----------
     Process {
@@ -141,6 +150,7 @@ Scope {
             }
         }
     }
+    // ---------- Router Latency ----------
 
     // ---------- Files ----------
     readonly property string folder: activeName !== "" ? "/sys/class/net/" + activeName : ""
@@ -148,6 +158,7 @@ Scope {
     StatFile { id: speedFile; path: root.folder ? root.folder + "/speed" : "" }
     StatFile { id: receivedFile; path: root.folder ? root.folder + "/statistics/rx_bytes" : "" }
     StatFile { id: sentFile; path: root.folder ? root.folder + "/statistics/tx_bytes" : "" }
+    // ---------- Files ----------
 
     // ---------- Measure Traffic ----------
     property real lastTime: 0
@@ -185,4 +196,5 @@ Scope {
         triggeredOnStart: true
         onTriggered: root.measure()
     }
+    // ---------- Measure Traffic ----------
 }

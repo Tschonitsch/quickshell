@@ -2,14 +2,18 @@
 // Load of processor, graphics card and memory with the last values of each. One
 // instance is enough for the bars of all monitors.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs.settings.panels
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: root
     readonly property int historyLength: 40
     readonly property alias stats: stats
+    // ---------- Properties ----------
 
     // ---------- Values ----------
     // 0 to 1, or -1 until known
@@ -33,4 +37,5 @@ Scope {
             memory: root.extended("memory")
         }
     }
+    // ---------- Values ----------
 }

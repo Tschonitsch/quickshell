@@ -5,20 +5,26 @@
 # before the summary is confirmed. Nothing is deleted: what is already there is
 # moved to ~/.config/backup-<date>/ first.
 
+# ---------- Options ----------
 set -euo pipefail
+# ---------- Options ----------
 
+# ---------- Paths ----------
 github="https://github.com/Tschonitsch"
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 backup="$config/backup-$(date +%Y%m%d-%H%M%S)"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 done_parts=()
 failed_parts=()
+# ---------- Paths ----------
 
+# ---------- Package Lists ----------
 needed=(hyprland quickshell matugen awww imagemagick python calcurse networkmanager
     bluez bluez-utils upower pipewire-audio wireplumber libnotify polkit hyprpolkitagent iproute2
     iputils procps-ng ttf-jetbrains-mono-nerd git)
 optional=(hyprsunset power-profiles-daemon ddcutil brightnessctl fastfetch github-cli
     kitty rmpc mpc ffmpeg lua hyprpicker wl-clipboard kdeconnect zenity sshfs scrcpy)
+# ---------- Package Lists ----------
 
 # ---------- Look ----------
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
@@ -73,6 +79,7 @@ spin() {
     printf '\r\e[K'
     return "$result"
 }
+# ---------- Look ----------
 
 # ---------- Questions ----------
 # Yes or no with one key. Just Enter means no.
@@ -83,6 +90,7 @@ ask() {
     [[ -t 0 && -z "$key" ]] || printf '\n'
     [[ "$key" == [yYjJ] ]]
 }
+# ---------- Questions ----------
 
 # ---------- Backup ----------
 # Moves a folder or file of the config into the backup folder.
@@ -93,6 +101,7 @@ keep() {
     mv "$config/$name" "$backup/$name"
     note "Old $name moved to the backup"
 }
+# ---------- Backup ----------
 
 # ---------- Install ----------
 # Downloads first and only then moves the old folder away, so a failed download
@@ -125,6 +134,7 @@ install_part() {
 installed() {
     [[ " ${done_parts[*]-} " == *" $1 "* ]]
 }
+# ---------- Install ----------
 
 # ---------- Only the Colors of the Shell ----------
 # For those who keep their own Matugen config: adds the one template the shell
@@ -166,6 +176,7 @@ output_path = "$config/quickshell/colors.json"
 EOF
     success "Color template"
 }
+# ---------- Only the Colors of the Shell ----------
 
 # ---------- Start ----------
 if [[ $EUID -eq 0 ]]; then
@@ -176,6 +187,7 @@ if ! command -v git > /dev/null; then
     echo "git is needed: sudo pacman -S git" >&2
     exit 1
 fi
+# ---------- Start ----------
 
 # ---------- Parts ----------
 ids=(quickshell hypr matugen kitty)
@@ -223,6 +235,7 @@ if command -v pacman > /dev/null; then
         if ask "Turn on the service for the power plans?"; then service=1; fi
     fi
 fi
+# ---------- Parts ----------
 
 # ---------- Summary ----------
 # row <chosen> <title> <text if chosen> <text if not>
@@ -257,6 +270,7 @@ if ! ask "Start now?"; then
     exit 0
 fi
 printf '\n'
+# ---------- Summary ----------
 
 # ---------- Work ----------
 mkdir -p "$config"
@@ -294,6 +308,7 @@ if (( extras )); then
         failed_parts+=(service)
     fi
 fi
+# ---------- Work ----------
 
 # ---------- Result ----------
 printf '\n'
@@ -319,3 +334,4 @@ EOF
 fi
 printf '\n'
 [[ ${#failed_parts[@]} -eq 0 ]]
+# ---------- Result ----------

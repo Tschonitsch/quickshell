@@ -5,6 +5,7 @@
 // statistics of today. The second tab has the screen time of today, the third
 // one the clipboard.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
@@ -13,9 +14,12 @@ import qs.config
 import qs.notifications
 import qs.quick
 import qs.settings.controls
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: view
+    // ---------- Properties ----------
 
     // ---------- Interface ----------
     property var notifs: []             // newest first
@@ -29,6 +33,7 @@ Item {
     readonly property int padding: 16
     readonly property int gap: 10
     implicitWidth: 480
+    // ---------- Interface ----------
 
     // ---------- Tabs ----------
     property int tab: 0
@@ -67,6 +72,7 @@ Item {
     }
 
     Column {
+        // ---------- Properties ----------
         id: top
         visible: view.tab === 0
         anchors {
@@ -76,6 +82,7 @@ Item {
             right: tabBar.right
         }
         spacing: 14
+        // ---------- Properties ----------
 
         // ---------- Number ----------
         Item {
@@ -114,6 +121,7 @@ Item {
                 }
             }
         }
+        // ---------- Number ----------
 
         // ---------- Tiles ----------
         Row {
@@ -164,13 +172,16 @@ Item {
 
             HoverGlide {}
         }
+        // ---------- Tiles ----------
 
         // ---------- Do Not Disturb ----------
         DndCard {
             visible: Config.notifications.doNotDisturb
             width: parent.width
         }
+        // ---------- Do Not Disturb ----------
     }
+    // ---------- Tabs ----------
 
     // ---------- Groups ----------
     Flickable {
@@ -223,6 +234,7 @@ Item {
             easing.type: Easing.OutCubic
         }
     }
+    // ---------- Groups ----------
 
     // ---------- Screen Time ----------
     // Only exists while it is shown, so nothing is measured otherwise.
@@ -243,6 +255,7 @@ Item {
             onSettingsRequested: view.screenTimeRequested()
         }
     }
+    // ---------- Screen Time ----------
 
     // ---------- Clipboard ----------
     QuickClipboard {
@@ -258,6 +271,7 @@ Item {
         }
         transform: Translate { id: clipboardSlide }
     }
+    // ---------- Clipboard ----------
 
     // ---------- Today ----------
     NotificationQuiet {
@@ -282,6 +296,7 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: view.statsRequested()
     }
+    // ---------- Today ----------
 
     // ---------- Nothing ----------
     NotificationQuiet {
@@ -293,4 +308,5 @@ Item {
         interactive: false
         opacity: 0.6
     }
+    // ---------- Nothing ----------
 }

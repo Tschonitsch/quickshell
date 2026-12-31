@@ -1,15 +1,19 @@
 // LockPanel.qml
 // When the screen is locked.
 
+// ---------- Imports ----------
 import QtQuick
 import qs.config
 import qs.hypr
 import qs.settings.controls
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 12
     readonly property var settings: Config.lock
+    // ---------- Properties ----------
 
     // ---------- Automatic ----------
     SettingsCard {
@@ -54,6 +58,7 @@ Column {
             }
         }
     }
+    // ---------- Automatic ----------
 
     // ---------- Now ----------
     SettingsCard {
@@ -72,4 +77,5 @@ Column {
             }
         }
     }
+    // ---------- Now ----------
 }

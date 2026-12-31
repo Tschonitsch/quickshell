@@ -2,12 +2,15 @@
 // One Wi-Fi network: connect, disconnect and forget. New networks ask for
 // their password below the name.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Networking
 import qs
 import qs.settings.controls
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: row
     required property var network       // WifiNetwork
     property bool asking: false         // password field is open
@@ -20,7 +23,9 @@ Column {
         WifiSecurityType.WpaPsk].includes(network.security)
     readonly property bool busy: network.state === ConnectionState.Connecting
         || network.state === ConnectionState.Disconnecting
+    // ---------- Properties ----------
 
+    // ---------- Status ----------
     readonly property string status: {
         if (network.state === ConnectionState.Connecting)
             return "Connecting…";
@@ -39,9 +44,12 @@ Column {
             parts.push("Not supported here");
         return parts.join(" · ");
     }
+    // ---------- Status ----------
 
+    // ---------- Properties ----------
     width: parent ? parent.width : implicitWidth
     spacing: 8
+    // ---------- Properties ----------
 
     // ---------- Actions ----------
     function ask() {
@@ -88,12 +96,16 @@ Column {
             }
         }
     }
+    // ---------- Actions ----------
 
     // ---------- Network ----------
     Item {
+        // ---------- Properties ----------
         width: parent.width
         height: 44
+        // ---------- Properties ----------
 
+        // ---------- Symbol ----------
         SettingsText {
             id: symbol
             anchors.verticalCenter: parent.verticalCenter
@@ -106,7 +118,9 @@ Column {
             font.family: Theme.fontIcon
             font.pixelSize: 20
         }
+        // ---------- Symbol ----------
 
+        // ---------- Name and Status ----------
         Column {
             anchors {
                 left: symbol.right
@@ -132,6 +146,7 @@ Column {
                 font.pixelSize: Theme.fontSizeSmall
             }
         }
+        // ---------- Name and Status ----------
 
         // ---------- Buttons ----------
         Row {
@@ -169,7 +184,9 @@ Column {
                 }
             }
         }
+        // ---------- Buttons ----------
     }
+    // ---------- Network ----------
 
     // ---------- Password ----------
     Rectangle {
@@ -225,4 +242,5 @@ Column {
         id: forgetReset
         interval: 3000
     }
+    // ---------- Password ----------
 }

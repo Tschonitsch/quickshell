@@ -1,11 +1,14 @@
 // QuickTile.qml
 // One button of the quick menu: icon with its name below. Highlighted while "on".
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.settings.controls
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: tile
     property string icon
     property string label
@@ -33,20 +36,27 @@ Rectangle {
     border.width: editing ? 2 : 0
     border.color: on ? Theme.text : Qt.alpha(Theme.accent, 0.6)
     opacity: enabled ? 1 : 0.5
+    // ---------- Properties ----------
 
+    // ---------- Glide Sideways ----------
     // The others glide out of the way.
     Behavior on x {
         enabled: tile.name !== "" && tile.visible && !tile.dragging
         NumberAnimation { duration: Theme.animMed; easing.type: Easing.OutCubic }
     }
+    // ---------- Glide Sideways ----------
+    // ---------- Glide Up and Down ----------
     Behavior on y {
         enabled: tile.name !== "" && tile.visible && !tile.dragging
         NumberAnimation { duration: Theme.animMed; easing.type: Easing.OutCubic }
     }
+    // ---------- Glide Up and Down ----------
 
+    // ---------- Color Fade ----------
     Behavior on color {
         ColorAnimation { duration: Theme.animMed }
     }
+    // ---------- Color Fade ----------
 
     // ---------- Icon and Name ----------
     Column {
@@ -134,6 +144,7 @@ Rectangle {
                 tile.clicked();
         }
     }
+    // ---------- Icon and Name ----------
 
     // ---------- Taking Away ----------
     Rectangle {
@@ -163,4 +174,5 @@ Rectangle {
             onClicked: tile.removed()
         }
     }
+    // ---------- Taking Away ----------
 }

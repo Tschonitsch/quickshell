@@ -13,11 +13,13 @@
 // Sidebar entry, heading and scrolling come for free. Values that should be
 // saved belong in config/Config.qml.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import qs.settings.panels
+// ---------- Imports ----------
 
 Singleton {
     // ---------- Pages ----------
@@ -49,6 +51,7 @@ Singleton {
                 }
             ]
         },
+        // ---------- System ----------
 
         // ---------- Packages ----------
         SettingsPage {
@@ -77,6 +80,7 @@ Singleton {
                 }
             ]
         },
+        // ---------- Packages ----------
 
         // ---------- Usage ----------
         SettingsPage {
@@ -105,6 +109,7 @@ Singleton {
                 }
             ]
         },
+        // ---------- Usage ----------
 
         // ---------- Connections ----------
         SettingsPage {
@@ -127,6 +132,7 @@ Singleton {
                 }
             ]
         },
+        // ---------- Connections ----------
 
         // ---------- Displays ----------
         SettingsPage {
@@ -149,6 +155,7 @@ Singleton {
                 }
             ]
         },
+        // ---------- Displays ----------
 
         // ---------- Audio ----------
         SettingsPage {
@@ -160,6 +167,7 @@ Singleton {
             keepTabs: true
             content: Component { AudioPanel {} }
         },
+        // ---------- Audio ----------
 
         // ---------- Battery ----------
         SettingsPage {
@@ -170,6 +178,7 @@ Singleton {
             keywords: "warning alert low profile brightness warnung warnungen regeln charge power akku batterie ladung ladestand laden maus tastatur mouse keyboard laptop"
             content: Component { BatteryPanel {} }
         },
+        // ---------- Battery ----------
 
         // ---------- Appearance ----------
         SettingsPage {
@@ -180,6 +189,7 @@ Singleton {
             keywords: "theme design look font text dark light mode matugen scheme palette colors farbschema game mode gaming performance animations blur spielmodus spiele animationen aussehen farben schrift hell dunkel ecken top bar rings numbers percent windows monitors leiste ringe zahlen prozent fenster monitore"
             content: Component { AppearancePanel {} }
         },
+        // ---------- Appearance ----------
 
         // ---------- Dashboard ----------
         SettingsPage {
@@ -191,6 +201,7 @@ Singleton {
             sections: ["Clock", "Calendar", "Weather"]
             content: Component { DashboardPanel {} }
         },
+        // ---------- Dashboard ----------
 
         // ---------- Notifications ----------
         SettingsPage {
@@ -201,6 +212,7 @@ Singleton {
             keywords: "alerts messages popups dnd benachrichtigungen nicht stören"
             content: Component { NotificationsPanel {} }
         },
+        // ---------- Notifications ----------
 
         // ---------- Lock Screen ----------
         SettingsPage {
@@ -211,6 +223,7 @@ Singleton {
             keywords: "idle timeout password automatic sperren sperrbildschirm sperre automatisch passwort"
             content: Component { LockPanel {} }
         },
+        // ---------- Lock Screen ----------
 
         // ---------- Keybinds ----------
         SettingsPage {
@@ -221,6 +234,7 @@ Singleton {
             keywords: "shortcuts hotkeys keys keyboard hyprland quickshell tastenkürzel tasten tastatur"
             content: Component { KeybindsPanel {} }
         }
+        // ---------- Keybinds ----------
     ]
 
     // Every page with content of its own: the parts instead of the page that
@@ -230,4 +244,5 @@ Singleton {
     function leavesOf(page) {
         return page.parts.length > 0 ? [...page.parts] : [page];
     }
+    // ---------- Pages ----------
 }

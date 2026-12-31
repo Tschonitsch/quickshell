@@ -1,6 +1,7 @@
 // ClaudePanel.qml
 // Plan limits (see ClaudeUsage.qml) and activity of Claude Code.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -8,10 +9,13 @@ import qs
 import qs.settings.controls
 import qs.settings.panels
 import qs.config
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 12
+    // ---------- Properties ----------
 
     // ---------- State ----------
     readonly property var limits: ClaudeUsage.limits
@@ -48,6 +52,7 @@ Column {
         triggeredOnStart: true
         onTriggered: panel.refresh()
     }
+    // ---------- State ----------
 
     // ---------- Activity ----------
     Process {
@@ -63,12 +68,16 @@ Column {
             }
         }
     }
+    // ---------- Activity ----------
 
     // ---------- Limits Card ----------
     SettingsCard {
+        // ---------- Properties ----------
         icon: "\udb80\ude9a"
         title: "Plan limits"
+        // ---------- Properties ----------
 
+        // ---------- Limit ----------
         Repeater {
             model: panel.limits
 
@@ -118,7 +127,9 @@ Column {
                 }
             }
         }
+        // ---------- Limit ----------
 
+        // ---------- Limit Heading ----------
         Item {
             width: parent.width
             height: 32
@@ -138,17 +149,22 @@ Column {
                 onClicked: panel.refresh()
             }
         }
+        // ---------- Limit Heading ----------
     }
+    // ---------- Limits Card ----------
 
     // ---------- Extra Credit ----------
     SettingsCard {
+        // ---------- Properties ----------
         id: extra
         readonly property var credit: ClaudeUsage.credit
         readonly property real share: credit?.limit > 0 ? Math.min(1, credit.used / credit.limit) : 0
         visible: credit !== null
         icon: "\udb80\udd9b"
         title: "Extra usage credit"
+        // ---------- Properties ----------
 
+        // ---------- Credit Used ----------
         Item {
             width: parent.width
             height: 22
@@ -166,7 +182,9 @@ Column {
                 color: extra.share >= 0.9 ? Theme.error : Theme.text
             }
         }
+        // ---------- Credit Used ----------
 
+        // ---------- Credit Bar ----------
         Rectangle {
             visible: extra.credit?.limit > 0
             width: parent.width
@@ -182,7 +200,9 @@ Column {
                 color: extra.share >= 0.9 ? Theme.error : Theme.accent
             }
         }
+        // ---------- Credit Bar ----------
 
+        // ---------- Credit Note ----------
         SettingsText {
             width: parent.width
             wrapMode: Text.Wrap
@@ -202,7 +222,9 @@ Column {
             color: Theme.textMuted
             font.pixelSize: Theme.fontSizeSmall
         }
+        // ---------- Credit Note ----------
     }
+    // ---------- Extra Credit ----------
 
     // ---------- Days ----------
     SettingsCard {
@@ -257,6 +279,7 @@ Column {
             }
         }
     }
+    // ---------- Days ----------
 
     // ---------- Details ----------
     SettingsCard {
@@ -304,4 +327,5 @@ Column {
             font.pixelSize: Theme.fontSizeSmall
         }
     }
+    // ---------- Details ----------
 }

@@ -3,18 +3,22 @@
 // click, like a tray icon's "Force quit": the first click turns it red and
 // asks, the second confirms.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
 import qs.settings.controls
 import qs.hypr
 import qs.quick
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: power
     signal closeRequested()
     readonly property int gap: 10
     height: 60
+    // ---------- Properties ----------
 
     // ---------- Actions ----------
     readonly property var actions: [
@@ -52,6 +56,7 @@ Item {
         interval: 3000
         onTriggered: power.pending = -1
     }
+    // ---------- Actions ----------
 
     // ---------- Buttons ----------
     Row {
@@ -81,4 +86,5 @@ Item {
 
         HoverGlide {}
     }
+    // ---------- Buttons ----------
 }

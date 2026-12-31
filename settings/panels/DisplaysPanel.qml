@@ -3,16 +3,20 @@
 // one. Brightness and whether the shell is on a monitor change at once, all
 // else waits for "Apply", see DisplayStore.qml.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs.brightness
 import qs.config
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 12
+    // ---------- Properties ----------
 
     // ---------- Selected Monitor ----------
     property string picked
@@ -23,6 +27,7 @@ Column {
     readonly property bool active: values !== null && !values.disabled
 
     Component.onCompleted: DisplayStore.refresh()
+    // ---------- Selected Monitor ----------
 
     // ---------- Arrangement ----------
     SettingsCard {
@@ -85,7 +90,9 @@ Column {
                 }
             }
         }
+        // ---------- Apply ----------
     }
+    // ---------- Arrangement ----------
 
     // ---------- Brightness ----------
     // Hidden if no monitor can be dimmed
@@ -135,15 +142,19 @@ Column {
             }
         }
     }
+    // ---------- Brightness ----------
 
     // ---------- Settings ----------
     SettingsCard {
+        // ---------- Properties ----------
         visible: panel.values !== null
         enabled: !DisplayStore.trying
         opacity: enabled ? 1 : 0.5
         icon: "\udb80\udf79"
         title: [panel.name, panel.monitor?.make, panel.monitor?.model].filter(part => part).join(" · ")
+        // ---------- Properties ----------
 
+        // ---------- Settings Row: Enabled ----------
         SettingsRow {
             icon: "\udb81\udc25"
             label: "Enabled"
@@ -156,7 +167,9 @@ Column {
                 onToggled: DisplayStore.change(panel.name, { disabled: panel.active })
             }
         }
+        // ---------- Settings Row: Enabled ----------
 
+        // ---------- Shell Row ----------
         // Only for monitors Quickshell sees, so not for those that are off
         SettingsRow {
             id: shellRow
@@ -175,7 +188,9 @@ Column {
                 onToggled: Screens.set(panel.name, !shellRow.on)
             }
         }
+        // ---------- Shell Row ----------
 
+        // ---------- Settings Dropdown: Resolution & Refresh Rate ----------
         SettingsDropdown {
             visible: panel.active
             icon: "\udb83\ude51"
@@ -185,7 +200,9 @@ Column {
                 label: mode.replace("x", " × ").replace("@", " · ") + " Hz", value: mode }))
             onSelected: mode => DisplayStore.change(panel.name, { mode: mode })
         }
+        // ---------- Settings Dropdown: Resolution & Refresh Rate ----------
 
+        // ---------- Settings Row: Orientation ----------
         SettingsRow {
             visible: panel.active
             icon: "\udb81\udc75"
@@ -198,7 +215,9 @@ Column {
                 onSelected: value => DisplayStore.change(panel.name, { transform: value })
             }
         }
+        // ---------- Settings Row: Orientation ----------
 
+        // ---------- Scale Row ----------
         SettingsRow {
             id: scaleRow
             visible: panel.active
@@ -214,7 +233,9 @@ Column {
                 onMoved: index => DisplayStore.change(panel.name, { scale: scaleRow.scales[index] })
             }
         }
+        // ---------- Scale Row ----------
 
+        // ---------- Settings Row: Position X ----------
         SettingsRow {
             visible: panel.active
             icon: "\udb83\ude73"
@@ -225,7 +246,9 @@ Column {
                 onMoved: value => DisplayStore.change(panel.name, { x: value })
             }
         }
+        // ---------- Settings Row: Position X ----------
 
+        // ---------- Settings Row: Position Y ----------
         SettingsRow {
             visible: panel.active
             icon: "\udb83\ude79"
@@ -236,5 +259,7 @@ Column {
                 onMoved: value => DisplayStore.change(panel.name, { y: value })
             }
         }
+        // ---------- Settings Row: Position Y ----------
     }
+    // ---------- Settings ----------
 }

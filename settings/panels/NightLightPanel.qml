@@ -1,16 +1,20 @@
 // NightLightPanel.qml
 // When the night light is on and how strong it is.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.config
 import qs.hypr
 import qs.settings.controls
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 12
     readonly property var settings: Config.nightLight
+    // ---------- Properties ----------
 
     // ---------- Now ----------
     SettingsCard {
@@ -29,6 +33,7 @@ Column {
             }
         }
     }
+    // ---------- Now ----------
 
     // ---------- Strength ----------
     SettingsCard {
@@ -50,6 +55,7 @@ Column {
             onMoved: value => panel.settings.strength = Math.round(value / 5) * 5
         }
     }
+    // ---------- Strength ----------
 
     // ---------- Times ----------
     SettingsCard {
@@ -93,4 +99,5 @@ Column {
             }
         }
     }
+    // ---------- Times ----------
 }

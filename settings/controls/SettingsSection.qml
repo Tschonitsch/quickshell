@@ -2,21 +2,28 @@
 // Titled part of a page that holds several cards. Like a SettingsCard, it gets
 // its own tab at the top of the page.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: section
     property string title
     property string icon                 // optional, before the title
     width: parent ? parent.width : implicitWidth
     spacing: 12
+    // ---------- Properties ----------
 
+    // ---------- Flash ----------
     // Briefly highlights the title, used when jumping to it from a tab.
     function flash() {
         fade.restart();
     }
+    // ---------- Flash ----------
 
+    // ---------- Heading ----------
     Text {
         id: heading
         leftPadding: 8
@@ -36,4 +43,5 @@ Column {
             easing.type: Easing.InCubic
         }
     }
+    // ---------- Heading ----------
 }

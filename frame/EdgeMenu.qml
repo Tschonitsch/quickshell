@@ -5,6 +5,7 @@
 //
 // "content" is a Component. Its implicitWidth and implicitHeight are the size.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -12,9 +13,12 @@ import Quickshell.Wayland
 import qs
 import qs.config
 import qs.frame
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: menu
+    // ---------- Properties ----------
 
     // ---------- Options ----------
     required property string name               // part of the layer namespace
@@ -31,6 +35,7 @@ Scope {
     // Otherwise it would reopen while the mouse is still at the edge.
     property int reopenPause: 400
     property Component content
+    // ---------- Options ----------
 
     // ---------- Place Below the Bar ----------
     // The gap leaves room for the curves of the frame and of the menu itself.
@@ -48,6 +53,7 @@ Scope {
     Behavior on upper {
         NumberAnimation { duration: 220; easing.type: Easing.InOutCubic }
     }
+    // ---------- Place Below the Bar ----------
 
     // ---------- State ----------
     property var targetScreen: null
@@ -56,6 +62,7 @@ Scope {
     readonly property bool active: loader.active && !closing
     readonly property string screenName: targetScreen?.name ?? ""
     readonly property var item: loader.item?.page ?? null
+    // ---------- State ----------
 
     // ---------- Open and Close ----------
     // Without a name: on the focused monitor.
@@ -103,6 +110,7 @@ Scope {
         id: pause
         interval: menu.reopenPause
     }
+    // ---------- Open and Close ----------
 
     // ---------- Close on Outside Click ----------
     // A transparent window over every monitor, with a hole where the menu is.
@@ -153,12 +161,17 @@ Scope {
             }
         }
     }
+    // ---------- Close on Outside Click ----------
 
     // ---------- Window ----------
     LazyLoader {
+        // ---------- Properties ----------
         id: loader
+        // ---------- Properties ----------
 
+        // ---------- Window ----------
         PanelWindow {
+            // ---------- Properties ----------
             id: window
             readonly property alias page: pageLoader.item
             readonly property alias surface: surface
@@ -187,12 +200,16 @@ Scope {
             WlrLayershell.keyboardFocus: !menu.closing
                 && (menu.keyboard || (menu.keysOnHover && hover.hovered))
                 ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            // ---------- Properties ----------
 
+            // ---------- On Completed ----------
             Component.onCompleted: {
                 Qt.callLater(() => shown = true);
                 hover.check();
             }
+            // ---------- On Completed ----------
 
+            // ---------- Surface ----------
             FramePanel {
                 id: surface
                 anchors {
@@ -231,19 +248,27 @@ Scope {
                     focus: true
                     sourceComponent: menu.content
                 }
+                // ---------- Close on Leave ----------
             }
+            // ---------- Surface ----------
 
+            // ---------- Shortcut ----------
             Shortcut {
                 enabled: menu.keyboard || menu.keysOnHover
                 sequence: "Escape"
                 onActivated: menu.close()
             }
+            // ---------- Shortcut ----------
 
+            // ---------- Leave Timer ----------
             Timer {
                 id: leaveTimer
                 interval: menu.leaveDelay
                 onTriggered: menu.close()
             }
+            // ---------- Leave Timer ----------
         }
+        // ---------- Window ----------
     }
+    // ---------- Window ----------
 }

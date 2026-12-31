@@ -7,6 +7,7 @@
 // Add a tile: another QuickTile with a name in QuickTiles.
 // It appears once added with the plus, or listed in Config.bar.quickTiles.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Bluetooth
 import Quickshell.Networking
@@ -20,8 +21,10 @@ import qs.hypr
 import qs.notifications
 import qs.quick
 import qs.wallpaper
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: panel
     signal settingsRequested()
     signal pageRequested(string page)     // title of a settings page
@@ -33,6 +36,7 @@ Item {
     readonly property int gap: 10
     readonly property real tileWidth: Math.floor((width - 2 * padding - 2 * gap) / 3)     // whole, so three fit
     implicitWidth: 420
+    // ---------- Properties ----------
 
     // ---------- Microphone and Sound ----------
     readonly property var source: Pipewire.defaultAudioSource
@@ -42,6 +46,7 @@ Item {
     PwObjectTracker {
         objects: [panel.source, panel.sink].filter(node => !!node)
     }
+    // ---------- Microphone and Sound ----------
 
     // ---------- Tabs ----------
     readonly property var tabs: ["Controls", "Planner"]
@@ -103,17 +108,25 @@ Item {
             onDashboardRequested: panel.pageRequested("Dashboard")
         }
     }
+    // ---------- Tabs ----------
 
     // ---------- Controls ----------
     Component {
+        // ---------- Properties ----------
         id: controls
+        // ---------- Properties ----------
 
+        // ---------- Content ----------
         Item {
+            // ---------- Content ----------
             Column {
+                // ---------- Properties ----------
                 id: content
                 width: parent.width
                 spacing: 14
+                // ---------- Properties ----------
 
+                // ---------- Quick Header ----------
                 QuickHeader {
                     width: parent.width
                     onPageRequested: page => panel.pageRequested(page)
@@ -122,12 +135,16 @@ Item {
                     adding: tiles.adding
                     onAddClicked: tiles.adding = !tiles.adding
                 }
+                // ---------- Quick Header ----------
 
+                // ---------- Tiles ----------
                 QuickTiles {
+                    // ---------- Properties ----------
                     id: tiles
                     width: parent.width
                     tileWidth: panel.tileWidth
                     gap: panel.gap
+                    // ---------- Properties ----------
 
                     // ---------- Game Mode ----------
                     QuickTile {
@@ -138,6 +155,7 @@ Item {
                         enabled: !GameMode.busy
                         onClicked: GameMode.toggle()
                     }
+                    // ---------- Game Mode ----------
 
                     // ---------- Do Not Disturb ----------
                     QuickTile {
@@ -147,6 +165,7 @@ Item {
                         on: Config.notifications.doNotDisturb
                         onClicked: NotificationService.toggleDnd()
                     }
+                    // ---------- Do Not Disturb ----------
 
                     // ---------- Dark Mode ----------
                     QuickTile {
@@ -156,6 +175,7 @@ Item {
                         on: Appearance.mode === "dark"
                         onClicked: Appearance.setMode(on ? "light" : "dark")
                     }
+                    // ---------- Dark Mode ----------
 
                     // ---------- Status Bar ----------
                     QuickTile {
@@ -165,6 +185,7 @@ Item {
                         on: Config.bar.enabled
                         onClicked: Config.bar.enabled = !on
                     }
+                    // ---------- Status Bar ----------
 
                     // ---------- Wi-Fi ----------
                     QuickTile {
@@ -176,6 +197,7 @@ Item {
                         enabled: Networking.wifiHardwareEnabled
                         onClicked: Networking.wifiEnabled = !on
                     }
+                    // ---------- Wi-Fi ----------
 
                     // ---------- Bluetooth ----------
                     QuickTile {
@@ -186,6 +208,7 @@ Item {
                         on: Bluetooth.defaultAdapter?.enabled ?? false
                         onClicked: Bluetooth.defaultAdapter.enabled = !on
                     }
+                    // ---------- Bluetooth ----------
 
                     // ---------- Microphone ----------
                     QuickTile {
@@ -197,6 +220,7 @@ Item {
                         enabled: !!panel.source?.audio
                         onClicked: panel.source.audio.muted = on
                     }
+                    // ---------- Microphone ----------
 
                     // ---------- Wallpaper ----------
                     QuickTile {
@@ -205,6 +229,7 @@ Item {
                         label: "Wallpaper"
                         onClicked: panel.wallpaperRequested()
                     }
+                    // ---------- Wallpaper ----------
 
                     // ---------- Settings Window ----------
                     QuickTile {
@@ -213,6 +238,7 @@ Item {
                         label: "Settings"
                         onClicked: panel.settingsRequested()
                     }
+                    // ---------- Settings Window ----------
 
                     // ---------- Night Light ----------
                     QuickTile {
@@ -222,6 +248,7 @@ Item {
                         on: NightLight.active
                         onClicked: NightLight.toggle()
                     }
+                    // ---------- Night Light ----------
 
                     // Not there until added with the plus.
                     // ---------- Screenshot ----------
@@ -237,6 +264,7 @@ Item {
                             ScreenCapture.video = video;
                         }
                     }
+                    // ---------- Screenshot ----------
 
                     // ---------- Recording ----------
                     QuickTile {
@@ -256,6 +284,7 @@ Item {
                             ScreenCapture.video = video;
                         }
                     }
+                    // ---------- Recording ----------
 
                     // ---------- Color Picker ----------
                     QuickTile {
@@ -268,6 +297,7 @@ Item {
                             ScreenCapture.pick();
                         }
                     }
+                    // ---------- Color Picker ----------
 
                     // ---------- Sound ----------
                     QuickTile {
@@ -279,7 +309,9 @@ Item {
                         enabled: !!panel.sink?.audio
                         onClicked: panel.sink.audio.muted = on
                     }
+                    // ---------- Sound ----------
                 }
+                // ---------- Tiles ----------
 
                 // ---------- Adding Tiles ----------
                 Column {
@@ -311,6 +343,7 @@ Item {
                         }
                     }
                 }
+                // ---------- Adding Tiles ----------
 
                 // ---------- Sliders ----------
                 QuickSliders {
@@ -318,7 +351,9 @@ Item {
                     width: parent.width
                     screenName: panel.screenName
                 }
+                // ---------- Sliders ----------
             }
+            // ---------- Content ----------
 
             // ---------- Media ----------
             CurrentPlayer {
@@ -351,6 +386,7 @@ Item {
                     panel.closeRequested();
                 }
             }
+            // ---------- Media ----------
 
             // ---------- Power ----------
             QuickPower {
@@ -362,6 +398,9 @@ Item {
                 }
                 onCloseRequested: panel.closeRequested()
             }
+            // ---------- Power ----------
         }
+        // ---------- Content ----------
     }
+    // ---------- Controls ----------
 }

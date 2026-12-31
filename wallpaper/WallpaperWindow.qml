@@ -4,6 +4,7 @@
 //
 //   qs ipc call wallpaper toggle | open | close
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -11,12 +12,16 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
 import qs.wallpaper
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: root
+    // ---------- Properties ----------
 
     // ---------- Options ----------
     readonly property size layerSize: Qt.size(1400, 560)
+    // ---------- Options ----------
 
     // ---------- Open and Close ----------
     property var targetScreen: null
@@ -32,6 +37,7 @@ Scope {
     function close() {
         Qt.callLater(() => loader.active = false);
     }
+    // ---------- Open and Close ----------
 
     // ---------- Layer ----------
     LazyLoader {
@@ -71,8 +77,10 @@ Scope {
                 active: grabDelay.done
                 onCleared: root.close()
             }
+            // ---------- Close on Outside Click ----------
         }
     }
+    // ---------- Layer ----------
 
     // ---------- IPC ----------
     IpcHandler {
@@ -93,4 +101,5 @@ Scope {
             root.close();
         }
     }
+    // ---------- IPC ----------
 }

@@ -1,13 +1,16 @@
 // BatteryCard.qml
 // One battery: charge in a ring, what is known about it and its last days.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 SettingsCard {
+    // ---------- Properties ----------
     id: card
     icon: "\udb80\udc79"
     required property var device        // UPowerDevice
@@ -21,6 +24,7 @@ SettingsCard {
     readonly property bool laptop: device?.isLaptopBattery ?? false
 
     title: device?.model || BatteryInfo.kindOf(device).name
+    // ---------- Properties ----------
 
     // ---------- Values ----------
     // What a device does not report is left out.
@@ -50,6 +54,7 @@ SettingsCard {
         supply: card.laptop ? card.device?.nativePath ?? "" : ""
         folder: card.supplyFolder
     }
+    // ---------- Values ----------
 
     // ---------- Charge ----------
     Row {
@@ -93,7 +98,9 @@ SettingsCard {
                 }
             }
         }
+        // ---------- Facts ----------
     }
+    // ---------- Charge ----------
 
     // ---------- Last Days ----------
     Item {
@@ -114,9 +121,11 @@ SettingsCard {
         slots: card.history?.slots ?? []
         color: card.ink
     }
+    // ---------- Last Days ----------
 
     // ---------- Warnings ----------
     BatteryRules {
         device: card.laptop ? "laptop" : BatteryGuard.keyOf(card.device)
     }
+    // ---------- Warnings ----------
 }

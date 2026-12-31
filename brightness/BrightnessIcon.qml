@@ -2,11 +2,15 @@
 // Icon that morphs from a moon into a sun with growing rays as the brightness
 // rises. Drawn, so no icon font is needed.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: icon
+    // ---------- Properties ----------
 
     // ---------- Interface ----------
     property int percent: 0
@@ -19,6 +23,7 @@ Item {
 
     width: 26
     height: 26
+    // ---------- Interface ----------
 
     // ---------- Sun Core and Moon Disc ----------
     Rectangle {
@@ -32,6 +37,7 @@ Item {
             NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
         }
     }
+    // ---------- Sun Core and Moon Disc ----------
 
     // ---------- Crescent Cutout ----------
     Rectangle {
@@ -47,6 +53,7 @@ Item {
             NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
         }
     }
+    // ---------- Crescent Cutout ----------
 
     // ---------- Sun Rays ----------
     Repeater {
@@ -73,4 +80,5 @@ Item {
             }
         }
     }
+    // ---------- Sun Rays ----------
 }

@@ -15,6 +15,7 @@
 Set CALCURSE_DIR to use other data than those of calcurse itself.
 """
 
+# ---------- Imports ----------
 import datetime
 import json
 import os
@@ -23,11 +24,15 @@ import signal
 import subprocess
 import sys
 import tempfile
+# ---------- Imports ----------
 
+# ---------- Constants ----------
 SEP = "\x1f"
 DAYS_BACK, DAYS_AHEAD = 800, 1600
+# ---------- Constants ----------
 
 
+# ---------- Data dir ----------
 def data_dir():
     if os.environ.get("CALCURSE_DIR"):
         return os.environ["CALCURSE_DIR"]
@@ -36,8 +41,10 @@ def data_dir():
         return old
     share = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
     return os.path.join(share, "calcurse")
+# ---------- Data dir ----------
 
 
+# ---------- Calcurse ----------
 def calcurse(*arguments):
     # With -D calcurse would also look for its configuration there.
     other = ["-D", data_dir()] if os.environ.get("CALCURSE_DIR") else []
@@ -46,6 +53,7 @@ def calcurse(*arguments):
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or "calcurse failed")
     return result.stdout
+# ---------- Calcurse ----------
 
 
 # ---------- Read ----------
@@ -101,6 +109,7 @@ def place(lines, raw):
     match = re.match(r"\[-?(\d+)\]", raw)
     priority = int(match[1]) if match else 0
     return priority or 10, lines.index(raw) if raw in lines else len(lines)
+# ---------- Read ----------
 
 
 # ---------- Write ----------
@@ -277,6 +286,7 @@ def edit(hash_, old, new):
 def remove(hash_):
     calcurse("-P", "--filter-hash", hash_)
     tell_daemon()
+# ---------- Write ----------
 
 
 # ---------- Remind ----------
@@ -314,8 +324,10 @@ def remind():
         subprocess.run(["notify-send", "-a", "Calendar", "-i", "x-office-calendar", "--", text,
                         f"In {minutes} minute{'s' * (minutes != 1)}, {clock(start.strftime('%H:%M'))}–{clock(end)}"],
                        timeout=10)
+# ---------- Remind ----------
 
 
+# ---------- Start ----------
 if __name__ == "__main__":
     try:
         {"list": show, "add": add, "add-todo": add_todo, "toggle-todo": toggle_todo,
@@ -324,3 +336,4 @@ if __name__ == "__main__":
          "remove": remove, "remind": remind}[sys.argv[1]](*sys.argv[2:])
     except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as problem:
         sys.exit(str(problem))
+# ---------- Start ----------

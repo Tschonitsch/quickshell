@@ -1,11 +1,14 @@
 // AudioVolume.qml
 // Volume slider and mute button of a PipeWire node (device or app).
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.settings.controls
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: control
     required property var node          // PwNode, has to be tracked
 
@@ -16,7 +19,9 @@ Item {
     implicitWidth: 300
     implicitHeight: volume.height
     height: implicitHeight
+    // ---------- Properties ----------
 
+    // ---------- Icon ----------
     function icon(silent) {
         if (!isOutput)
             return silent ? "\uf131" : "\uf130";
@@ -24,6 +29,7 @@ Item {
             return "\udb81\udf5f";
         return percent === 0 ? "\uf026" : percent < 50 ? "\uf027" : "\uf028";
     }
+    // ---------- Icon ----------
 
     // ---------- Volume ----------
     SettingsSlider {
@@ -45,6 +51,7 @@ Item {
             font.pixelSize: 16
         }
     }
+    // ---------- Volume ----------
 
     // ---------- Mute ----------
     Rectangle {
@@ -79,4 +86,5 @@ Item {
             }
         }
     }
+    // ---------- Mute ----------
 }

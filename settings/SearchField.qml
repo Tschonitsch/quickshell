@@ -1,25 +1,34 @@
 // SearchField.qml
 // Input of a search, in the sidebar and on pages with long lists.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: field
     property alias text: input.text
     property string placeholder: "Search"
     signal moved(int step)      // arrow keys
     signal accepted()
+    // ---------- Properties ----------
 
+    // ---------- Focus Input ----------
     function focusInput() {
         input.forceActiveFocus();
         input.selectAll();
     }
+    // ---------- Focus Input ----------
 
+    // ---------- Properties ----------
     height: 44
     radius: Theme.corner(height / 2)
     color: Theme.surfaceHi
+    // ---------- Properties ----------
 
+    // ---------- Glass ----------
     Text {
         id: glass
         x: 16
@@ -31,7 +40,9 @@ Rectangle {
         font.family: Theme.fontIcon
         font.pixelSize: Theme.fontSizeNormal
     }
+    // ---------- Glass ----------
 
+    // ---------- Input ----------
     TextInput {
         id: input
         anchors {
@@ -67,7 +78,9 @@ Rectangle {
             color: Theme.textMuted
             font: input.font
         }
+        // ---------- Keyboard ----------
     }
+    // ---------- Input ----------
 
     // ---------- Clear ----------
     Text {
@@ -95,4 +108,5 @@ Rectangle {
             }
         }
     }
+    // ---------- Clear ----------
 }

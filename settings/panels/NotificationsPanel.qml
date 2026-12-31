@@ -1,22 +1,28 @@
 // NotificationsPanel.qml
 // Settings for popups and the notification center.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs.config
 import qs.notifications
 import qs.settings.controls
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 12
 
     readonly property var settings: Config.notifications
     readonly property int count: NotificationService.notifications.length
+    // ---------- Properties ----------
 
+    // ---------- Preview ----------
     function preview(title, text, options) {
         Quickshell.execDetached(["notify-send", "--app-name=Quickshell", ...options, title, text]);
     }
+    // ---------- Preview ----------
 
     // ---------- General ----------
     SettingsCard {
@@ -34,6 +40,7 @@ Column {
             }
         }
     }
+    // ---------- General ----------
 
     // ---------- Popups ----------
     SettingsCard {
@@ -80,12 +87,16 @@ Column {
             }
         }
     }
+    // ---------- Popups ----------
 
     // ---------- Sound ----------
     SettingsCard {
+        // ---------- Properties ----------
         icon: "\udb81\udd7e"
         title: "Sound"
+        // ---------- Properties ----------
 
+        // ---------- Settings Row: Play a sound ----------
         SettingsRow {
             icon: "\udb81\udd7e"
             label: "Play a sound"
@@ -93,7 +104,9 @@ Column {
 
             SoundChoice { options: [{ label: "Off", value: "" }] }
         }
+        // ---------- Settings Row: Play a sound ----------
 
+        // ---------- Settings Row: Ocean ----------
         SettingsRow {
             icon: "\udb81\udf8d"
             label: "Ocean"
@@ -107,7 +120,9 @@ Column {
                 ]
             }
         }
+        // ---------- Settings Row: Ocean ----------
 
+        // ---------- Settings Row: COSMIC ----------
         SettingsRow {
             icon: "\udb85\udcdf"
             label: "COSMIC"
@@ -120,7 +135,9 @@ Column {
                 ]
             }
         }
+        // ---------- Settings Row: COSMIC ----------
 
+        // ---------- Settings Row: elementary ----------
         SettingsRow {
             icon: "\udb80\udf2a"
             label: "elementary"
@@ -132,7 +149,9 @@ Column {
                 ]
             }
         }
+        // ---------- Settings Row: elementary ----------
 
+        // ---------- Settings Row: Classic ----------
         SettingsRow {
             icon: "\udb80\udf87"
             label: "Classic"
@@ -147,7 +166,9 @@ Column {
                 ]
             }
         }
+        // ---------- Settings Row: Classic ----------
 
+        // ---------- Settings Row: Volume ----------
         SettingsRow {
             icon: "\udb81\udd7e"
             label: "Volume"
@@ -164,7 +185,9 @@ Column {
                 }
             }
         }
+        // ---------- Settings Row: Volume ----------
     }
+    // ---------- Sound ----------
 
     // ---------- Preview ----------
     SettingsCard {
@@ -223,6 +246,7 @@ Column {
             }
         }
     }
+    // ---------- Preview ----------
 
     // ---------- History ----------
     SettingsCard {
@@ -252,4 +276,5 @@ Column {
             }
         }
     }
+    // ---------- History ----------
 }

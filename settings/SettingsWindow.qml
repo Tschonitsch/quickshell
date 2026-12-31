@@ -5,14 +5,18 @@
 //
 //   qs ipc call settings toggle | open | close | page <title>
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
 import qs.settings
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: root
+    // ---------- Properties ----------
 
     // ---------- Options ----------
     // Initial size; the window can be resized freely above the minimum.
@@ -20,6 +24,7 @@ Scope {
     readonly property size initialSize: Qt.size(1330,
         Math.min(1120, Math.min(...Quickshell.screens.map(screen => screen.height)) - 80))
     readonly property size smallestSize: Qt.size(860, 480)
+    // ---------- Options ----------
 
     // ---------- Open and Close ----------
     property string startPage: ""       // title of a page or section, empty for the first page
@@ -34,6 +39,7 @@ Scope {
     function close() {
         loader.active = false;
     }
+    // ---------- Open and Close ----------
 
     // ---------- Window ----------
     LazyLoader {
@@ -70,6 +76,7 @@ Scope {
         if (loader.item === target)
             loader.active = false;
     }
+    // ---------- Window ----------
 
     // ---------- IPC ----------
     IpcHandler {
@@ -94,4 +101,5 @@ Scope {
             root.open(title);
         }
     }
+    // ---------- IPC ----------
 }

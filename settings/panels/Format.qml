@@ -1,11 +1,14 @@
 // Format.qml
 // Shared number formatting for the settings pages.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import Quickshell
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Bytes ----------
     function bytes(amount) {
         const units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"];
         let value = amount;
@@ -16,4 +19,5 @@ Singleton {
         }
         return value.toFixed(unit < 2 ? 0 : 1) + " " + units[unit];
     }
+    // ---------- Bytes ----------
 }

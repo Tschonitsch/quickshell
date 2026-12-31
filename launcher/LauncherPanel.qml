@@ -4,15 +4,19 @@
 // switcher instead of apps.
 // Knows nothing about its window, so it can be rendered on its own.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.launcher
 import qs.settings
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: panel
+    // ---------- Properties ----------
 
     // ---------- Options ----------
     readonly property int padding: 16
@@ -22,6 +26,7 @@ Rectangle {
     readonly property var terminalCommand: ["kitty", "-e"]
     // First character that switches from apps to settings
     readonly property string settingsPrefix: "<"
+    // ---------- Options ----------
 
     // ---------- Interface ----------
     property alias query: input.text
@@ -37,12 +42,14 @@ Rectangle {
         // Also picks up icons of newly installed apps.
         IconIndex.refresh();
     }
+    // ---------- Interface ----------
 
     // ---------- Surface ----------
     implicitWidth: 600
     implicitHeight: rowHeight * visibleRows + searchBar.height + padding * 3
     radius: 32
     color: Theme.bg
+    // ---------- Surface ----------
 
     // ---------- Search ----------
     // An entry is an app, a page from SettingsRegistry or the settings as a whole.
@@ -102,6 +109,7 @@ Rectangle {
             .sort((a, b) => a.rank - b.rank || byName(a.entry, b.entry))
             .map(hit => hit.entry);
     }
+    // ---------- Search ----------
 
     // ---------- Launch ----------
     function launch(entry) {
@@ -126,9 +134,11 @@ Rectangle {
         }
         panel.closeRequested();
     }
+    // ---------- Launch ----------
 
     // ---------- App List ----------
     ListView {
+        // ---------- Properties ----------
         id: list
         anchors {
             top: parent.top
@@ -139,14 +149,19 @@ Rectangle {
         height: panel.rowHeight * panel.visibleRows
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        // ---------- Properties ----------
+        // ---------- Model ----------
         model: ScriptModel {
             values: panel.results
         }
+        // ---------- Model ----------
 
+        // ---------- Select First ----------
         function selectFirst() {
             currentIndex = 0;
             positionViewAtBeginning();
         }
+        // ---------- Select First ----------
 
         // ---------- Highlight ----------
         highlightMoveDuration: 140
@@ -156,9 +171,11 @@ Rectangle {
             radius: Theme.corner(height / 2)
             color: Theme.surfaceHi
         }
+        // ---------- Highlight ----------
 
         // ---------- Entry ----------
         delegate: Item {
+            // ---------- Properties ----------
             id: row
             required property var modelData
             required property int index
@@ -166,7 +183,9 @@ Rectangle {
             readonly property string name: panel.nameOf(modelData)
             width: list.width
             height: panel.rowHeight
+            // ---------- Properties ----------
 
+            // ---------- Icon Box ----------
             Item {
                 id: iconBox
                 width: 36
@@ -211,7 +230,9 @@ Rectangle {
                     }
                 }
             }
+            // ---------- Icon Box ----------
 
+            // ---------- Name and Description ----------
             Column {
                 anchors {
                     left: iconBox.right
@@ -247,7 +268,9 @@ Rectangle {
                     font.pixelSize: Theme.fontSizeSmall
                 }
             }
+            // ---------- Name and Description ----------
 
+            // ---------- Row Mouse ----------
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
@@ -256,8 +279,11 @@ Rectangle {
                 onPositionChanged: list.currentIndex = row.index
                 onClicked: panel.launch(row.modelData)
             }
+            // ---------- Row Mouse ----------
         }
+        // ---------- Entry ----------
     }
+    // ---------- App List ----------
 
     // ---------- Empty Result ----------
     Text {
@@ -268,6 +294,7 @@ Rectangle {
         font.family: Theme.fontMono
         font.pixelSize: Theme.fontSizeLarge
     }
+    // ---------- Empty Result ----------
 
     // ---------- Search Bar ----------
     Rectangle {
@@ -323,12 +350,15 @@ Rectangle {
             Keys.onTabPressed: list.incrementCurrentIndex()
             Keys.onBacktabPressed: list.decrementCurrentIndex()
             onAccepted: panel.launch(panel.results[list.currentIndex])
+            // ---------- Keyboard ----------
         }
     }
+    // ---------- Search Bar ----------
 
     // ---------- Settings Button ----------
     // Launcher.qml forwards the signal, shell.qml opens the window.
     Rectangle {
+        // ---------- Properties ----------
         id: settingsButton
         anchors {
             right: parent.right
@@ -339,10 +369,13 @@ Rectangle {
         height: 52
         radius: Theme.corner(width / 2)
         color: settingsMouse.containsMouse ? Theme.accent : Theme.surfaceHi
+        // ---------- Properties ----------
 
+        // ---------- Color Fade ----------
         Behavior on color {
             ColorAnimation { duration: Theme.animMed }
         }
+        // ---------- Color Fade ----------
 
         // ---------- Gear (drawn, no icon font needed) ----------
         Item {
@@ -392,5 +425,7 @@ Rectangle {
             cursorShape: Qt.PointingHandCursor
             onClicked: panel.settingsRequested("")
         }
+        // ---------- Gear (drawn, no icon font needed) ----------
     }
+    // ---------- Settings Button ----------
 }

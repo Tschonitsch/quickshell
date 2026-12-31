@@ -2,34 +2,45 @@
 // How many notifications arrived on each of the last seven days, from which app
 // and at what time. Only names and numbers are saved, nothing of the content.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.notifications
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: stats
 
     // "yyyy-MM-dd" -> { hours: [24], apps: { name: { count, icon } } }
     property var days: ({})
+    // ---------- Properties ----------
 
+    // ---------- Clock ----------
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
+    // ---------- Clock ----------
 
+    // ---------- Day Key ----------
     function dayKey(date) {
         return Qt.formatDate(date, "yyyy-MM-dd");
     }
+    // ---------- Day Key ----------
 
+    // ---------- Properties ----------
     readonly property string todayKey: dayKey(clock.date)
     // Of today
     readonly property var hours: days[todayKey]?.hours ?? new Array(24).fill(0)
     readonly property int total: hours.reduce((sum, count) => sum + count, 0)
     readonly property var apps: sorted(days[todayKey]?.apps)
+    // ---------- Properties ----------
 
+    // ---------- Functions ----------
     // The app with the most first
     function sorted(apps) {
         return Object.entries(apps ?? {})
@@ -61,14 +72,18 @@ Singleton {
         days = recent(Object.assign({}, days, { [day]: { hours: hours, apps: apps } }));
         file.setText(JSON.stringify({ days: days }) + "\n");
     }
+    // ---------- Functions ----------
 
+    // ---------- File ----------
     FileView {
         id: file
         path: Quickshell.statePath("notification-stats.json")
         blockLoading: true
         printErrors: false
     }
+    // ---------- File ----------
 
+    // ---------- On Completed ----------
     Component.onCompleted: {
         try {
             const saved = JSON.parse(file.text());
@@ -79,4 +94,5 @@ Singleton {
             // nothing counted yet
         }
     }
+    // ---------- On Completed ----------
 }

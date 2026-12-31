@@ -2,14 +2,17 @@
 // Appointments of one day in calcurse and below them the notes to check off,
 // which belong to no day, under a heading of their own. The question mark shows what can be typed.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
 import qs.calendar
 import qs.settings.controls
 import qs.config
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: card
     property string title       // for the search of the settings
     title: "Notes and appointments"
@@ -25,10 +28,13 @@ Rectangle {
     implicitHeight: 180
     radius: Theme.corner(24)
     color: Theme.surface
+    // ---------- Properties ----------
 
+    // ---------- Focus Input ----------
     function focusInput() {
         input.focusInput();
     }
+    // ---------- Focus Input ----------
 
     // ---------- Dates ----------
     // Always at noon, so daylight saving never moves a date to another day.
@@ -53,6 +59,7 @@ Rectangle {
     }
 
     readonly property int distance: Math.round((noon(day) - noon(clock.date)) / 86400000)
+    // ---------- Dates ----------
 
     // ---------- Day ----------
     SettingsText {
@@ -115,10 +122,14 @@ Rectangle {
             onClicked: helpButton.press()
         }
     }
+    // ---------- Day ----------
 
     // ---------- Appointments and Notes ----------
     Flickable {
+        // ---------- Properties ----------
         id: list
+        // ---------- Properties ----------
+        // ---------- Anchors ----------
         anchors {
             top: heading.bottom
             topMargin: 8
@@ -129,15 +140,22 @@ Rectangle {
             right: parent.right
             rightMargin: 12
         }
+        // ---------- Anchors ----------
+        // ---------- Properties ----------
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         contentHeight: (guide.visible ? guide : rows).height
+        // ---------- Properties ----------
 
+        // ---------- Rows ----------
         Column {
+            // ---------- Properties ----------
             id: rows
             visible: !guide.visible
             width: list.width
+            // ---------- Properties ----------
 
+            // ---------- Appointment Rows ----------
             Repeater {
                 model: card.entries
 
@@ -154,7 +172,9 @@ Rectangle {
                     onRemoved: Calcurse.remove(modelData.hash)
                 }
             }
+            // ---------- Appointment Rows ----------
 
+            // ---------- To Do ----------
             // The notes belong to no day, so they get their own heading.
             Item {
                 visible: Calcurse.todos.length > 0
@@ -190,13 +210,18 @@ Rectangle {
                     font.pixelSize: Theme.fontSizeSmall
                 }
             }
+            // ---------- To Do ----------
 
+            // ---------- Todo List ----------
             TodoList {
                 width: rows.width
                 spacing: 2
             }
+            // ---------- Todo List ----------
         }
+        // ---------- Rows ----------
 
+        // ---------- Settings Text: Nothing planned ----------
         SettingsText {
             visible: card.empty && !card.help
             x: 10
@@ -204,6 +229,7 @@ Rectangle {
             text: "Nothing planned"
             color: Theme.textMuted
         }
+        // ---------- Settings Text: Nothing planned ----------
 
         // ---------- Help ----------
         Column {
@@ -245,7 +271,9 @@ Rectangle {
                 }
             }
         }
+        // ---------- Help ----------
     }
+    // ---------- Appointments and Notes ----------
 
     // ---------- New ----------
     EntryInput {
@@ -262,4 +290,5 @@ Rectangle {
             Calcurse.addTyped(card.day, text);
         }
     }
+    // ---------- New ----------
 }

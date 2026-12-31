@@ -1,9 +1,12 @@
 // SettingsPage.qml
 // Describes one page of the settings window (see SettingsRegistry.qml).
 
+// ---------- Imports ----------
 import QtQuick
+// ---------- Imports ----------
 
 QtObject {
+    // ---------- Properties ----------
     property string title       // name in the sidebar and heading
     property string icon        // Nerd Font glyph
     property string group       // group in the sidebar, empty for none
@@ -16,4 +19,5 @@ QtObject {
     property bool keepTabs: false
     // Pages shown as tabs of this one, instead of its own content
     property list<QtObject> parts
+    // ---------- Properties ----------
 }

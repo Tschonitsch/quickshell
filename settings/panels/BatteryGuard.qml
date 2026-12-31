@@ -8,6 +8,7 @@
 //   profile     PowerProfile, -1 leaves it
 //   brightness  percent, -1 leaves it
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
@@ -17,9 +18,12 @@ import qs.bar.popouts
 import qs.brightness
 import qs.config
 import qs.settings.panels
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: watch
+    // ---------- Properties ----------
 
     // ---------- Devices ----------
     readonly property var laptop: PowerPlans.demo ? PowerPlans.demoBattery
@@ -38,6 +42,7 @@ Singleton {
             name: device.model || BatteryInfo.kindOf(device).name, device: device }));
         return [...mine, ...connected].filter(entry => rule.device === entry.key);
     }
+    // ---------- Devices ----------
 
     // ---------- State ----------
     // What was done and has not been undone, oldest first. Survives a reload.
@@ -55,6 +60,7 @@ Singleton {
         return Quickshell.screens.map(screen => BrightnessService.displayFor(screen.name))
             .filter(display => display?.dimmable);
     }
+    // ---------- State ----------
 
     // ---------- Checking ----------
     function check() {
@@ -75,6 +81,7 @@ Singleton {
             return !over;
         });
         restore(undo);
+        // ---------- Over ----------
 
         // ---------- New ----------
         for (const rule of rules) {
@@ -97,6 +104,7 @@ Singleton {
             }
         }
         state.done = JSON.stringify(done);
+        // ---------- New ----------
     }
 
     function apply(rule, key, name, percent) {
@@ -166,4 +174,5 @@ Singleton {
             again.restart();
         }
     }
+    // ---------- Checking ----------
 }

@@ -1,27 +1,36 @@
 // EntryInput.qml
 // Line to type a new appointment or note into. Enter adds it.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.calendar
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: field
     property string placeholder         // or what went wrong with the last one
     readonly property alias text: input.text
     readonly property alias focused: input.activeFocus
     signal added(string text)
+    // ---------- Properties ----------
 
+    // ---------- Focus Input ----------
     function focusInput() {
         input.forceActiveFocus();
     }
+    // ---------- Focus Input ----------
 
+    // ---------- Properties ----------
     implicitHeight: 36
     radius: Theme.corner(height / 2)
     color: Theme.surfaceHi
     border.width: input.activeFocus ? 2 : 0
     border.color: Theme.accent
+    // ---------- Properties ----------
 
+    // ---------- Input ----------
     TextInput {
         id: input
         anchors {
@@ -58,4 +67,5 @@ Rectangle {
             font: input.font
         }
     }
+    // ---------- Input ----------
 }

@@ -8,17 +8,21 @@
 //
 //   quickshell ipc --any-display --path ~/.config/quickshell/lock.qml call lock unlock
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.lock
+// ---------- Imports ----------
 
 ShellRoot {
+    // ---------- Properties ----------
     id: root
 
     // Editing the config must not disturb a locked screen.
     settings.watchFiles: false
+    // ---------- Properties ----------
 
     // ---------- Unlock ----------
     // The process has to end as well. The next lock would find it and do nothing.
@@ -38,6 +42,7 @@ ShellRoot {
             }
         }
     }
+    // ---------- Unlock ----------
 
     // ---------- Lock ----------
     WlSessionLock {
@@ -55,6 +60,7 @@ ShellRoot {
             }
         }
     }
+    // ---------- Lock ----------
 
     // ---------- Login ----------
     LockAuth {
@@ -80,4 +86,5 @@ ShellRoot {
             root.unlock();
         }
     }
+    // ---------- Login ----------
 }

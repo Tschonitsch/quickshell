@@ -2,22 +2,27 @@
 // Output and input devices (which one is used, volume and mute) and below them
 // the volume of every app that plays sound.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 import qs
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 24
+    // ---------- Properties ----------
 
     // ---------- Devices ----------
     // Streams are playing or recording apps, not devices.
     readonly property var devices: Pipewire.nodes.values
         .filter(node => node.audio && !node.isStream)
         .sort((a, b) => a.name < b.name ? -1 : 1)
+    // ---------- Devices ----------
 
     // ---------- Apps ----------
     // Only apps that play something, not those that record.
@@ -29,6 +34,7 @@ Column {
     PwObjectTracker {
         objects: [...panel.devices, ...panel.apps]
     }
+    // ---------- Apps ----------
 
     // ---------- Devices ----------
     SettingsSection {
@@ -61,6 +67,7 @@ Column {
                 font.pixelSize: Theme.fontSizeNormal
             }
         }
+        // ---------- Output ----------
 
         // ---------- Input ----------
         SettingsCard {
@@ -88,7 +95,9 @@ Column {
                 font.pixelSize: Theme.fontSizeNormal
             }
         }
+        // ---------- Input ----------
     }
+    // ---------- Devices ----------
 
     // ---------- Applications ----------
     SettingsSection {
@@ -119,4 +128,5 @@ Column {
             }
         }
     }
+    // ---------- Applications ----------
 }

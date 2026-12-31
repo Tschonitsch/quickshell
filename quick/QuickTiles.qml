@@ -3,16 +3,21 @@
 // changed by dragging them. The last one takes the rest of its row, so no gap
 // stays. Which tiles are there is chosen with them: the others wait in "others".
 
+// ---------- Imports ----------
 import QtQuick
 import qs.config
 import qs.settings.controls
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: grid
     property real tileWidth
     property int gap
     property bool editing: false
     property bool adding: false         // the other tiles are offered
+    // ---------- Properties ----------
+    // ---------- Handlers ----------
     onEditingChanged: {
         if (!editing)
             adding = false;
@@ -21,9 +26,12 @@ Item {
         if (!visible)
             editing = false;
     }
+    // ---------- Handlers ----------
+    // ---------- Properties ----------
     readonly property int columns: 3
     readonly property int tileHeight: 60
     readonly property var tiles: Array.from(children).filter(child => !!child.name)
+    // ---------- Properties ----------
 
     // ---------- Choice and Order ----------
     readonly property var others: tiles.filter(tile => tile.available && !Config.bar.quickTiles.includes(tile.name))
@@ -74,6 +82,7 @@ Item {
         }
         arrange();
     }
+    // ---------- Choice and Order ----------
 
     // ---------- Dragging ----------
     function pick(tile) {
@@ -118,4 +127,5 @@ Item {
         id: glide
         held: grid.dragged !== null
     }
+    // ---------- Dragging ----------
 }

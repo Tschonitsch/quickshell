@@ -10,6 +10,7 @@
 //
 //   qs ipc call bar toggle | open | close
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -19,8 +20,10 @@ import qs.config
 import qs.bar
 import qs.bar.popouts
 import qs.settings.panels
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: root
     readonly property int barHeight: 42                  // same as in frame/ScreenFrame.qml
     readonly property int popoutSpace: 800      // room below the bar for the panel
@@ -31,6 +34,7 @@ Scope {
     signal audioRequested()
     signal bluetoothRequested()
     signal pageRequested(string page)       // title of a settings page
+    // ---------- Properties ----------
 
     // ---------- Weather ----------
     // Shown all the time, so it is kept up to date while the bar is there. The
@@ -42,6 +46,7 @@ Scope {
         triggeredOnStart: true
         onTriggered: WeatherStore.refresh(false)
     }
+    // ---------- Weather ----------
 
     // ---------- System Load ----------
     // Only measured while the bar is there
@@ -51,6 +56,7 @@ Scope {
 
         SystemLoad {}
     }
+    // ---------- System Load ----------
 
     // ---------- One Bar per Monitor ----------
     // Bar and frame are on the same layer, where the window opened last lies on
@@ -73,9 +79,13 @@ Scope {
     }
 
     Variants {
+        // ---------- Properties ----------
         model: root.barScreens
+        // ---------- Properties ----------
 
+        // ---------- Bar ----------
         PanelWindow {
+            // ---------- Properties ----------
             id: bar
             required property var modelData
             screen: modelData
@@ -87,16 +97,21 @@ Scope {
             // The window is higher than the bar, but only the bar and an open
             // panel take clicks.
             implicitHeight: root.barHeight + root.popoutSpace
+            // ---------- Properties ----------
+            // ---------- Mask ----------
             mask: Region {
                 item: slider
                 Region { item: detailsPanel.area }
             }
+            // ---------- Mask ----------
+            // ---------- Properties ----------
             color: "transparent"
             WlrLayershell.namespace: "quickshell-bar"
             WlrLayershell.layer: WlrLayer.Top
             // Only while the mouse is over a panel that reacts to keys
             WlrLayershell.keyboardFocus: detailsPanel.wantsKeys
                 ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            // ---------- Properties ----------
 
             // ---------- Slide In and Out ----------
             // Hyprland's own layer animation is off for this namespace, see
@@ -109,6 +124,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
 
             Item {
+                // ---------- Properties ----------
                 id: slider
                 width: parent.width
                 height: root.barHeight
@@ -118,10 +134,13 @@ Scope {
                 // The items are gone before the rest of the bar stops there.
                 readonly property real contentOpacity: Math.max(0, 1 - 1.5 * y / hiddenY)
                 y: bar.shown ? 0 : hiddenY
+                // ---------- Properties ----------
 
+                // ---------- Sliding ----------
                 Behavior on y {
                     NumberAnimation { duration: 220; easing.type: Easing.InOutCubic }
                 }
+                // ---------- Sliding ----------
 
                 // ---------- Background ----------
                 Rectangle {
@@ -152,6 +171,7 @@ Scope {
                     onLeft: false
                     size: detailsPanel.rightCorner
                 }
+                // ---------- Background ----------
 
                 // ---------- Left ----------
                 Item {
@@ -209,6 +229,7 @@ Scope {
                         }
                     }
                 }
+                // ---------- Left ----------
 
                 // ---------- Center ----------
                 // The clock stays exactly in the middle of the screen.
@@ -224,15 +245,19 @@ Scope {
                         }
                     }
                 }
+                // ---------- Center ----------
 
                 // ---------- Right ----------
                 Row {
+                    // ---------- Properties ----------
                     id: right
                     opacity: slider.contentOpacity
                     anchors.right: parent.right
                     anchors.rightMargin: root.sidePadding - 6
                     height: parent.height
+                    // ---------- Properties ----------
 
+                    // ---------- Bar Group ----------
                     // The weather has its own background, Claude shares the one of
                     // the load.
                     BarGroup {
@@ -246,9 +271,13 @@ Scope {
                             }
                         }
                     }
+                    // ---------- Bar Group ----------
 
+                    // ---------- Properties ----------
                     Item { width: 8; height: 1 }
+                    // ---------- Properties ----------
 
+                    // ---------- Claude ----------
                     BarGroup {
                         height: parent.height
                         ClaudeButton {
@@ -281,9 +310,13 @@ Scope {
                             }
                         }
                     }
+                    // ---------- Claude ----------
 
+                    // ---------- Properties ----------
                     Item { width: 8; height: 1 }
+                    // ---------- Properties ----------
 
+                    // ---------- Bar Group ----------
                     BarGroup {
                         height: parent.height
 
@@ -327,7 +360,9 @@ Scope {
                             }
                         }
                     }
+                    // ---------- Bar Group ----------
                 }
+                // ---------- Right ----------
 
                 // ---------- Details Panel ----------
                 BarPopout {
@@ -340,9 +375,13 @@ Scope {
                     y: parent.height
                     width: parent.width
                 }
+                // ---------- Details Panel ----------
             }
+            // ---------- Slide In and Out ----------
         }
+        // ---------- Bar ----------
     }
+    // ---------- One Bar per Monitor ----------
 
     // ---------- IPC ----------
     IpcHandler {
@@ -360,4 +399,5 @@ Scope {
             Config.bar.enabled = false;
         }
     }
+    // ---------- IPC ----------
 }

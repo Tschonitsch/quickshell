@@ -4,14 +4,18 @@
 // When a limit starts over, a critical notification tells so. The extra usage
 // credit is not in that answer, but Claude Code saves it in ~/.claude.json.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: store
+    // ---------- Properties ----------
 
     // ---------- State ----------
     property var limits: []             // { name, percent, resets }
@@ -34,6 +38,7 @@ Singleton {
         triggeredOnStart: true
         onTriggered: store.refresh()
     }
+    // ---------- State ----------
 
     // ---------- Reset ----------
     // The last values are saved, so a reset is also noticed after a restart.
@@ -63,6 +68,7 @@ Singleton {
                 names.map(name => name.replace(" (all models)", "") + " was reset, "
                     + current(name).percent + "% used").join("\n")]);
     }
+    // ---------- Reset ----------
 
     // ---------- Extra Credit ----------
     function parseCredit(text) {
@@ -95,6 +101,7 @@ Singleton {
             }
         }
     }
+    // ---------- Extra Credit ----------
 
     // ---------- Reading ----------
     Process {
@@ -129,4 +136,5 @@ Singleton {
             }
         }
     }
+    // ---------- Reading ----------
 }

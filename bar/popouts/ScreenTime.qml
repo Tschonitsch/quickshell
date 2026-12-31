@@ -4,6 +4,7 @@
 // focus counts, and not while the screen is locked or nobody is there. Kept on
 // this computer only.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
@@ -11,9 +12,12 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.hypr
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: store
+    // ---------- Properties ----------
 
     // ---------- State ----------
     property var days: ({})             // "2026-12-25" -> { appId: { name, seconds } }
@@ -39,6 +43,7 @@ Singleton {
         id: clock
         precision: SystemClock.Minutes
     }
+    // ---------- State ----------
 
     // ---------- Computer ----------
     // Every start since midnight counts, not only the last one. Standby is part of it.
@@ -69,6 +74,7 @@ Singleton {
             }
         }
     }
+    // ---------- Computer ----------
 
     // ---------- Names ----------
     // Games of Steam have no desktop entry of that name, but a good title.
@@ -78,6 +84,7 @@ Singleton {
         const short = id.split(".").pop();
         return DesktopEntries.heuristicLookup(id)?.name || short.charAt(0).toUpperCase() + short.slice(1);
     }
+    // ---------- Names ----------
 
     // ---------- Counting ----------
     property string countedId           // program that is being counted
@@ -133,6 +140,7 @@ Singleton {
         timeout: 180
         respectInhibitors: true
     }
+    // ---------- Counting ----------
 
     // ---------- File ----------
     FileView {
@@ -151,6 +159,7 @@ Singleton {
         count();
     }
     Component.onDestruction: count()
+    // ---------- File ----------
 
     // ---------- Open Since ----------
     function refresh() {
@@ -177,4 +186,5 @@ Singleton {
             }
         }
     }
+    // ---------- Open Since ----------
 }

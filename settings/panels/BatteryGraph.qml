@@ -2,13 +2,16 @@
 // Charge during the last days as a filled curve. The mouse shows the value at
 // that time.
 
+// ---------- Imports ----------
 import QtQuick
 import QtQuick.Shapes
 import qs
 import qs.settings.controls
 import qs.config
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: graph
     property var slots: []              // percent, oldest first, null if unknown
     property int days: 7
@@ -18,7 +21,9 @@ Item {
     readonly property int first: slots.findIndex(value => value !== null)
 
     implicitHeight: 190
+    // ---------- Properties ----------
 
+    // ---------- Point X and Point Y ----------
     function pointX(index) {
         return index * step;
     }
@@ -26,7 +31,9 @@ Item {
     function pointY(value) {
         return plot.height * (1 - value / 100);
     }
+    // ---------- Point X and Point Y ----------
 
+    // ---------- Properties ----------
     // "M x y L x y …" through all known values
     readonly property string line: {
         if (first < 0 || step === 0)
@@ -34,6 +41,7 @@ Item {
         return slots.slice(first).map((value, index) => (index === 0 ? "M" : "L")
             + pointX(first + index).toFixed(1) + " " + pointY(value).toFixed(1)).join(" ");
     }
+    // ---------- Properties ----------
 
     // ---------- Scale ----------
     Repeater {
@@ -60,15 +68,19 @@ Item {
             }
         }
     }
+    // ---------- Scale ----------
 
     // ---------- Curve ----------
     Item {
+        // ---------- Properties ----------
         id: plot
         x: graph.labelWidth
         y: 10
         width: parent.width - x - 8
         height: parent.height - y - 30
+        // ---------- Properties ----------
 
+        // ---------- Curve Shape ----------
         Shape {
             anchors.fill: parent
             visible: graph.line !== ""
@@ -96,6 +108,7 @@ Item {
                 }
             }
         }
+        // ---------- Curve Shape ----------
 
         // ---------- Value at the Mouse ----------
         MouseArea {
@@ -140,7 +153,9 @@ Item {
                 }
             }
         }
+        // ---------- Value at the Mouse ----------
     }
+    // ---------- Curve ----------
 
     // ---------- Days ----------
     // At noon of every day in the last week
@@ -162,4 +177,5 @@ Item {
             font.pixelSize: Theme.fontSizeSmall
         }
     }
+    // ---------- Days ----------
 }

@@ -1,18 +1,23 @@
 // KeybindRow.qml
 // One shortcut: what it does on the left, its keys on the right.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.settings.controls
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: row
     property string text
     property var keys: []       // names of the keys
     readonly property alias keysWidth: caps.width
 
     implicitHeight: 34
+    // ---------- Properties ----------
 
+    // ---------- Description ----------
     SettingsText {
         anchors {
             left: parent.left
@@ -23,6 +28,7 @@ Item {
         text: row.text
         elide: Text.ElideRight
     }
+    // ---------- Description ----------
 
     // ---------- Keys ----------
     Row {
@@ -54,4 +60,5 @@ Item {
             }
         }
     }
+    // ---------- Keys ----------
 }

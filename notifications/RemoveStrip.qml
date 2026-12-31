@@ -2,10 +2,13 @@
 // The x of a notification in the center: a narrow strip at the right edge, which
 // widens while the mouse is over the notification.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: strip
     property bool wide: false
     property real corner: 0             // the rounding of what it sits on
@@ -13,11 +16,15 @@ Item {
 
     width: wide ? 44 : 10
     clip: true
+    // ---------- Properties ----------
 
+    // ---------- Width Animation ----------
     Behavior on width {
         NumberAnimation { duration: Theme.animMed; easing.type: Easing.OutCubic }
     }
+    // ---------- Width Animation ----------
 
+    // ---------- Strip Background ----------
     // Wider than the strip and cut off, so it has exactly the rounding of the box.
     // Narrower than that, a rectangle would stick out at the corners.
     Rectangle {
@@ -35,7 +42,9 @@ Item {
             ColorAnimation { duration: Theme.animMed }
         }
     }
+    // ---------- Strip Background ----------
 
+    // ---------- Cross Icon ----------
     Text {
         anchors.centerIn: parent
         visible: strip.wide
@@ -44,7 +53,9 @@ Item {
         font.family: Theme.fontIcon
         font.pixelSize: Theme.fontSizeLarge
     }
+    // ---------- Cross Icon ----------
 
+    // ---------- Mouse ----------
     MouseArea {
         id: mouse
         anchors.fill: parent
@@ -52,4 +63,5 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: strip.clicked()
     }
+    // ---------- Mouse ----------
 }

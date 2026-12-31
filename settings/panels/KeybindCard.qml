@@ -1,15 +1,20 @@
 // KeybindCard.qml
 // Card with shortcuts, in two columns if there is enough room.
 
+// ---------- Imports ----------
 import QtQuick
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 SettingsCard {
+    // ---------- Properties ----------
     id: card
     icon: "\udb80\udf0c"
     property var binds: []      // list of { text, keys }
+    // ---------- Properties ----------
 
+    // ---------- Bind Grid ----------
     Grid {
         id: grid
         width: parent.width
@@ -31,4 +36,5 @@ SettingsCard {
             }
         }
     }
+    // ---------- Bind Grid ----------
 }

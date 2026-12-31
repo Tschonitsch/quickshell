@@ -2,13 +2,16 @@
 // One Bluetooth device with its state and the matching buttons: connect and
 // forget for paired devices, pair for new ones.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Bluetooth
 import qs
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: row
     required property var device        // BluetoothDevice
 
@@ -17,7 +20,9 @@ Item {
     readonly property bool busy: action.kind !== "" || device.state === BluetoothDeviceState.Connecting
         || device.state === BluetoothDeviceState.Disconnecting
     readonly property string problem: device.connected || busy ? "" : action.problem
+    // ---------- Properties ----------
 
+    // ---------- Status ----------
     readonly property string status: {
         if (action.hint !== "")
             return action.hint;
@@ -33,9 +38,12 @@ Item {
             return device.paired ? "Not connected" : "New device";
         return "Connected" + (device.batteryAvailable ? " · Battery " + Math.round(device.battery * 100) + "%" : "");
     }
+    // ---------- Status ----------
 
+    // ---------- Properties ----------
     width: parent ? parent.width : implicitWidth
     implicitHeight: Math.max(44, texts.implicitHeight + 8)
+    // ---------- Properties ----------
 
     // ---------- Icon and Texts ----------
     SettingsText {
@@ -75,6 +83,7 @@ Item {
             font.pixelSize: Theme.fontSizeSmall
         }
     }
+    // ---------- Icon and Texts ----------
 
     // ---------- Buttons ----------
     Row {
@@ -122,4 +131,5 @@ Item {
         id: forgetReset
         interval: 3000
     }
+    // ---------- Buttons ----------
 }

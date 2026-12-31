@@ -3,16 +3,20 @@
 // long it lasts and how to end it with the root password. The limits come from
 // /etc/security/faillock.conf.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: lockout
     signal ended()                      // root password was right
     signal refused(string reason)
 
     readonly property string user: Quickshell.env("USER") ?? ""
+    // ---------- Properties ----------
 
     // ---------- State ----------
     property int failures: 0            // wrong passwords that count
@@ -52,6 +56,7 @@ Scope {
                 lockout.until = 0;
         }
     }
+    // ---------- State ----------
 
     // ---------- Reading ----------
     Process {
@@ -86,6 +91,7 @@ Scope {
         failures = count;
         until = deny === 0 || count < deny ? 0 : pause === 0 ? Infinity : latest + pause;
     }
+    // ---------- Reading ----------
 
     // ---------- Root Password ----------
     // su asks for it and then only clears the wrong passwords of this user. It
@@ -120,4 +126,5 @@ Scope {
             lockout.refresh();
         }
     }
+    // ---------- Root Password ----------
 }

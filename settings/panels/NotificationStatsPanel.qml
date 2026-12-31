@@ -3,16 +3,20 @@
 // numbers, a bar for each day, the time of day and every program of the chosen
 // day or of all of them. A click on a day picks it.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.notifications
 import qs.settings.controls
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: panel
     spacing: 12
+    // ---------- Properties ----------
 
     // ---------- State ----------
     property int chosen: 6              // day in "week", 6 is today
@@ -56,6 +60,7 @@ Column {
     function dayName(index) {
         return index === 6 ? "Today" : names.toString(week[index].date, "ddd d");
     }
+    // ---------- State ----------
 
     // ---------- Today ----------
     SettingsCard {
@@ -96,12 +101,16 @@ Column {
             }
         }
     }
+    // ---------- Today ----------
 
     // ---------- Days ----------
     SettingsCard {
+        // ---------- Properties ----------
         icon: "\udb82\ude33"
         title: "Last 7 days"
+        // ---------- Properties ----------
 
+        // ---------- Chart ----------
         Row {
             id: chart
             width: parent.width
@@ -162,7 +171,9 @@ Column {
                 }
             }
         }
+        // ---------- Chart ----------
 
+        // ---------- Week Total ----------
         Item {
             width: parent.width
             height: 32
@@ -183,7 +194,9 @@ Column {
                 onClicked: panel.everything = !panel.everything
             }
         }
+        // ---------- Week Total ----------
     }
+    // ---------- Days ----------
 
     // ---------- Time of Day ----------
     SettingsCard {
@@ -229,31 +242,46 @@ Column {
             }
         }
     }
+    // ---------- Time of Day ----------
 
     // ---------- Programs ----------
     SettingsCard {
+        // ---------- Properties ----------
         icon: "\udb80\udc3b"
         title: "Programs, " + panel.chosenName
+        // ---------- Properties ----------
 
+        // ---------- Settings Text: Nothing counted ----------
         SettingsText {
             visible: panel.apps.length === 0
             text: "Nothing counted"
             color: Theme.textMuted
         }
+        // ---------- Settings Text: Nothing counted ----------
 
+        // ---------- App Rows ----------
         Column {
+            // ---------- Properties ----------
             width: parent.width
+            // ---------- Properties ----------
 
+            // ---------- App Row ----------
             Repeater {
+                // ---------- Properties ----------
                 model: panel.apps.length
+                // ---------- Properties ----------
 
+                // ---------- Row Content ----------
                 Item {
+                    // ---------- Properties ----------
                     id: row
                     required property int index
                     readonly property var entry: panel.apps[index] ?? { name: "", icon: "", count: 0 }
                     width: parent.width
                     height: 40
+                    // ---------- Properties ----------
 
+                    // ---------- Icon ----------
                     IconImage {
                         id: icon
                         x: 8
@@ -262,7 +290,9 @@ Column {
                         height: 20
                         source: row.entry.icon
                     }
+                    // ---------- Icon ----------
 
+                    // ---------- Fallback Icon ----------
                     // Without an icon: bell
                     SettingsText {
                         anchors.centerIn: icon
@@ -272,7 +302,9 @@ Column {
                         font.family: Theme.fontIcon
                         font.pixelSize: 16
                     }
+                    // ---------- Fallback Icon ----------
 
+                    // ---------- App Name ----------
                     SettingsText {
                         anchors {
                             left: icon.right
@@ -284,7 +316,9 @@ Column {
                         elide: Text.ElideRight
                         text: row.entry.name
                     }
+                    // ---------- App Name ----------
 
+                    // ---------- Share ----------
                     // Share of the one with the most
                     Rectangle {
                         id: share
@@ -305,7 +339,9 @@ Column {
                             color: Theme.accent
                         }
                     }
+                    // ---------- Share ----------
 
+                    // ---------- Number ----------
                     SettingsText {
                         id: number
                         anchors {
@@ -318,10 +354,15 @@ Column {
                         text: row.entry.count + " · "
                             + Math.round(row.entry.count / Math.max(1, panel.total) * 100) + "%"
                     }
+                    // ---------- Number ----------
                 }
+                // ---------- Row Content ----------
             }
+            // ---------- App Row ----------
         }
+        // ---------- App Rows ----------
 
+        // ---------- Privacy Note ----------
         SettingsText {
             width: parent.width
             wrapMode: Text.Wrap
@@ -329,5 +370,7 @@ Column {
             color: Theme.textMuted
             font.pixelSize: Theme.fontSizeSmall
         }
+        // ---------- Privacy Note ----------
     }
+    // ---------- Programs ----------
 }

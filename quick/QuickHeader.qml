@@ -2,14 +2,17 @@
 // Time and date on the left, the weather on the right. The pencil beside the
 // time lets the tiles below be moved and taken away, the plus beside it adds.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import qs
 import qs.settings.controls
 import qs.settings.panels
 import qs.config
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: header
     signal pageRequested(string page)     // title of a settings page
     property bool editing: false
@@ -19,14 +22,19 @@ Item {
     readonly property var weather: WeatherStore.weather
 
     implicitHeight: time.height
+    // ---------- Properties ----------
 
+    // ---------- Clock ----------
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
+    // ---------- Clock ----------
 
+    // ---------- On Completed ----------
     // Asks the service at most every 15 minutes, see WeatherStore.qml.
     Component.onCompleted: WeatherStore.refresh()
+    // ---------- On Completed ----------
 
     // ---------- Under the Mouse ----------
     Repeater {
@@ -43,6 +51,7 @@ Item {
             visible: modelData.over
         }
     }
+    // ---------- Under the Mouse ----------
 
     // ---------- Time ----------
     Column {
@@ -70,6 +79,7 @@ Item {
             cursorShape: Qt.PointingHandCursor
         }
     }
+    // ---------- Time ----------
 
     // ---------- Arranging the Tiles ----------
     SettingsButton {
@@ -95,6 +105,7 @@ Item {
             id: addHover
         }
     }
+    // ---------- Arranging the Tiles ----------
 
     // ---------- Weather ----------
     Column {
@@ -142,4 +153,5 @@ Item {
             cursorShape: Qt.PointingHandCursor
         }
     }
+    // ---------- Weather ----------
 }

@@ -1,16 +1,20 @@
 // QuickSliders.qml
 // Brightness of this monitor and volume, like the sliders at the right edge.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell.Services.Pipewire
 import qs
 import qs.brightness
 import qs.settings.controls
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: sliders
     property string screenName
     readonly property int wheelStep: 2      // percent
+    // ---------- Properties ----------
 
     // ---------- Values ----------
     readonly property var display: BrightnessService.displayFor(screenName)
@@ -32,6 +36,7 @@ Column {
     PwObjectTracker {
         objects: sliders.sink ? [sliders.sink] : []
     }
+    // ---------- Values ----------
 
     // ---------- Brightness ----------
     Item {
@@ -57,6 +62,7 @@ Column {
             }
         }
     }
+    // ---------- Brightness ----------
 
     // ---------- Volume ----------
     Item {
@@ -85,4 +91,5 @@ Column {
             }
         }
     }
+    // ---------- Volume ----------
 }

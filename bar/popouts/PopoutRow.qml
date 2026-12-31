@@ -2,11 +2,14 @@
 // Label on the left, value on the right, optionally an icon before the label.
 // Hidden while the value is unknown.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.bar
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: row
     property string icon                // optional
     property string label
@@ -16,6 +19,7 @@ Item {
     visible: value !== ""
     width: parent ? parent.width : implicitWidth
     implicitHeight: name.implicitHeight
+    // ---------- Properties ----------
 
     // ---------- Icon ----------
     BarText {
@@ -27,6 +31,7 @@ Item {
         text: row.icon
         color: Theme.textMuted
     }
+    // ---------- Icon ----------
 
     // ---------- Label ----------
     BarText {
@@ -37,6 +42,7 @@ Item {
         text: row.label
         color: Theme.textMuted
     }
+    // ---------- Label ----------
 
     // ---------- Value ----------
     BarText {
@@ -50,4 +56,5 @@ Item {
         text: row.value
         color: row.valueColor
     }
+    // ---------- Value ----------
 }

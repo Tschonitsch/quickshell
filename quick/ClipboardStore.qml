@@ -3,19 +3,23 @@
 // written to disk, and what password managers mark as secret is left out.
 // Every new copy is confirmed with a short popup, without its content.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     id: store
     readonly property int maximumEntries: 30
     readonly property int maximumLength: 100000     // longer texts are left out
     property var entries: []
     property string current             // what pasting would insert, if it is a listed text
+    // ---------- Properties ----------
 
     // ---------- What a Text is ----------
     function line(text) {
@@ -42,6 +46,7 @@ Singleton {
             : /^(~|file:\/\/)?\/\S+$/.test(value) ? "Path"
             : "Text";
     }
+    // ---------- What a Text is ----------
 
     // ---------- Access ----------
     function add(text) {
@@ -109,6 +114,7 @@ Singleton {
             text = "";
         }
     }
+    // ---------- Access ----------
 
     // ---------- Watch ----------
     // Every copied text ends with the separator \x1e. Anything else that is
@@ -141,4 +147,5 @@ Singleton {
         interval: 10000
         onTriggered: watcher.running = true
     }
+    // ---------- Watch ----------
 }

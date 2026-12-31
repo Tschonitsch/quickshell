@@ -1,10 +1,13 @@
 // MenuEntry.qml
 // One line in a menu of the bar, see popouts/WindowsPopout.qml.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: entry
     property string label
     property string mark            // icon on the right
@@ -16,7 +19,9 @@ Rectangle {
     radius: Theme.corner(14)
     color: mouse.containsMouse && enabled ? Theme.surfaceHi : "transparent"
     opacity: enabled ? 1 : 0.4
+    // ---------- Properties ----------
 
+    // ---------- Entry Label ----------
     BarText {
         anchors {
             fill: parent
@@ -27,7 +32,9 @@ Rectangle {
         text: entry.label
         color: entry.danger ? Theme.error : Theme.text
     }
+    // ---------- Entry Label ----------
 
+    // ---------- Entry Mark ----------
     BarText {
         anchors {
             right: parent.right
@@ -36,11 +43,14 @@ Rectangle {
         }
         text: entry.mark
     }
+    // ---------- Entry Mark ----------
 
+    // ---------- Mouse ----------
     MouseArea {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
         onClicked: entry.clicked()
     }
+    // ---------- Mouse ----------
 }

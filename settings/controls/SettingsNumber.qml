@@ -1,22 +1,29 @@
 // SettingsNumber.qml
 // Number to type in, with minus and plus buttons beside it.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Row {
+    // ---------- Properties ----------
     id: control
     property int value: 0
     property int step: 10
     signal moved(int value)
 
     spacing: 6
+    // ---------- Properties ----------
 
+    // ---------- Minus Button ----------
     SettingsButton {
         text: "−"
         onClicked: control.moved(control.value - control.step)
     }
+    // ---------- Minus Button ----------
 
+    // ---------- Number Field ----------
     Rectangle {
         width: 80
         height: 32
@@ -52,11 +59,16 @@ Row {
             onAccepted: focus = false
         }
     }
+    // ---------- Number Field ----------
 
+    // ---------- On Value Changed ----------
     onValueChanged: input.show()
+    // ---------- On Value Changed ----------
 
+    // ---------- Plus Button ----------
     SettingsButton {
         text: "+"
         onClicked: control.moved(control.value + control.step)
     }
+    // ---------- Plus Button ----------
 }

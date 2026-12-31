@@ -4,11 +4,14 @@
 // connect. Put it over the whole day.
 // The first line is in the accent color, a second one above it is grey.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.calendar
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: lines
     property date date
     // Background or outline of today and of the chosen day. The line leaves a gap
@@ -22,12 +25,18 @@ Item {
     readonly property bool opens: date.getDay() === 1 || monthly && date.getDate() === 1
     readonly property bool closes: date.getDay() === 0
         || monthly && new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 12).getDate() === 1
+    // ---------- Properties ----------
 
+    // ---------- Line ----------
     Repeater {
+        // ---------- Properties ----------
         // Two lines fit below the number.
         model: (Calcurse.spans[Calcurse.key(lines.date)] ?? []).filter(span => span.lane < 2)
+        // ---------- Properties ----------
 
+        // ---------- Line ----------
         Rectangle {
+            // ---------- Properties ----------
             id: line
             required property var modelData
             readonly property int inset: 8          // where it begins or ends
@@ -41,7 +50,9 @@ Item {
             topRightRadius: modelData.after && !lines.closes ? 0 : height / 2
             bottomRightRadius: topRightRadius
             color: modelData.lane === 0 ? Theme.accent : Theme.textMuted
+            // ---------- Properties ----------
 
+            // ---------- Gap Ring ----------
             // The gap: a ring in the color of the card around the mark and one
             // in the color of its inside, so the line is cut along the corners
             // on both sides of the edge. The outline is drawn again between them.
@@ -98,6 +109,9 @@ Item {
                     }
                 }
             }
+            // ---------- Gap Ring ----------
         }
+        // ---------- Line ----------
     }
+    // ---------- Line ----------
 }

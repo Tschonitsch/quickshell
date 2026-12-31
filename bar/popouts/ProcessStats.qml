@@ -2,18 +2,23 @@
 // Running processes with their current load, read from /proc every two seconds.
 // "cpu" is the share of the whole processor (0 to 1), "memory" is in bytes.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// ---------- Imports ----------
 
 Scope {
+    // ---------- Properties ----------
     id: root
     property var processes: []          // [{ pid, name, cpu, memory }]
 
     // Kernel counters: ticks of the whole processor and of every process
     property real lastTotal: -1
     property var lastTicks: ({})
+    // ---------- Properties ----------
 
+    // ---------- Parse ----------
     function parse(output) {
         const lines = output.split("\n");
         const pageSize = Number(lines[0]);
@@ -42,7 +47,9 @@ Scope {
         lastTicks = ticks;
         processes = found;
     }
+    // ---------- Parse ----------
 
+    // ---------- Reader ----------
     Process {
         id: reader
         running: true
@@ -52,7 +59,9 @@ Scope {
             onStreamFinished: root.parse(text)
         }
     }
+    // ---------- Reader ----------
 
+    // ---------- Sample Timer ----------
     // The first difference comes quickly, then every two seconds.
     Timer {
         interval: root.lastTotal < 0 || root.first ? 500 : 2000
@@ -63,5 +72,8 @@ Scope {
             reader.running = true;
         }
     }
+    // ---------- Sample Timer ----------
+    // ---------- Properties ----------
     property bool first: true
+    // ---------- Properties ----------
 }

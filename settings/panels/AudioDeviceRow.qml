@@ -2,16 +2,20 @@
 // One audio device: click the name to use it, the slider sets its volume and
 // the button on the right mutes it. In a narrow window the slider moves below.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: row
     required property var node          // PwNode, has to be tracked
     property bool selected: false
     signal activated()
 
     readonly property bool narrow: width < 700
+    // ---------- Properties ----------
 
     // ---------- Texts ----------
     readonly property string name: node.nickname || node.description || node.name
@@ -23,13 +27,17 @@ Item {
 
     width: parent ? parent.width : implicitWidth
     implicitHeight: volume.y + volume.height
+    // ---------- Texts ----------
 
     // ---------- Selection ----------
     Item {
+        // ---------- Properties ----------
         id: details
         width: row.narrow ? parent.width : 380
         height: 40
+        // ---------- Properties ----------
 
+        // ---------- Radio ----------
         // Radio button
         Rectangle {
             id: radio
@@ -54,7 +62,9 @@ Item {
                 }
             }
         }
+        // ---------- Radio ----------
 
+        // ---------- Name and State ----------
         Column {
             anchors {
                 left: radio.right
@@ -85,7 +95,9 @@ Item {
                 font.pixelSize: Theme.fontSizeSmall
             }
         }
+        // ---------- Name and State ----------
 
+        // ---------- Mouse ----------
         MouseArea {
             id: mouse
             anchors.fill: parent
@@ -96,7 +108,9 @@ Item {
                     row.activated();
             }
         }
+        // ---------- Mouse ----------
     }
+    // ---------- Selection ----------
 
     // ---------- Volume ----------
     AudioVolume {
@@ -106,4 +120,5 @@ Item {
         width: parent.width - x
         node: row.node
     }
+    // ---------- Volume ----------
 }

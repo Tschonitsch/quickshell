@@ -1,13 +1,16 @@
 // WeatherHours.qml
 // All 24 hours of one day: icon, temperature as a curve and chance of rain.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.settings.controls
 import qs.settings.panels
 import qs.config
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: chart
     property var week: null             // all hours of the week, see WeatherStore.qml
     property int day: 0                 // counted from the first day of "week"
@@ -19,6 +22,7 @@ Item {
     readonly property var temperatures: week?.temperature_2m.slice(first, first + 24) ?? []
     readonly property real coldest: Math.min(...temperatures)
     readonly property real warmest: Math.max(...temperatures)
+    // ---------- Properties ----------
 
     // ---------- Curve ----------
     readonly property int curveTop: 58
@@ -54,6 +58,7 @@ Item {
             ctx.stroke();
         }
     }
+    // ---------- Curve ----------
 
     // ---------- Hours ----------
     Repeater {
@@ -116,6 +121,7 @@ Item {
             }
         }
     }
+    // ---------- Hours ----------
 
     // ---------- Rain ----------
     // Highest chance of every three hours, single ones would have no room.
@@ -133,4 +139,5 @@ Item {
             font.pixelSize: 10
         }
     }
+    // ---------- Rain ----------
 }

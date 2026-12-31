@@ -2,19 +2,23 @@
 // One app that plays sound: icon, name, what it plays, volume and mute. In a
 // narrow window the slider moves below.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.launcher
 import qs.settings.panels
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: row
     required property var node          // PwNode, has to be tracked
 
     readonly property bool narrow: width < 700
     readonly property var info: node.properties ?? {}
+    // ---------- Properties ----------
 
     // ---------- Texts and Icon ----------
     // Apps call themselves differently, so several names are tried.
@@ -27,6 +31,7 @@ Item {
 
     width: parent ? parent.width : implicitWidth
     implicitHeight: volume.y + volume.height
+    // ---------- Texts and Icon ----------
 
     // ---------- App ----------
     Item {
@@ -83,6 +88,7 @@ Item {
             }
         }
     }
+    // ---------- App ----------
 
     // ---------- Volume ----------
     AudioVolume {
@@ -92,4 +98,5 @@ Item {
         width: parent.width - x
         node: row.node
     }
+    // ---------- Volume ----------
 }

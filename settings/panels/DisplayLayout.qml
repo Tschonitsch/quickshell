@@ -2,17 +2,21 @@
 // Small picture of how the monitors are arranged. A click selects one, dragging
 // moves it; it then sticks to the closest edge of another one.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
 import qs.settings.controls
 import qs.settings.panels
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: layout
     property string selected
     signal picked(string name)
 
     implicitHeight: 230
+    // ---------- Properties ----------
 
     // ---------- Scale ----------
     readonly property var shown: DisplayStore.monitors.filter(entry =>
@@ -32,12 +36,17 @@ Item {
     readonly property real ratio: Math.min(width / bounds.width, height / bounds.height)
     readonly property real offsetX: (width - bounds.width * ratio) / 2
     readonly property real offsetY: (height - bounds.height * ratio) / 2
+    // ---------- Scale ----------
 
     // ---------- Monitors ----------
     Repeater {
+        // ---------- Properties ----------
         model: layout.shown.map(entry => entry.name)
+        // ---------- Properties ----------
 
+        // ---------- Tile ----------
         Rectangle {
+            // ---------- Properties ----------
             id: tile
             required property string modelData
             readonly property var values: DisplayStore.draft[modelData]
@@ -54,11 +63,15 @@ Item {
             color: current ? Qt.tint(Theme.surfaceHi, Qt.alpha(Theme.accent, 0.25)) : Theme.surfaceHi
             border.width: current ? 2 : 0
             border.color: Theme.accent
+            // ---------- Properties ----------
 
+            // ---------- Color Fade ----------
             Behavior on color {
                 ColorAnimation { duration: Theme.animMed }
             }
+            // ---------- Color Fade ----------
 
+            // ---------- Monitor Labels ----------
             Column {
                 anchors.centerIn: parent
                 spacing: 4
@@ -84,7 +97,9 @@ Item {
                     font.pixelSize: Theme.fontSizeSmall
                 }
             }
+            // ---------- Monitor Labels ----------
 
+            // ---------- Mouse ----------
             MouseArea {
                 id: mouse
                 property point start
@@ -112,6 +127,9 @@ Item {
                 }
                 onCanceled: tile.moved = Qt.point(0, 0)
             }
+            // ---------- Mouse ----------
         }
+        // ---------- Tile ----------
     }
+    // ---------- Monitors ----------
 }

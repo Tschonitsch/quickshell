@@ -4,10 +4,13 @@
 // the end of the fill, e.g. an icon, and move with it. The mouse wheel is left
 // alone on purpose, so scrolling the page never changes a value.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Rectangle {
+    // ---------- Properties ----------
     id: slider
     property int value: -1              // -1 = value not known yet
     signal moved(real value)
@@ -23,6 +26,7 @@ Rectangle {
     implicitHeight: 40
     radius: Theme.corner(height / 2)
     color: Theme.surfaceHi
+    // ---------- Properties ----------
 
     // ---------- Fill ----------
     Rectangle {
@@ -50,7 +54,9 @@ Rectangle {
                 font.pixelSize: Theme.fontSizeNormal + 5
             }
         }
+        // ---------- Icon ----------
     }
+    // ---------- Fill ----------
 
     // ---------- Percentage ----------
     Text {
@@ -64,6 +70,7 @@ Rectangle {
         font.pixelSize: Theme.fontSizeNormal
         font.weight: Font.DemiBold
     }
+    // ---------- Percentage ----------
 
     // ---------- Mouse Input ----------
     MouseArea {
@@ -83,4 +90,5 @@ Rectangle {
                 apply(event.x);
         }
     }
+    // ---------- Mouse Input ----------
 }

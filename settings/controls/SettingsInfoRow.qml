@@ -1,10 +1,13 @@
 // SettingsInfoRow.qml
 // Read-only line: label and value, optionally with a usage bar below.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Column {
+    // ---------- Properties ----------
     id: row
     property string icon                 // optional, before the label
     property string label
@@ -13,6 +16,7 @@ Column {
 
     width: parent ? parent.width : implicitWidth
     spacing: 6
+    // ---------- Properties ----------
 
     // ---------- Text ----------
     Item {
@@ -57,6 +61,7 @@ Column {
             font.pixelSize: Theme.fontSizeNormal
         }
     }
+    // ---------- Text ----------
 
     // ---------- Usage Bar ----------
     Rectangle {
@@ -77,4 +82,5 @@ Column {
             }
         }
     }
+    // ---------- Usage Bar ----------
 }

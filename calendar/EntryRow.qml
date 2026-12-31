@@ -6,10 +6,13 @@
 // more, as all of them go. An open note of a TodoList also shows a grip to drag
 // it with.
 
+// ---------- Imports ----------
 import QtQuick
 import qs
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: row
     property string label               // time or day in front of the text
     property string text
@@ -33,14 +36,18 @@ Item {
     signal removed()
 
     implicitHeight: checkable ? Math.max(44, content.implicitHeight + 16) : Math.max(30, content.implicitHeight + 10)
+    // ---------- Properties ----------
 
+    // ---------- Start Editing ----------
     function startEditing() {
         field.text = draft;
         editing = true;
         field.forceActiveFocus();
         field.selectAll();
     }
+    // ---------- Start Editing ----------
 
+    // ---------- Hover ----------
     HoverHandler {
         id: hover
         onHoveredChanged: {
@@ -48,7 +55,9 @@ Item {
                 cross.asking = false;
         }
     }
+    // ---------- Hover ----------
 
+    // ---------- Drag Shadow ----------
     // Lifts the row that is being dragged off the others.
     Rectangle {
         visible: row.dragging
@@ -58,6 +67,7 @@ Item {
         border.width: 2
         border.color: Theme.accent
     }
+    // ---------- Drag Shadow ----------
 
     // ---------- Circle ----------
     Rectangle {
@@ -103,6 +113,7 @@ Item {
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: row.expanded = !row.expanded
     }
+    // ---------- Circle ----------
 
     // ---------- Grip ----------
     Grid {
@@ -144,6 +155,7 @@ Item {
         onReleased: row.dropped()
         onCanceled: row.canceled()
     }
+    // ---------- Grip ----------
 
     // ---------- Text ----------
     Text {
@@ -178,6 +190,7 @@ Item {
         font.pixelSize: row.checkable ? Theme.fontSizeLarge : Theme.fontSizeNormal
         font.strikeout: row.done
     }
+    // ---------- Text ----------
 
     // ---------- Edit ----------
     Rectangle {
@@ -248,6 +261,7 @@ Item {
             onClicked: row.startEditing()
         }
     }
+    // ---------- Edit ----------
 
     // ---------- Remove ----------
     Text {
@@ -280,4 +294,5 @@ Item {
             }
         }
     }
+    // ---------- Remove ----------
 }

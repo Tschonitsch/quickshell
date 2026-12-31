@@ -1,14 +1,18 @@
 // BatteryInfo.qml
 // Icon, name and state of batteries, for the bar and the settings.
 
+// ---------- Imports ----------
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
+// ---------- Imports ----------
 
 Singleton {
+    // ---------- Properties ----------
     readonly property int low: 15       // percent
+    // ---------- Properties ----------
 
     // ---------- Kind ----------
     readonly property var kinds: [
@@ -25,6 +29,7 @@ Singleton {
     function kindOf(device) {
         return kinds.find(kind => kind.type === device?.type) ?? { icon: "\udb80\udc79", name: "Device" };
     }
+    // ---------- Kind ----------
 
     // ---------- Values ----------
     function percent(device) {
@@ -56,4 +61,5 @@ Singleton {
             return hours + " h";
         return minutes >= 60 ? Math.floor(minutes / 60) + " h " + minutes % 60 + " min" : minutes + " min";
     }
+    // ---------- Values ----------
 }

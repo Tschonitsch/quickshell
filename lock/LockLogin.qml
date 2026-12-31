@@ -1,13 +1,16 @@
 // LockLogin.qml
 // Clock, picture and password field in the middle of the lock screen.
 
+// ---------- Imports ----------
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.config
+// ---------- Imports ----------
 
 Item {
+    // ---------- Properties ----------
     id: login
     required property var auth
     required property string face       // picture of the user, may not exist
@@ -16,11 +19,14 @@ Item {
     readonly property var lockout: auth.lockout
     readonly property bool rootMode: auth.rootMode
     readonly property bool waiting: lockout.active && !rootMode
+    // ---------- Properties ----------
 
+    // ---------- Clock ----------
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
+    // ---------- Clock ----------
 
     // ---------- Clock ----------
     Column {
@@ -48,6 +54,7 @@ Item {
             font.pixelSize: 20
         }
     }
+    // ---------- Clock ----------
 
     // ---------- Picture ----------
     ClippingRectangle {
@@ -84,9 +91,11 @@ Item {
             asynchronous: true
         }
     }
+    // ---------- Picture ----------
 
     // ---------- Password ----------
     Rectangle {
+        // ---------- Properties ----------
         id: field
         anchors {
             horizontalCenter: parent.horizontalCenter
@@ -100,7 +109,9 @@ Item {
         border.width: login.auth.message || login.lockout.active ? 2 : 0
         border.color: login.auth.message || login.waiting ? Theme.error : Theme.accent
         opacity: login.auth.checking ? 0.6 : 1
+        // ---------- Properties ----------
 
+        // ---------- Placeholder ----------
         Text {
             anchors.centerIn: parent
             visible: input.text === ""
@@ -110,7 +121,9 @@ Item {
             font.family: Theme.fontMono
             font.pixelSize: 16
         }
+        // ---------- Placeholder ----------
 
+        // ---------- Lock Icon ----------
         Text {
             visible: login.lockout.active
             anchors {
@@ -123,7 +136,9 @@ Item {
             font.family: Theme.fontIcon
             font.pixelSize: 18
         }
+        // ---------- Lock Icon ----------
 
+        // ---------- Time Left ----------
         Text {
             visible: login.waiting
             anchors {
@@ -137,7 +152,9 @@ Item {
             font.pixelSize: 16
             font.weight: Font.Bold
         }
+        // ---------- Time Left ----------
 
+        // ---------- Input ----------
         TextInput {
             id: input
             anchors {
@@ -183,6 +200,7 @@ Item {
                 }
             }
         }
+        // ---------- Input ----------
 
         // ---------- Submit ----------
         Rectangle {
@@ -216,11 +234,14 @@ Item {
                 cursorShape: Qt.PointingHandCursor
             }
         }
+        // ---------- Submit ----------
     }
+    // ---------- Password ----------
 
     // ---------- User or Problem ----------
     // Space for two lines, "The account is locked" is longer.
     Item {
+        // ---------- Properties ----------
         id: note
         anchors {
             left: parent.left
@@ -228,7 +249,9 @@ Item {
             bottom: parent.bottom
         }
         height: button.visible ? 80 : 46
+        // ---------- Properties ----------
 
+        // ---------- Status Text ----------
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
@@ -250,6 +273,7 @@ Item {
             font.family: Theme.fontMono
             font.pixelSize: 15
         }
+        // ---------- Status Text ----------
 
         // ---------- Root Password ----------
         Rectangle {
@@ -299,5 +323,7 @@ Item {
                 cursorShape: Qt.PointingHandCursor
             }
         }
+        // ---------- Root Password ----------
     }
+    // ---------- User or Problem ----------
 }
