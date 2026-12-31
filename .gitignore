@@ -3,6 +3,3 @@ colors.json
 # Personal settings, written by the shell
 config.json
 __pycache__/
-
-# Tux is still a test and stays on this computer.
-tux/
