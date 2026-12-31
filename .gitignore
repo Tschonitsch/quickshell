@@ -3,3 +3,4 @@ colors.json
 # Personal settings, written by the shell
 config.json
 __pycache__/
+.qmlls.ini
